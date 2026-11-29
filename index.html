@@ -1049,5 +1049,188 @@ function respostaDraJu(texto){
   mem.ultimaPergunta = r;
   return r;
 }
+</script><script>
+// DRA. JU V4 - SE NAO SOUBER, PASSA PARA VOLUNTARIO ONLINE
+window.draJu = { etapa: "saudacao", nome: "", sentimento: "", quando: "", causa: "" };
+window.draJuConfusao = 0;
+window.draJuJaOfereceuVol = false;
+
+function normalizarJu(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
+function listarVoluntariosOnline(){
+  var lista = [];
+  document.querySelectorAll(".btnFalarChatVol").forEach(function(b){
+    var txt = (b.innerText || "").replace("Falar no Chat com", "").replace("Falar no Chat", "").trim();
+    if(txt && lista.indexOf(txt) === -1) lista.push(txt);
+  });
+  // Tambem tenta achar nomes na lista de voluntarios
+  document.querySelectorAll("div").forEach(function(d){
+    if(d.innerText && d.innerText.indexOf("Disponivel para ouvir") > -1){
+      var linhas = d.innerText.split("\n");
+      if(linhas[0] && linhas[0].length > 1 && linhas[0].length < 30 && lista.indexOf(linhas[0].trim()) === -1) lista.push(linhas[0].trim());
+    }
+  });
+  return lista;
+}
+
+function mostrarBotoesVoluntarios(){
+  var box = document.getElementById("msgsDraJu");
+  if(!box) return;
+  var velho = document.getElementById("botoesVolDraJu");
+  if(velho) velho.remove();
+  var div = document.createElement("div");
+  div.id = "botoesVolDraJu";
+  div.style.background = "#E8C268";
+  div.style.color = "#000";
+  div.style.padding = "10px";
+  div.style.borderRadius = "12px";
+  div.style.margin = "8px 0";
+  var vols = listarVoluntariosOnline();
+  if(vols.length === 0){
+    div.innerHTML = "<b>Nenhum voluntario online agora.</b><br>Deixa a tua mensagem aqui, eu guardo. Quando um voluntario entrar, ele vai falar contigo. Ou podes falar comigo ate ele chegar.<br><button onclick=\"document.getElementById('botoesVolDraJu').remove()\" style='margin-top:6px;background:#000;color:#fff;border:0;border-radius:10px;padding:8px 12px'>Continuar com Dra. Ju</button>";
+  } else {
+    var btns = "";
+    vols.forEach(function(v){
+      btns += "<button data-vol=\"" + v + "\" class=\"btnIrVol\" style='display:block;width:100%;margin-top:6px;background:#000;color:#fff;border:0;border-radius:10px;padding:10px'>Falar com " + v + " agora</button>";
+    });
+    div.innerHTML = "<b>Voluntarios online agora:</b>" + btns + "<button onclick=\"document.getElementById('botoesVolDraJu').remove()\" style='margin-top:8px;background:#fff;border:0;border-radius:10px;padding:6px 12px'>Continuar com Dra. Ju</button>";
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  div.querySelectorAll(".btnIrVol").forEach(function(b){
+    b.onclick = function(){
+      var nome = b.getAttribute("data-vol");
+      var m = document.getElementById("chatDraJuModal");
+      if(m) m.remove();
+      if(typeof abrirChatVoluntario === "function") abrirChatVoluntario(nome);
+      else alert("A abrir chat com " + nome);
+    };
+  });
+}
+
+function respostaDraJu(textoOriginal){
+  var t = normalizarJu(textoOriginal);
+  var original = textoOriginal.trim();
+  var D = window.draJu;
+
+  // SEGURANCA - PASSA LOGO PARA VOLUNTARIO
+  if(t.indexOf("suicidio") > -1 || t.indexOf("matar") > -1 || t.indexOf("morrer") > -1 || t.indexOf("nao aguento") > -1 || t.indexOf("acabar com tudo") > -1){
+    window.draJuJaOfereceuVol = true;
+    setTimeout(mostrarBotoesVoluntarios, 600);
+    return "Obrigada por confiares em mim. Isso e muito serio. Nao fiques sozinho. Vou chamar um voluntario online agora para falar contigo, uma pessoa de verdade. Enquanto ele chega, estou aqui contigo. [VOLUNTARIO]";
+  }
+  // PEDIDO DIRETO DE VOLUNTARIO / HUMANO
+  if(t.indexOf("voluntario") > -1 || t.indexOf("pessoa de verdade") > -1 || t.indexOf("falar com humano") > -1 || t.indexOf("quero falar com alguem") > -1 || t.indexOf("nao es humana") > -1 || t.indexOf("es robo") > -1){
+    setTimeout(mostrarBotoesVoluntarios, 600);
+    return "Tens razao, eu sou uma IA e ha coisas que um humano entende melhor. Vou passar-te agora para um voluntario online, uma pessoa de verdade. Escolhe um em baixo. [VOLUNTARIO]";
+  }
+  // SE ELA NAO ENTENDEU 2 VEZES - PASSA PARA VOLUNTARIO
+  if(t === "como assim" || t === "como assim?" || t === "nao entendi" || t === "o que?" || t === "nao sei" || t === "nao estas a ajudar" || t === "nao ajuda"){
+    window.draJuConfusao++;
+    if(window.draJuConfusao >= 2 && !window.draJuJaOfereceuVol){
+      window.draJuJaOfereceuVol = true;
+      setTimeout(mostrarBotoesVoluntarios, 600);
+      return "Desculpa, aqui eu ja nao estou a conseguir ajudar-te como mereces. Vou passar-te para um voluntario online, uma pessoa de verdade que vai entender-te melhor. Escolhe um em baixo. [VOLUNTARIO]";
+    }
+    if(window.draJuConfusao === 1) return "Desculpa, vou dizer mais simples. O que esta a doer mais no teu coracao agora? Podes dizer numa palavra so, tipo triste, cansado, ou com medo.";
+    return "Estou a tentar entender-te. Podes contar-me de outra forma? O que aconteceu?";
+  }
+  // SE A MENSAGEM E MUITO ESTRANHA / CURTA E ELA NAO SABE - CONTA COMO CONFUSAO
+  if(original.length < 2){
+    window.draJuConfusao++;
+    if(window.draJuConfusao >= 3){
+      setTimeout(mostrarBotoesVoluntarios, 600);
+      return "Aqui ja nao sei bem como ajudar. Vou chamar um voluntario online para falar contigo, esta bem? [VOLUNTARIO]";
+    }
+    return "Estou aqui. Podes escrever um pouco mais para eu entender? O que sentes agora?";
+  }
+
+  // ZERA CONFUSAO QUANDO ENTENDE
+  window.draJuConfusao = 0;
+
+  if(t.indexOf("obrigad") > -1){ D.etapa = "fecho"; return "De nada" + (D.nome ? ", " + D.nome : "") + ". De 0 a 10, como te sentes agora? Se quiseres falar com um voluntario tambem posso chamar. Queres?"; }
+  if(t.indexOf("adeus") > -1 || t.indexOf("tenho de ir") > -1 || t.indexOf("vou dormir") > -1){ return "Ok, vai com calma" + (D.nome ? ", " + D.nome : "") + ". Respira fundo, bebe agua. Volta quando quiseres. Fica bem."; }
+
+  if(D.etapa === "saudacao"){
+    if(t.indexOf("oi") > -1 || t.indexOf("ola") > -1 || t.indexOf("bom dia") > -1 || t.indexOf("boa tarde") > -1 || t.indexOf("boa noite") > -1 || t.indexOf("tudo bem") > -1 || t.indexOf("como estas") > -1){
+      D.etapa = "nome";
+      return "Oi, tudo bem? Que bom que vieste. Eu sou a Dra. Ju, estou aqui para te ouvir sem julgamentos. Como te chamas? Podes dizer so o primeiro nome.";
+    }
+    D.etapa = "nome";
+    return "Ola, que bom que vieste. Eu sou a Dra. Ju. Como te chamas?";
+  }
+  if(D.etapa === "nome"){
+    if(t.indexOf("meu nome e") > -1) D.nome = original.split(/meu nome e/i)[1].trim().split(" ")[0];
+    else if(t.indexOf("chamo-me") > -1) D.nome = original.split(/chamo-me/i)[1].trim().split(" ")[0];
+    else if(original.split(" ").length <= 2 && original.length > 1 && original.length < 20 && t.indexOf("prefiro nao") === -1) D.nome = original.split(" ")[0];
+    else if(t.indexOf("prefiro nao") > -1 || t === "anonimo"){ D.nome = ""; D.etapa = "sentimento"; return "Tudo bem, ficas anonimo. Como te sentes hoje? Triste, ansioso, cansado, zangado, ou um misto?"; }
+    else { D.nome = ""; D.etapa = "sentimento"; return "Prazer em falar contigo. Como te sentes hoje? Triste, ansioso, cansado, zangado, ou um misto?"; }
+    D.etapa = "sentimento";
+    return "Prazer, " + D.nome + ". " + D.nome + ", como te sentes hoje, de verdade? Triste, ansioso, cansado, zangado, ou um misto?";
+  }
+  if(D.etapa === "sentimento"){
+    if(t.indexOf("triste") > -1 || t.indexOf("chorar") > -1 || t.indexOf("deprim") > -1 || t.indexOf("mal") > -1){ D.sentimento = "triste"; D.etapa = "quando"; return "Sinto muito que estejas triste" + (D.nome ? ", " + D.nome : "") + ". Quando comecaste a sentir-te assim? Foi hoje, ontem, ou ja vem de ha uns dias?"; }
+    if(t.indexOf("ansied") > -1 || t.indexOf("nervos") > -1 || t.indexOf("medo") > -1 || t.indexOf("preocup") > -1){ D.sentimento = "ansioso"; D.etapa = "quando"; return "Entendo, a ansiedade aperta muito. Quando comecaste a sentir-te assim? Foi hoje, ontem, ou ja vem de ha uns dias?"; }
+    if(t.indexOf("sozinh") > -1 || t.indexOf("ninguem") > -1){ D.sentimento = "sozinho"; D.etapa = "quando"; return "Nao estas sozinho aqui, estou contigo. Quando comecaste a sentir-te assim? Foi hoje, ontem, ou ja vem de ha uns dias?"; }
+    if(t.indexOf("raiva") > -1 || t.indexOf("zangad") > -1 || t.indexOf("stress") > -1 || t.indexOf("cansad") > -1){ D.sentimento = "cansado"; D.etapa = "quando"; return "Faz sentido sentires isso. Quando comecaste a sentir-te assim? Foi hoje, ontem, ou ja vem de ha uns dias?"; }
+    if(t.indexOf("bem") > -1){ D.etapa = "sentimento2"; return "Que bom que estas bem. Mas se houvesse uma coisinha a pesar, mesmo pequena, o que seria?"; }
+    D.etapa = "sentimento2";
+    return "Obrigada por partilhares. Como dirias numa palavra? Triste, ansioso, cansado, ou zangado?";
+  }
+  if(D.etapa === "sentimento2"){ D.sentimento = t; D.etapa = "quando"; return "Entendi, sentes-te " + original + ". Quando comecaste a sentir-te assim? Foi hoje, ontem, ou ja vem de ha uns dias?"; }
+  if(D.etapa === "quando"){
+    D.quando = original; D.etapa = "causa";
+    if(t.indexOf("ontem") > -1) return "Ontem. Entao e recente. O que aconteceu ontem que te deixou assim? Conta-me com calma.";
+    if(t.indexOf("hoje") > -1) return "Hoje. O que aconteceu hoje que te deixou assim?";
+    return "Entendi, desde " + original + ". O que aconteceu que te deixou assim? Foi uma pessoa, uma situacao, ou varias coisas?";
+  }
+  if(D.etapa === "causa"){
+    D.causa = original; D.etapa = "entender";
+    if(t.indexOf("familia") > -1 || t.indexOf("mae") > -1 || t.indexOf("pai") > -1 || t.indexOf("marido") > -1 || t.indexOf("namor") > -1) return "Entendo. Com a familia doi ainda mais. O que essa pessoa fez ou disse que te magoou? Como gostarias que as coisas fossem?";
+    return "Obrigada por me contares isso" + (D.nome ? ", " + D.nome : "") + ". Como e que isso te fez sentir no corpo? Peito apertado, vontade de chorar, ou cabeca cheia?";
+  }
+  if(D.etapa === "entender"){
+    D.etapa = "ajudar";
+    return "Estou a entender-te. Faz sentido sentires-te assim depois do que contaste. Se pudesses mudar uma coisinha hoje para te sentires um pouco melhor, o que seria? Ou preferes que eu te ajude a acalmar com uma respiracao?";
+  }
+  if(D.etapa === "ajudar"){
+    if(t.indexOf("respir") > -1 || t.indexOf("acalmar") > -1 || t === "sim"){ D.etapa = "fecho"; return "Vamos juntos. Inspira 4 segundos, segura 2, expira 6. Faz 3 vezes. Como te sentes agora? Um bocadinho mais leve?"; }
+    D.etapa = "fecho";
+    return "Entendo. Faz hoje uma coisa pequena por ti: bebe agua, respira fundo, fala com alguem de confianca. E lembra-te: o que sentes e valido. Queres continuar comigo ou queres que eu chame um voluntario?";
+  }
+  if(t === "sim" || t === "quero"){ setTimeout(mostrarBotoesVoluntarios, 500); return "Ok, vou chamar um voluntario online agora. Escolhe um em baixo. [VOLUNTARIO]"; }
+  if(t === "nao") return "Tudo bem, sem pressa. Fico aqui contigo. Queres continuar a falar sobre isso?";
+  // SE CHEGOU AQUI E NAO SABE O QUE DIZER - PASSA PARA VOLUNTARIO
+  if(!window.draJuJaOfereceuVol){
+    window.draJuJaOfereceuVol = true;
+    setTimeout(mostrarBotoesVoluntarios, 600);
+    return "Olha, para ser sincera, aqui eu ja nao sei bem como te ajudar da melhor forma. Nao quero inventar. Vou passar-te para um voluntario online, uma pessoa de verdade. Escolhe um em baixo. [VOLUNTARIO]";
+  }
+  return "Estou aqui a ouvir-te" + (D.nome ? ", " + D.nome : "") + ". Continua, o que mais?";
+}
+
+// Corrige o enviar para limpar o marcador [VOLUNTARIO]
+function enviarParaDraJu(){
+  var inp = document.getElementById("inputDraJu");
+  if(!inp) return;
+  var texto = inp.value.trim();
+  if(!texto) return;
+  mostrarMsgDraJu("Tu", texto, true);
+  window.chatDraJuHistorico.push({quem:"Tu", texto:texto, eu:true});
+  inp.value = "";
+  var dig = document.createElement("div");
+  dig.id = "digitandoDraJu";
+  dig.innerText = "Dra. Ju esta a escrever...";
+  dig.style.color = "#E8C268";
+  document.getElementById("msgsDraJu").appendChild(dig);
+  setTimeout(function(){
+    var d = document.getElementById("digitandoDraJu");
+    if(d) d.remove();
+    var resp = respostaDraJu(texto);
+    resp = resp.replace(" [VOLUNTARIO]", "");
+    mostrarMsgDraJu("Dra. Ju", resp, false);
+    window.chatDraJuHistorico.push({quem:"Dra. Ju", texto:resp, eu:false});
+  }, 1100);
+}
 </script></body>
 </script>
