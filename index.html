@@ -482,5 +482,176 @@ setInterval(function(){
   aplicarLerMaisDesabafo();
   aplicarLerMaisComentarios();
 }, 1500);
+</script><script>
+// 1. ESCONDER NUMERO NOS VOLUNTARIOS E TROCAR POR CHAT
+function esconderNumeroVoluntarios(){
+  document.querySelectorAll("*").forEach(function(el){
+    if(el.children.length === 0 && el.innerText && el.innerText.indexOf("+258") > -1){
+      if(el.closest("button") || el.closest("a")) return;
+      el.innerText = el.innerText.replace(/\+258\d{9}/g, "Disponivel no chat").replace(/8\d{8}/g, "Disponivel no chat");
+      el.style.display = "none";
+    }
+  });
+  document.querySelectorAll("a[href*='wa.me'], a[href*='whatsapp'], a[href*='tel:']").forEach(function(a){
+    if(a.innerText.toLowerCase().indexOf("whatsapp") > -1 || a.innerText.toLowerCase().indexOf("ligar") > -1){
+      a.style.display = "none";
+    }
+  });
+  document.querySelectorAll("button").forEach(function(b){
+    var t = (b.innerText || "").toLowerCase();
+    if(t.indexOf("whatsapp") > -1 || t.trim() === "ligar"){
+      b.style.display = "none";
+    }
+  });
+  // Botao Falar no Chat em cada voluntario aprovado
+  document.querySelectorAll(".voluntarioCard, div").forEach(function(card){
+    if(card.querySelector && card.querySelector(".btnFalarChatVol")) return;
+    var txt = card.innerText || "";
+    if(txt.indexOf("Disponível para ouvir") > -1 || txt.indexOf("Disponivel para ouvir") > -1){
+      var nome = "Voluntario";
+      var m = txt.match(/Jr|^[A-Za-z ]+/);
+      if(m) nome = m[0].trim();
+      var btn = document.createElement("button");
+      btn.className = "pill btnFalarChatVol";
+      btn.style.width = "100%";
+      btn.style.marginTop = "8px";
+      btn.style.background = "#E8C268";
+      btn.style.color = "#000";
+      btn.innerText = "💬 Falar no Chat com " + nome;
+      btn.onclick = function(){ abrirChatVoluntario(nome); };
+      card.appendChild(btn);
+    }
+  });
+}
+
+// 2. CHAT INTERNO COM VOLUNTARIO - SEM NUMERO
+function abrirChatVoluntario(nomeVol){
+  var velho = document.getElementById("chatVolModal");
+  if(velho) velho.remove();
+  var modal = document.createElement("div");
+  modal.id = "chatVolModal";
+  modal.style.position = "fixed";
+  modal.style.left = "0"; modal.style.top = "0"; modal.style.right = "0"; modal.style.bottom = "0";
+  modal.style.background = "rgba(0,0,0,0.85)";
+  modal.style.zIndex = "9999";
+  modal.style.display = "flex";
+  modal.style.alignItems = "flex-end";
+  modal.innerHTML = '<div style="background:#1a2a4a;width:100%;max-height:90%;border-radius:20px 20px 0 0;padding:14px;display:flex;flex-direction:column">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fff">💬 Chat com ' + nomeVol + '</b><button onclick="document.getElementById(\'chatVolModal\').remove()" style="background:#fff;border:0;border-radius:20px;padding:6px 12px">X Fechar</button></div>'
+    + '<p style="color:#E8C268;font-size:13px;margin:6px 0">Sem numero aqui. Conversem aqui. O numero só combinam vocês os dois se quiserem.</p>'
+    + '<div id="chatVolMsgs" style="flex:1;overflow:auto;background:#0f1e35;border-radius:12px;padding:10px;min-height:250px;color:#fff"></div>'
+    + '<div style="display:flex;gap:6px;margin-top:8px"><input id="chatVolInput" placeholder="Escreve aqui..." style="flex:1;padding:10px;border-radius:12px;border:0"><button onclick="enviarChatVoluntario(\'' + nomeVol + '\')" style="background:#E8C268;border:0;border-radius:12px;padding:10px 16px;font-weight:bold">Enviar</button></div>'
+    + '</div>';
+  document.body.appendChild(modal);
+  carregarChatVoluntario(nomeVol);
+  var inp = document.getElementById("chatVolInput");
+  if(inp) inp.focus();
+}
+function enviarChatVoluntario(nomeVol){
+  var inp = document.getElementById("chatVolInput");
+  var texto = inp.value.trim();
+  if(!texto) return;
+  var nome = typeof meuNomeFixo !== "undefined" ? meuNomeFixo : "Anonimo";
+  var chave = "chat_vol_" + nomeVol.replace(/[^A-Za-z0-9]/g,"_");
+  if(typeof db !== "undefined"){
+    db.ref(chave).push({from:nome, para:nomeVol, text:texto, time:Date.now()});
+  } else {
+    var arr = JSON.parse(localStorage.getItem(chave) || "[]");
+    arr.push({from:nome, text:texto});
+    localStorage.setItem(chave, JSON.stringify(arr));
+  }
+  inp.value = "";
+  carregarChatVoluntario(nomeVol);
+}
+function carregarChatVoluntario(nomeVol){
+  var box = document.getElementById("chatVolMsgs");
+  if(!box) return;
+  var chave = "chat_vol_" + nomeVol.replace(/[^A-Za-z0-9]/g,"_");
+  if(typeof db !== "undefined"){
+    db.ref(chave).off();
+    db.ref(chave).on("value", function(snap){
+      box.innerHTML = "";
+      snap.forEach(function(c){
+        var m = c.val();
+        var div = document.createElement("div");
+        div.style.margin = "6px 0";
+        div.style.padding = "8px 10px";
+        div.style.borderRadius = "12px";
+        div.style.background = m.from === "Anonimo" ? "#E8C268" : "#2a4a7a";
+        div.style.color = m.from === "Anonimo" ? "#000" : "#fff";
+        div.innerText = m.from + ": " + m.text;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    });
+  } else {
+    var arr = JSON.parse(localStorage.getItem(chave) || "[]");
+    box.innerHTML = "";
+    arr.forEach(function(m){
+      var div = document.createElement("div");
+      div.innerText = m.from + ": " + m.text;
+      box.appendChild(div);
+    });
+  }
+}
+
+// 3. FORMULARIO VOLUNTARIO - BI + FOTO + NIVEL ACADEMICO
+function melhorarFormVoluntario(){
+  var btnAjudar = null;
+  document.querySelectorAll("button").forEach(function(b){
+    if((b.innerText || "").indexOf("Quero Ajudar") > -1) btnAjudar = b;
+  });
+  if(!btnAjudar) return;
+  if(document.getElementById("campoBIVol")) return;
+  var form = btnAjudar.parentElement;
+  if(!form) return;
+  var html = '<input id="campoBIVol" placeholder="Numero do BI - so o admin ve" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:0;background:#111;color:#fff">'
+    + '<label style="display:block;color:#E8C268;font-size:13px;margin-top:8px">A tua foto - so o admin ve</label><input id="campoFotoVol" type="file" accept="image/*" style="width:100%;margin-top:4px;color:#fff">'
+    + '<img id="previewFotoVol" style="width:80px;height:80px;object-fit:cover;border-radius:50%;display:none;margin-top:6px">'
+    + '<select id="campoNivelVol" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:0;background:#111;color:#fff"><option value="">Nivel academico</option><option>Primaria</option><option>Secundaria</option><option>Medio / Tecnico</option><option>Universidade</option><option>Licenciatura</option><option>Mestrado</option><option>Outro</option></select>'
+    + '<p style="color:#aaa;font-size:12px;margin:6px 0">O teu BI, foto e numero so o admin ve. No site publico so aparece o teu nome e o botao de chat.</p>';
+  var div = document.createElement("div");
+  div.innerHTML = html;
+  form.insertBefore(div, btnAjudar);
+  var fotoInp = document.getElementById("campoFotoVol");
+  if(fotoInp){
+    fotoInp.onchange = function(){
+      var f = this.files[0];
+      if(!f) return;
+      var r = new FileReader();
+      r.onload = function(e){
+        var img = document.getElementById("previewFotoVol");
+        img.src = e.target.result;
+        img.style.display = "block";
+        window.fotoVolBase64 = e.target.result;
+      };
+      r.readAsDataURL(f);
+    };
+  }
+  // Quando clicar Quero Ajudar, guardar os campos novos
+  var ja = btnAjudar.getAttribute("data-com-bi");
+  if(!ja){
+    btnAjudar.setAttribute("data-com-bi", "1");
+    btnAjudar.addEventListener("click", function(){
+      var bi = document.getElementById("campoBIVol") ? document.getElementById("campoBIVol").value.trim() : "";
+      var nivel = document.getElementById("campoNivelVol") ? document.getElementById("campoNivelVol").value : "";
+      if(!bi){ alert("Escreve o numero do BI"); return; }
+      if(!nivel){ alert("Escolhe o nivel academico"); return; }
+      if(!window.fotoVolBase64){ alert("Escolhe a tua foto"); return; }
+      if(typeof db !== "undefined"){
+        // Guarda pedido com dados privados - so admin vai ver na area de aprovacao
+        db.ref("voluntarios_pedidos").push({bi:bi, nivel:nivel, foto:window.fotoVolBase64, time:Date.now(), privado:true});
+      } else {
+        localStorage.setItem("vol_pedido_privado", JSON.stringify({bi:bi, nivel:nivel, foto:window.fotoVolBase64}));
+      }
+      alert("Pedido enviado. BI, foto e numero so o admin vai ver.");
+    });
+  }
+}
+
+setInterval(function(){
+  esconderNumeroVoluntarios();
+  melhorarFormVoluntario();
+}, 1500);
 </script></body>
-</html>
+</script>
