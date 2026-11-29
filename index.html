@@ -1232,5 +1232,27 @@ function enviarParaDraJu(){
     window.chatDraJuHistorico.push({quem:"Dra. Ju", texto:resp, eu:false});
   }, 1100);
 }
+</script><style>
+#btnFlutuanteDraJu, #avisoSemVol, #chatDraJuModal, #botoesVolDraJu { display: none !important; visibility: hidden !important; }
+</style>
+<script>
+// APAGAR DRA. JU PARA TODOS - DEFINITIVO
+window.DRA_JU_ATIVA = false;
+function abrirChatDraJu(){ return; }
+function respostaDraJu(){ return ""; }
+function enviarParaDraJu(){ return; }
+// Apaga logo e fica a vigiar se ela tentar voltar
+function apagarDraJu(){
+  var ids = ["btnFlutuanteDraJu","avisoSemVol","chatDraJuModal","botoesVolDraJu","digitandoDraJu"];
+  ids.forEach(function(id){ var el = document.getElementById(id); if(el) el.remove(); });
+  document.querySelectorAll("button").forEach(function(btn){
+    if((btn.innerText || "").indexOf("Dra. Ju") > -1) btn.remove();
+  });
+}
+apagarDraJu();
+setInterval(apagarDraJu, 500);
+// Se o site tentar criar o botao de novo, apaga na hora
+var obs = new MutationObserver(function(){ apagarDraJu(); });
+obs.observe(document.body, { childList: true, subtree: true });
 </script></body>
 </script>
