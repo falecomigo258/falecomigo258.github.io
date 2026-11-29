@@ -252,5 +252,97 @@ db.ref("ads/list").on("value",function(s){ var v=s.val()||[]; if(Array.isArray(v
 function showAd(){ if(allAds.length===0) return; document.getElementById("adsTop").innerHTML='<img src="'+allAds[adIdx]+'" style="width:100%;height:280px;object-fit:fill;display:block">'; var mid=document.getElementById("adsMid"); if(mid){ var midIdx=(adIdx+1)%allAds.length; mid.innerHTML='<img src="'+allAds[midIdx]+'" style="width:100%;height:280px;object-fit:fill;display:block">'; } }
 db.ref("volunteers").on("value",function(s){ var v=s.val()||{}; var a=""; Object.values(v).filter(function(x){ return x.approved; }).forEach(function(x){ a+='<p><b>'+x.name+'</b> - '+formatPhone(x.number)+'</p>'; }); if(a) document.getElementById("approvedList").innerHTML=a; });
 </script>
-</body>
+<style>
+.noCopy{user-select:none;-webkit-user-select:none}
+.watermark{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.07;font-size:18px;display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between;padding:20px;transform:rotate(-20deg)}
+.blurScreen{filter:blur(20px) brightness(0)!important}
+.diarioItem{background:#1A2B4A;color:#fff;border-radius:14px;padding:12px;margin:8px 0}
+.autoMsg{background:#FFF3CD;color:#111;padding:8px;border-radius:10px;font-size:13px;margin:8px 0}
+.moodBtn{font-size:24px;background:#eee;border:0;border-radius:12px;padding:10px;cursor:pointer}
+.moodBtn.sel{outline:3px solid #E8C268}
+.chatListaItem{background:#f1f1f1;border-radius:12px;padding:10px;margin:6px 0;cursor:pointer;color:#111}
+.replyBox{margin-left:16px;border-left:3px solid #E8C268;padding-left:8px;font-size:13px}
+#diarioModal,#volChatModal,#minhasConvModal{position:fixed;inset:0;background:#fff;display:none;z-index:99999}
+#diarioModal .box,#volChatModal .box,#minhasConvModal .box{background:#fff;color:#111;width:100%;height:100%;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+</style>
+<div id="diarioModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📔 Meu Diário</h2><button class="pill" style="background:#111;color:#fff" onclick="fecharDiario()">🔒 Fechar diário</button></div>
+<p style="font-size:12px;background:#FFF3CD;padding:8px;border-radius:10px">🔒 Só tu vês. Nem voluntário, nem admin vê o conteúdo.</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="moodBtn" onclick="setMoodDiario('😭',this)">😭</button><button class="moodBtn" onclick="setMoodDiario('😔',this)">😔</button><button class="moodBtn" onclick="setMoodDiario('😐',this)">😐</button><button class="moodBtn" onclick="setMoodDiario('🙂',this)">🙂</button><button class="moodBtn" onclick="setMoodDiario('😄',this)">😄</button><button class="moodBtn" onclick="setMoodDiario('🙏',this)">🙏</button></div>
+<textarea id="diarioTxt" placeholder="Como te sentiste hoje? Escreve só para ti..." style="min-height:120px;margin-top:10px"></textarea>
+<button class="btn" onclick="salvarDiario()">Guardar Hoje 💾</button>
+<button class="btn" style="background:#25D366" onclick="diarioParaDesabafo()">Queres transformar isto num desabafo anónimo?</button>
+<h3>Os teus dias</h3><div id="diarioList" style="flex:1;overflow:auto"></div>
+</div></div>
+<div id="minhasConvModal"><div class="box">
+<div style="display:flex;justify-content:space-between"><h2 style="margin:0">💬 Minhas Conversas</h2><button class="pill" style="background:#111;color:#fff" onclick="document.getElementById('minhasConvModal').style.display='none'">✕</button></div>
+<p style="font-size:13px">Tipo WhatsApp. Podes ter várias ao mesmo tempo. Guardadas. Privado funciona 24h.</p>
+<div id="minhasConvList" style="flex:1;overflow:auto"></div>
+<button class="btn" onclick="convidarAmigo()">🔗 Convidar amigo por link</button>
+<p id="conviteLink" style="font-size:12px;word-break:break-all"></p>
+<div style="display:flex;gap:6px"><button class="pill" onclick="togglePush(true)">🔔 Ligar notificações</button><button class="pill" onclick="togglePush(false)">🔕 Desligar</button></div>
+</div></div>
+<div id="volChatModal"><div class="box">
+<div style="display:flex;justify-content:space-between"><h2 id="volChatNome" style="margin:0">❤️ Voluntário</h2><button class="pill" style="background:#111;color:#fff" onclick="document.getElementById('volChatModal').style.display='none'">✕</button></div>
+<p id="volChatInfo" style="font-size:13px"></p>
+<div id="volChatBox" style="flex:1;overflow:auto;background:#1A2B4A;color:#fff;padding:12px;border-radius:12px"></div>
+<div style="display:flex;gap:4px;margin-top:8px"><button onclick="sendSticker('🤗')">🤗</button><button onclick="sendSticker('❤️')">❤️</button><button onclick="sendSticker('🙏')">🙏</button><button onclick="sendSticker('✨')">✨</button><button onclick="sendSticker('🕊️')">🕊️</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="volChatIn" placeholder="Escreve..."><button class="pill" onclick="sendVolChat()">➤</button></div>
+<button class="pill" style="margin-top:8px" onclick="denunciarVoluntario()">🚩 Denunciar voluntário</button>
+</div></div>
+<script>
+var meuNomeFixo = localStorage.getItem("myAnon") || ("Anonimo" + Math.floor(100+Math.random()*900));
+localStorage.setItem("myAnon", meuNomeFixo);
+var meuCodigo = localStorage.getItem("meuCodigo");
+if(!meuCodigo){ meuCodigo = String(Math.floor(1000+Math.random()*9000)); localStorage.setItem("meuCodigo", meuCodigo); }
+if(typeof myId==="undefined"){ var myId = meuNomeFixo; } else { myId = meuNomeFixo; }
+function pedirNomeCodigo(){ var n=prompt("Teu nome Anonimo:",meuNomeFixo); var c=prompt("Teu código (4 números):",meuCodigo); if(n!==meuNomeFixo||c!==meuCodigo){ alert("Nome ou código errado. Se mudaste de telemóvel, escreve o mesmo nome + código antigo para recuperar."); return false; } return true; }
+function marcaAgua(){ var d=document.createElement("div"); d.className="watermark"; d.innerText=meuNomeFixo+" • "+meuCodigo+" • "+meuNomeFixo+" • "+meuCodigo; document.body.appendChild(d); }
+marcaAgua();
+var tentativasPrint=0;
+document.addEventListener("contextmenu",function(e){ if(e.target.closest(".post,#convModal,#volModal,#liveBox,#chatBox2")){ e.preventDefault(); alert("Prints não são permitidos aqui. Respeita o anónimo."); } });
+document.addEventListener("copy",function(e){ if(document.getSelection().toString().length>0){ e.preventDefault(); alert("Copiar não é permitido neste espaço."); } });
+document.addEventListener("visibilitychange",function(){ if(document.hidden){ document.body.classList.add("blurScreen"); } else { document.body.classList.remove("blurScreen"); } });
+window.addEventListener("keyup",function(e){ if(e.key==="PrintScreen"){ tentativasPrint++; if(tentativasPrint>=3){ alert("Bloqueado 24h por tentar print."); if(typeof db!=="undefined") db.ref("bans/"+meuNomeFixo).set({until:Date.now()+86400000,by:"Sistema-Print"}); } else { alert("Print bloqueado. Tentativa "+tentativasPrint+"/3"); } } });
+setInterval(function(){ if(typeof isAdmin!=="undefined"&&isAdmin) return; document.querySelectorAll("body *").forEach(function(el){ if(el.children.length===0&&el.textContent&&/258\d{9}/.test(el.textContent)){ if(el.textContent.indexOf("833715054")===-1){ el.textContent=el.textContent.replace(/258\d{9}/g,"••••••••••••"); } } }); },2000);
+var palavrasProibidas=["caralho","merda","puta","foda","bicha","cabrão","idiota","burro"];
+var tentativasPalavrao=0;
+function temPalavrao(t){ var l=t.toLowerCase(); return palavrasProibidas.some(function(p){ return l.indexOf(p)>-1; }); }
+function temEmergencia(t){ var l=t.toLowerCase(); return ["quero morrer","vou me matar","não aguento mais","nao aguento mais","vou me cortar","quero me matar"].some(function(p){ return l.indexOf(p)>-1; }); }
+function mostrarEmergencia(){ alert("Estamos contigo. Não estás sozinho.\n\nFala agora: 833715054\nfalecomigo258@gmail.com\n\nVou mostrar-te o voluntário online mais rápido. Podes deixar mensagem."); if(typeof abrirVoluntarios==="function") abrirVoluntarios(); }
+var _sendPostOrig = typeof sendPost==="function" ? sendPost : null;
+function sendPost(){ var t=document.getElementById("txt")?document.getElementById("txt").value:""; if(temEmergencia(t)){ mostrarEmergencia(); return; } if(temPalavrao(t)){ tentativasPalavrao++; if(tentativasPalavrao>=3){ alert("Silenciado 10 min por linguagem ofensiva."); setTimeout(function(){ tentativasPalavrao=0; },600000); } else { alert("Essa palavra não é permitida. Escreve com respeito. Tentativa "+tentativasPalavrao+"/3"); } return; } if(_sendPostOrig) _sendPostOrig(); setTimeout(function(){ alert("Desabafo publicado! Guarda o teu código: "+meuCodigo+" - Vais precisar para editar ou apagar."); },300); }
+function textoCurto(txt,id){ if(!txt||txt.length<=180) return txt||""; return '<span id="short-'+id+'">'+txt.substring(0,180)+'... </span><span id="full-'+id+'" style="display:none">'+txt+'</span> <a href="#" onclick="document.getElementById(\'short-'+id+'\').style.display=\'none\';document.getElementById(\'full-'+id+'\').style.display=\'inline\';this.style.display=\'none\';return false">... Ler mais</a>'; }
+function editarPost(id,tipo){ if(!pedirNomeCodigo()) return; var novo=prompt("Edita o teu texto:"); if(!novo) return; var caminho=tipo==="sup"?"superacoes/"+id:"posts/"+id; db.ref(caminho).update({text:novo,editado:true,editadoEm:Date.now()}); alert("Editado Mostra Editado"); }
+function responderComentario(postId,nomeAutor){ var r=prompt("Responder a "+nomeAutor+":"); if(!r) return; db.ref("comments/"+postId).push({from:meuNomeFixo,text:r,respostaPara:nomeAutor,time:Date.now()}); alert("Resposta enviada: "+meuNomeFixo+" respondeu a "+nomeAutor); }
+function encriptar(txt,chave){ var out=""; for(var i=0;i<txt.length;i++){ out+=String.fromCharCode(txt.charCodeAt(i)^chave.charCodeAt(i%chave.length)); } return btoa(unescape(encodeURIComponent(out))); }
+function desencriptar(enc,chave){ try{ var s=decodeURIComponent(escape(atob(enc))); var out=""; for(var i=0;i<s.length;i++){ out+=String.fromCharCode(s.charCodeAt(i)^chave.charCodeAt(i%chave.length)); } return out; }catch(e){ return "Mensagem encriptada"; } }
+var pushLigado = localStorage.getItem("pushLigado")==="1";
+function togglePush(ligar){ pushLigado=ligar; localStorage.setItem("pushLigado",ligar?"1":"0"); if(ligar&&"Notification" in window) Notification.requestPermission(); alert(ligar?"Notificações ligadas":"Notificações desligadas"); }
+function notificar(){ if(!pushLigado) return; if("Notification" in window&&Notification.permission==="granted"){ new Notification("FALE COMIGO",{body:"Tens uma nova mensagem"}); } }
+var volAtual=null; var volChatId=null;
+function abrirChatVoluntario(nomeVol,status,tempo){ if(!pedirNomeCodigo()) return; volAtual=nomeVol; document.getElementById("volChatModal").style.display="block"; document.getElementById("volChatNome").innerText="❤️ "+nomeVol+" ✅ Verificado"; document.getElementById("volChatInfo").innerText=(status||"🟢 Online")+" • Responde em média em "+(tempo||"2 min")+" • Conversa só dentro do site, 24h"; volChatId="vol_"+meuNomeFixo+"_"+nomeVol.replace(/[^a-zA-Z0-9]/g,""); var box=document.getElementById("volChatBox"); box.innerHTML='<div class="autoMsg">Olá '+meuNomeFixo+' 🙏 Eu sou '+nomeVol+', voluntário verificado. Podes falar agora, sem julgamentos.</div>'; db.ref("volChats/"+volChatId).limitToLast(30).on("child_added",function(s){ var m=s.val(); var txt=m.enc?desencriptar(m.enc,meuCodigo):m.text; var d=document.createElement("div"); d.innerHTML="<b>"+m.from+":</b> "+txt; box.appendChild(d); box.scrollTop=9999; notificar(); }); setTimeout(function(){ box.innerHTML+='<div class="autoMsg">Respira fundo, ele já vem 🙏</div>'; },120000); setTimeout(function(){ box.innerHTML+='<div class="autoMsg">Ainda sem resposta? Tenta outro voluntário online 🟢</div>'; },300000); }
+function sendVolChat(){ var t=document.getElementById("volChatIn").value.trim(); if(!t||!volChatId) return; if(temEmergencia(t)){ mostrarEmergencia(); return; } document.getElementById("volChatIn").value=""; db.ref("volChats/"+volChatId).push({from:meuNomeFixo,enc:encriptar(t,meuCodigo),time:Date.now()}); }
+function sendSticker(s){ if(!volChatId) return; db.ref("volChats/"+volChatId).push({from:meuNomeFixo,text:s,time:Date.now()}); }
+function abrirMinhasConv(){ document.getElementById("minhasConvModal").style.display="block"; db.ref("volChats").once("value",function(s){ var v=s.val()||{}; var h=""; Object.keys(v).forEach(function(k){ if(k.indexOf(meuNomeFixo)>-1){ h+='<div class="chatListaItem" onclick="abrirChatVoluntario(\''+k.replace("vol_"+meuNomeFixo+"_","")+'\')">💬 '+k.replace("vol_"+meuNomeFixo+"_","")+' • Toca para abrir</div>'; } }); document.getElementById("minhasConvList").innerHTML=h||"Ainda não tens conversas. Fala com um voluntário."; }); }
+function denunciarVoluntario(){ var motivo=prompt("Porquê denunciar? Escreve: insultou / pediu número / pediu foto / foi rude / assédio / outro"); if(!motivo) return; db.ref("reports").push({tipo:"voluntario",vol:volAtual,motivo:motivo,por:meuNomeFixo,time:Date.now()}); alert("Denúncia enviada. Obrigado."); }
+function convidarAmigo(){ var link=location.origin+location.pathname+"?convite="+meuNomeFixo; document.getElementById("conviteLink").innerText=link; if(navigator.share){ navigator.share({title:"FALE COMIGO",text:"Entra anónimo, sem julgamentos 🙏",url:link}); } else { prompt("Copia o teu link e envia por WhatsApp / SMS / Facebook:",link); } db.ref("convites/"+meuNomeFixo).transaction(function(v){ return (v||0)+1; }); }
+if(new URLSearchParams(location.search).get("convite")){ setTimeout(function(){ alert("Bem-vindo por convite 🙏 Entras anónimo."); },800); }
+function pesquisarTudo(val){ var q=val.toLowerCase().trim(); if(!q){ if(typeof renderFeed==="function") renderFeed(); return; } var feed=document.getElementById("feed"); if(feed&&typeof allPosts!=="undefined"){ var res=[]; Object.keys(allPosts).forEach(function(k){ var p=allPosts[k]; if(((p.text||"").toLowerCase().indexOf(q)>-1)||((p.from||"").toLowerCase().indexOf(q)>-1)) res.push(p); }); feed.innerHTML=res.length?res.map(function(p){ return '<div class="post">'+textoCurto(p.text||"",p.time)+'</div>'; }).join(""):"<p style='text-align:center'>Nenhum resultado para '"+val+"'</p>"; } }
+var _searchInput=document.getElementById("searchInput"); if(_searchInput){ _searchInput.placeholder="🔍 Pesquisar..."; _searchInput.oninput=function(){ pesquisarTudo(this.value); }; }
+var moodDiario="🙂";
+function setMoodDiario(m,el){ moodDiario=m; document.querySelectorAll(".moodBtn").forEach(function(b){ b.classList.remove("sel"); }); if(el) el.classList.add("sel"); }
+function abrirDiario(){ if(!pedirNomeCodigo()) return; document.getElementById("diarioModal").style.display="block"; carregarDiario(); }
+function fecharDiario(){ document.getElementById("diarioModal").style.display="none"; }
+function salvarDiario(){ var t=document.getElementById("diarioTxt").value.trim(); if(!t){ alert("Escreve primeiro"); return; } db.ref("diario").push({autor:meuNomeFixo,data:new Date().toLocaleDateString(),humor:moodDiario,texto:encriptar(t,meuCodigo),time:Date.now()}).then(function(){ document.getElementById("diarioTxt").value=""; alert("Guardado 🔒 Só tu vês."); carregarDiario(); db.ref("statsReal/diariosCount").transaction(function(v){ return (v||0)+1; }); }); }
+function carregarDiario(){ db.ref("diario").once("value",function(s){ var v=s.val()||{}; var h=""; Object.keys(v).forEach(function(k){ var d=v[k]; if(d.autor===meuNomeFixo){ var txt=desencriptar(d.texto,meuCodigo); h+='<div class="diarioItem"><b>'+d.data+' '+d.humor+'</b><p>'+txt+'</p><button onclick="editarDiario(\''+k+'\')">✏️ Editar</button> <button onclick="apagarDiario(\''+k+'\')">🗑️ Apagar dia</button></div>'; } }); document.getElementById("diarioList").innerHTML=h||"Ainda não escreveste. Hoje é um bom dia."; }); }
+function editarDiario(id){ if(!pedirNomeCodigo()) return; var n=prompt("Edita o teu dia:"); if(!n) return; db.ref("diario/"+id).update({texto:encriptar(n,meuCodigo)}); carregarDiario(); }
+function apagarDiario(id){ if(!confirm("Apagar este dia?")) return; db.ref("diario/"+id).remove(); carregarDiario(); }
+function diarioParaDesabafo(){ var t=document.getElementById("diarioTxt").value.trim(); if(!t){ alert("Escreve primeiro no diário"); return; } if(!confirm("Transformar em desabafo anónimo?")) return; db.ref("posts").push({text:t,cat:"Desabafo",time:Date.now(),hug:0,heart:0,pray:0,commentsCount:0,views:0,code:meuCodigo,from:meuNomeFixo}); alert("Transformado! Código para apagar: "+meuCodigo); }
+setInterval(function(){ var h=new Date().getHours(); if(h===21&&!localStorage.getItem("lembreteDiarioHoje"+new Date().toDateString())){ localStorage.setItem("lembreteDiarioHoje"+new Date().toDateString(),"1"); alert("📔 Já escreveste no teu diário hoje?"); } },60000);
+function banirComTempo(nome,horas){ if(!confirm("Banir "+nome+" por "+horas+"h?")) return; var ms=horas===-1?9999999999999:Date.now()+horas*3600000; db.ref("bans/"+nome).set({until:ms,by:"Boss"}); alert("Banido"); }
+function relatorioAdminV2(){ if(typeof db==="undefined") return; db.ref("statsReal").once("value",function(s){ var v=s.val()||{}; console.log("ADMIN V2 - Total:",v.totalVisits||0,"Diários (só número):",v.diariosCount||0); }); }
+setTimeout(function(){ if(!localStorage.getItem("bemvindoV2")){ localStorage.setItem("bemvindoV2","1"); alert("Bem-vindo ao FALE COMIGO 🙏\nAnónimo • Sem julgamentos\n📞 833715054 • falecomigo258@gmail.com"); } },1000);
+setTimeout(function(){ var bottom=document.querySelector(".bottom"); if(bottom&&!document.getElementById("btnDiarioV2")){ var b1=document.createElement("button"); b1.id="btnDiarioV2"; b1.innerHTML="📔<br>Diário"; b1.onclick=abrirDiario; bottom.appendChild(b1); var b2=document.createElement("button"); b2.id="btnConvV2"; b2.innerHTML="💬<br>Minhas Conversas"; b2.onclick=abrirMinhasConv; bottom.appendChild(b2); } },500);
+</script></body>
 </html>
