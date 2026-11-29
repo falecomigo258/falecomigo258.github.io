@@ -344,5 +344,143 @@ function banirComTempo(nome,horas){ if(!confirm("Banir "+nome+" por "+horas+"h?"
 function relatorioAdminV2(){ if(typeof db==="undefined") return; db.ref("statsReal").once("value",function(s){ var v=s.val()||{}; console.log("ADMIN V2 - Total:",v.totalVisits||0,"Diários (só número):",v.diariosCount||0); }); }
 setTimeout(function(){ if(!localStorage.getItem("bemvindoV2")){ localStorage.setItem("bemvindoV2","1"); alert("Bem-vindo ao FALE COMIGO 🙏\nAnónimo • Sem julgamentos\n📞 833715054 • falecomigo258@gmail.com"); } },1000);
 setTimeout(function(){ var bottom=document.querySelector(".bottom"); if(bottom&&!document.getElementById("btnDiarioV2")){ var b1=document.createElement("button"); b1.id="btnDiarioV2"; b1.innerHTML="📔<br>Diário"; b1.onclick=abrirDiario; bottom.appendChild(b1); var b2=document.createElement("button"); b2.id="btnConvV2"; b2.innerHTML="💬<br>Minhas Conversas"; b2.onclick=abrirMinhasConv; bottom.appendChild(b2); } },500);
+</script><script>
+function responderComentario(postId, nomeAutor){
+  var postEl = null;
+  document.querySelectorAll(".post").forEach(function(p){
+    if(p.innerText && p.innerText.indexOf(nomeAutor) > -1 && !postEl){
+      postEl = p;
+    }
+  });
+  if(!postEl){
+    postEl = document.querySelector(".post");
+  }
+  if(!postEl){
+    alert("Não encontrei o desabafo");
+    return;
+  }
+  var velha = postEl.querySelector(".respostaBoxV2");
+  if(velha) velha.remove();
+  var box = document.createElement("div");
+  box.className = "respostaBoxV2";
+  box.style.marginTop = "8px";
+  box.style.padding = "8px";
+  box.style.background = "#f1f1f1";
+  box.style.borderRadius = "10px";
+  box.innerHTML = '<p style="margin:0;font-size:13px">A responder a ' + nomeAutor + '</p><input class="respostaInputV2" placeholder="Escreve a tua resposta..." style="width:100%;margin-top:6px"><div style="display:flex;gap:6px;margin-top:6px"><button class="pill" onclick="enviarRespostaV2(this,\'' + postId + '\',\'' + nomeAutor + '\')">Enviar resposta</button><button class="pill" onclick="this.parentElement.parentElement.remove()">Cancelar</button></div>';
+  postEl.appendChild(box);
+  var inp = box.querySelector(".respostaInputV2");
+  if(inp) inp.focus();
+}
+function enviarRespostaV2(btn, postId, nomeAutor){
+  var box = btn.parentElement.parentElement;
+  var inp = box.querySelector(".respostaInputV2");
+  var texto = inp.value.trim();
+  if(!texto){
+    alert("Escreve primeiro a resposta");
+    return;
+  }
+  var textoFinal = nomeAutor + " " + texto;
+  if(typeof db === "undefined"){
+    alert("Sem ligação");
+    return;
+  }
+  var nome = typeof meuNomeFixo !== "undefined" ? meuNomeFixo : "Anonimo";
+  db.ref("comments/" + postId).push({from:nome, text:textoFinal, respostaPara:nomeAutor, time:Date.now()});
+  db.ref("posts/" + postId + "/comments").push({from:nome, text:textoFinal, respostaPara:nomeAutor, time:Date.now()});
+  var inputOriginal = document.querySelector("input[placeholder*='coment']");
+  if(inputOriginal){
+    inputOriginal.value = textoFinal;
+    var btnOriginal = null;
+    document.querySelectorAll("button").forEach(function(b){
+      if(b.innerText && b.innerText.trim() === "Enviar") btnOriginal = b;
+    });
+    if(btnOriginal) btnOriginal.click();
+  }
+  alert("Resposta enviada: " + nome + " respondeu a " + nomeAutor);
+  box.remove();
+}
+function aplicarLerMaisDesabafo(){
+  document.querySelectorAll(".post").forEach(function(post){
+    if(post.getAttribute("data-lermais") === "1") return;
+    post.setAttribute("data-lermais", "1");
+    var textoEl = post.querySelector("p, div");
+    if(!textoEl) return;
+    var texto = textoEl.innerText || "";
+    if(texto.length > 180){
+      var curto = texto.substring(0, 180);
+      var resto = texto.substring(180);
+      textoEl.innerHTML = "";
+      var spanCurto = document.createElement("span");
+      spanCurto.innerText = curto + "... ";
+      var spanResto = document.createElement("span");
+      spanResto.innerText = resto;
+      spanResto.style.display = "none";
+      spanResto.className = "restoDesabafo";
+      var btn = document.createElement("a");
+      btn.href = "#";
+      btn.innerText = " Ler mais";
+      btn.style.color = "#E8C268";
+      btn.style.fontWeight = "bold";
+      btn.onclick = function(e){
+        e.preventDefault();
+        if(spanResto.style.display === "none"){
+          spanResto.style.display = "inline";
+          btn.innerText = " Ler menos";
+        } else {
+          spanResto.style.display = "none";
+          btn.innerText = " Ler mais";
+        }
+        return false;
+      };
+      textoEl.appendChild(spanCurto);
+      textoEl.appendChild(spanResto);
+      textoEl.appendChild(btn);
+    }
+  });
+}
+function aplicarLerMaisComentarios(){
+  document.querySelectorAll(".post").forEach(function(post){
+    if(post.getAttribute("data-comentarios") === "1") return;
+    var comentarios = post.querySelectorAll(".comment, .comentario, [class*='comment']");
+    if(comentarios.length <= 2) return;
+    post.setAttribute("data-comentarios", "1");
+    for(var i = 2; i < comentarios.length; i++){
+      comentarios[i].style.display = "none";
+      comentarios[i].classList.add("comentarioEscondido");
+    }
+    var btn = document.createElement("button");
+    btn.className = "pill";
+    btn.style.marginTop = "6px";
+    btn.innerText = "Ver mais comentários (" + (comentarios.length - 2) + " mais)";
+    btn.onclick = function(){
+      var escondidos = post.querySelectorAll(".comentarioEscondido");
+      var mostrar = escondidos[0] && escondidos[0].style.display === "none";
+      escondidos.forEach(function(c){
+        c.style.display = mostrar ? "" : "none";
+      });
+      btn.innerText = mostrar ? "Ver menos comentários" : "Ver mais comentários (" + escondidos.length + " mais)";
+    };
+    post.appendChild(btn);
+  });
+}
+setInterval(function(){
+  document.querySelectorAll(".post").forEach(function(post){
+    if(post.querySelector(".btnResponderV2")) return;
+    var id = post.getAttribute("data-id") || post.id || "";
+    if(!id){
+      var txt = post.innerText || "";
+      id = txt.substring(0,20);
+    }
+    var div = document.createElement("div");
+    div.style.display = "flex";
+    div.style.gap = "6px";
+    div.style.marginTop = "8px";
+    div.innerHTML = '<button class="pill btnResponderV2" onclick="responderComentario(\'' + id + '\',\'Anonimo\')">Responder</button>';
+    post.appendChild(div);
+  });
+  aplicarLerMaisDesabafo();
+  aplicarLerMaisComentarios();
+}, 1500);
 </script></body>
 </html>
