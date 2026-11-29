@@ -1254,5 +1254,78 @@ setInterval(apagarDraJu, 500);
 // Se o site tentar criar o botao de novo, apaga na hora
 var obs = new MutationObserver(function(){ apagarDraJu(); });
 obs.observe(document.body, { childList: true, subtree: true });
+</script><!-- TELA DE ENTRADA - FALA COMIGO -->
+<div id="telaEntrada">
+  <div class="entradaFundo"></div>
+  <div class="entradaConteudo">
+    <div class="entradaLogo">💬</div>
+    <h1>Fala comigo</h1>
+    <p class="entradaSub">Um lugar seguro para desabafar.<br>Sem julgamentos. Sem nomes. Só escuta.</p>
+
+    <button id="btnEntrarSite" onclick="entrarNoSite()">Entrar</button>
+    <button id="btnEntrarAnonimo" onclick="entrarNoSite()">Entrar como Anónimo</button>
+
+    <p class="entradaAviso">Ao entrar, aceitas que aqui ninguém te julga<br>e que tudo é anónimo.</p>
+
+    <div class="entradaLinks">
+      <span onclick="abrirPolitica()">Política de Privacidade</span>
+      <span>·</span>
+      <span onclick="abrirTermos()">Termos de Uso</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL POLITICA / TERMOS -->
+<div id="modalPolitica" style="display:none">
+  <div class="politicaBox">
+    <h3 id="tituloPolitica">Política de Privacidade</h3>
+    <div id="textoPolitica" style="text-align:left;font-size:14px;line-height:1.6;color:#333;max-height:300px;overflow:auto"></div>
+    <button onclick="document.getElementById('modalPolitica').style.display='none'" style="margin-top:12px;background:#0f3d3e;color:#fff;border:0;border-radius:12px;padding:10px 20px;width:100%">Fechar</button>
+  </div>
+</div>
+
+<style>
+#telaEntrada{position:fixed;left:0;top:0;right:0;bottom:0;z-index:999999;background:#0f3d3e;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.entradaFundo{position:absolute;left:0;top:0;right:0;bottom:0;background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900');background-size:cover;background-position:center}
+.entradaFundo:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(15,61,62,0.2) 40%, rgba(15,61,62,1) 78%)}
+.entradaConteudo{position:relative;z-index:2;width:100%;max-width:420px;padding:20px 22px 28px;text-align:center;color:#fff}
+.entradaLogo{font-size:42px;background:#fff;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.entradaConteudo h1{font-size:32px;margin:0;color:#fff;letter-spacing:-0.5px}
+.entradaSub{font-size:15px;line-height:1.5;color:#e8f0ee;margin:10px 0 22px}
+#btnEntrarSite{width:100%;background:#fff;color:#000;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:bold}
+#btnEntrarAnonimo{width:100%;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.6);border-radius:14px;padding:13px;font-size:15px;font-weight:600;margin-top:10px}
+.entradaAviso{font-size:12px;color:#cfe0dc;margin:16px 0 8px;line-height:1.5}
+.entradaLinks{font-size:12px;color:#cfe0dc}
+.entradaLinks span{cursor:pointer;text-decoration:underline}
+#modalPolitica{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000000;display:flex;align-items:flex-end;justify-content:center}
+.politicaBox{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:420px;max-height:85%;overflow:auto}
+.politicaBox h3{color:#0f3d3e;margin-top:0}
+</style>
+
+<script>
+function entrarNoSite(){
+  var tela = document.getElementById("telaEntrada");
+  if(tela){
+    tela.style.transition = "opacity 0.4s";
+    tela.style.opacity = "0";
+    setTimeout(function(){ tela.style.display = "none"; }, 400);
+  }
+  try{ localStorage.setItem("fala_comigo_entrou", "sim"); }catch(e){}
+}
+function abrirPolitica(){
+  document.getElementById("tituloPolitica").innerText = "Política de Privacidade - Fala comigo";
+  document.getElementById("textoPolitica").innerHTML = "<b>1. Anonimato:</b> Não pedimos nome real, nem número, nem foto. Podes usar um nome falso.<br><br><b>2. O que guardamos:</b> Guardamos só o teu desabafo e os comentários, para o site funcionar. Não vendemos os teus dados.<br><br><b>3. Conversas:</b> As conversas com voluntários são privadas. Não partilhes senhas, fotos íntimas ou localização exata.<br><br><b>4. Segurança:</b> Se falares em magoar-te, vamos pedir-te para procurares ajuda urgente no hospital mais próximo ou falares com alguém de confiança.<br><br><b>5. Menores:</b> Se tens menos de 18 anos, fala primeiro com um adulto de confiança.<br><br><b>6. Contacto:</b> Este site é um espaço de escuta, não substitui um psicólogo ou um médico.";
+  document.getElementById("modalPolitica").style.display = "flex";
+}
+function abrirTermos(){
+  document.getElementById("tituloPolitica").innerText = "Termos de Uso - Fala comigo";
+  document.getElementById("textoPolitica").innerHTML = "<b>1.</b> Este site é para desabafar e ser ouvido, sem julgamentos.<br><br><b>2.</b> É proibido insultar, ameaçar, mandar conteúdo sexual ou pedir dinheiro.<br><br><b>3.</b> É proibido partilhar número, localização exata ou dados de outras pessoas.<br><br><b>4.</b> Os voluntários são pessoas que querem ajudar, não são psicólogos.<br><br><b>5.</b> Se não cumprires as regras, o teu desabafo ou conta pode ser removido.<br><br><b>6.</b> Ao clicar Entrar, aceitas estes termos.";
+  document.getElementById("modalPolitica").style.display = "flex";
+}
+// Mostra sempre quando abre o link - se quiseres mostrar so da primeira vez, diz-me que eu mudo
+window.addEventListener("load", function(){
+  var tela = document.getElementById("telaEntrada");
+  if(tela) tela.style.display = "flex";
+});
 </script></body>
 </script>
