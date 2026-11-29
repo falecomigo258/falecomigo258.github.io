@@ -934,5 +934,120 @@ setInterval(function(){
     area.insertBefore(div, area.firstChild);
   }
 }, 2000);
+</script><script>
+// DRA. JU V2 - MAIS INTELIGENTE, COM MEMORIA
+window.draJuMemoria = { nome: "", tema: "", humor: "", ultimaPergunta: "", vezes: 0, jaPerguntouNome: false };
+
+function respostaDraJu(texto){
+  var t = texto.toLowerCase().trim();
+  var mem = window.draJuMemoria;
+  mem.vezes++;
+
+  // 1. SEGURANCA SEMPRE PRIMEIRO
+  if(t.indexOf("suicidio") > -1 || t.indexOf("matar") > -1 || t.indexOf("morrer") > -1 || t.indexOf("acabar com tudo") > -1 || t.indexOf("nao aguento mais") > -1){
+    mem.tema = "crise";
+    return "Obrigada por confiares em mim. Isso e muito serio. Por favor, nao fiques sozinha agora. Fala ja com alguem de confianca ou vai ao hospital mais proximo. Tu mereces ajuda e a tua vida tem valor. Queres contar-me o que te levou a sentir assim? Estou aqui.";
+  }
+
+  // 2. SE ELA PERGUNTOU ALGO E A PESSOA DIZ COMO ASSIM / NAO ENTENDI - ELA EXPLICA
+  if(t === "como assim?" || t === "como assim" || t === "nao entendi" || t === "o que?" || t === "hmm" || t === "??"){
+    if(mem.ultimaPergunta.indexOf("melhor amiga") > -1){
+      return "Desculpa, expliquei mal. Quis dizer: se uma amiga tua estivesse a passar por isso, o que dirias para a consolar? As vezes somos mais duros connosco do que com os outros. O que dirias a ela?";
+    }
+    return "Desculpa, vou explicar melhor. O que eu quis perguntar e: o que esta a pesar mais no teu coracao agora? Podes falar com as tuas palavras, sem pressa.";
+  }
+
+  // 3. SAUDACAO E CONVERSA NORMAL
+  if(t === "oi" || t === "ola" || t === "bom dia" || t === "boa tarde" || t === "boa noite" || t === "como esta?" || t === "como estas?" || t === "como esta" || t.indexOf("como estas") > -1){
+    if(mem.vezes > 2) return "Estou aqui, a ouvir-te. E tu, como estas a sentir-te agora, de verdade? Nao precisas dizer que esta tudo bem se nao estiver.";
+    return "Ola, que bom que vieste. Eu estou aqui para ti. Como estas de verdade hoje? Sentes-te mais triste, ansiosa, cansada, ou um misto de tudo?";
+  }
+  if(t === "tudo bem" || t === "estou bem" || t === "ta tudo bem" || t === "estou bem e tu"){
+    return "Que bom ouvir isso. Mas aqui podes ser sincera. Mesmo quando dizemos estou bem, as vezes ha uma coisinha la dentro. Hoje, o que esta a correr bem e o que esta a pesar um pouco?";
+  }
+  if(t === "sim" || t === "ya" || t === "yah" || t === "sim, e"){
+    return "Ok, entendi. Continua, estou a ouvir. O que mais sobre isso?";
+  }
+  if(t === "nao" || t === "nao muito" || t === "mais ou menos"){
+    return "Tudo bem, nao precisas forcar. Vamos devagar. Se pudesses mudar uma coisinha hoje para te sentires um pouco melhor, o que seria?";
+  }
+  if(t.indexOf("obrigad") > -1){
+    return "De nada, foi um prazer falar contigo. Antes de ires, de 0 a 10, como te sentes agora comparado com quando chegaste? Melhor, igual, ou pior?";
+  }
+  if(t.indexOf("adeus") > -1 || t.indexOf("vou dormir") > -1 || t.indexOf("tenho de ir") > -1){
+    return "Ok, vai com calma. Lembra-te: respira fundo, bebe agua, e se precisares volta aqui. Vou estar aqui. Dorme bem se fores dormir. Queres que eu te deixe uma frase para hoje?";
+  }
+
+  // 4. GUARDA O NOME SE A PESSOA DISSER
+  if(t.indexOf("meu nome e") > -1 || t.indexOf("chamo-me") > -1){
+    var nome = texto.split("meu nome e")[1] || texto.split("chamo-me")[1] || "";
+    mem.nome = nome.trim().split(" ")[0];
+    return "Prazer, " + mem.nome + ". Gostei de saber o teu nome. " + mem.nome + ", conta-me, o que te trouxe aqui hoje?";
+  }
+
+  // 5. DETETA O TEMA E GUARDA PARA CONTINUAR A CONVERSA
+  var temaNovo = "";
+  var resp = "";
+  if(t.indexOf("triste") > -1 || t.indexOf("chorar") > -1 || t.indexOf("choro") > -1 || t.indexOf("deprim") > -1 || t.indexOf("vazio") > -1){
+    temaNovo = "tristeza";
+    resp = "Sinto muito que estejas triste. E normal. Quando comecaste a sentir-te assim? Foi hoje, ou ja vem de ha uns dias?";
+  } else if(t.indexOf("ansied") > -1 || t.indexOf("nervos") > -1 || t.indexOf("medo") > -1 || t.indexOf("panico") > -1 || t.indexOf("preocup") > -1){
+    temaNovo = "ansiedade";
+    resp = "Entendo, a ansiedade aperta o peito e a cabeca nao para. Vamos fazer uma coisa juntos? Inspira devagar 4 segundos, segura 2, expira 6. Faz 2 vezes. Depois conta-me: o que esta a deixar-te mais preocupada?";
+  } else if(t.indexOf("sozinh") > -1 || t.indexOf("ninguem") > -1 || t.indexOf("abandon") > -1 || t.indexOf("ninguem me entende") > -1){
+    temaNovo = "solidao";
+    resp = "Nao estas sozinha aqui, estou contigo agora. Essa sensacao de ninguem me entender doi muito. Quem e que gostarias que te entendesse mais neste momento?";
+  } else if(t.indexOf("raiva") > -1 || t.indexOf("zangad") > -1 || t.indexOf("stress") > -1 || t.indexOf("cansad") > -1 || t.indexOf("irritad") > -1){
+    temaNovo = "raiva";
+    resp = "Faz sentido sentires isso. Estar cansada e com raiva nao te faz ma pessoa. O que aconteceu que te deixou assim? Foi uma pessoa, ou uma situacao?";
+  } else if(t.indexOf("familia") > -1 || t.indexOf("mae") > -1 || t.indexOf("pai") > -1 || t.indexOf("marido") > -1 || t.indexOf("namorado") > -1 || t.indexOf("esposa") > -1){
+    temaNovo = "familia";
+    resp = "A familia e as pessoas que amamos as vezes magoam mais. O que aconteceu com essa pessoa? Como gostarias que as coisas fossem entre voces?";
+  } else if(t.indexOf("trabalho") > -1 || t.indexOf("escola") > -1 || t.indexOf("dinheiro") > -1 || t.indexOf("estudo") > -1){
+    temaNovo = "trabalho";
+    resp = "Entendo, isso pesa muito, porque mexe com a nossa vida toda. O que esta a ser mais dificil nisso? A pressao, as pessoas, ou o cansaço?";
+  } else if(t.indexOf("dormir") > -1 || t.indexOf("sono") > -1 || t.indexOf("insomnia") > -1){
+    temaNovo = "sono";
+    resp = "Dormir mal deixa tudo mais dificil. Tens andado a pensar muito antes de dormir? O que costuma passar pela tua cabeca a noite?";
+  }
+
+  if(temaNovo){
+    mem.tema = temaNovo;
+    mem.ultimaPergunta = resp;
+    // Se ja sabe o nome, usa
+    if(mem.nome) resp = mem.nome + ", " + resp.charAt(0).toLowerCase() + resp.slice(1);
+    return resp;
+  }
+
+  // 6. SE JA ESTA A FALAR DE UM TEMA, CONTINUA NELE - NAO MUDA DE ASSUNTO
+  if(mem.tema === "tristeza"){
+    mem.ultimaPergunta = "Se pudesses tirar um peso hoje, qual seria?";
+    return "Obrigada por continuares a partilhar. Isso que contas parece pesar mesmo. Se pudesses tirar um peso hoje, qual seria? E o que te ajudaria a sentir-te um bocadinho mais leve?";
+  }
+  if(mem.tema === "ansiedade"){
+    mem.ultimaPergunta = "O que mais te preocupa?";
+    return "Estou a ouvir. A ansiedade gosta de nos fazer pensar no pior. Vamos separar: o que e real agora, e o que e medo do que pode acontecer? O que e real agora?";
+  }
+  if(mem.tema === "solidao"){
+    mem.ultimaPergunta = "O que gostarias que alguem fizesse por ti?";
+    return "Entendo. As vezes mesmo rodeados de pessoas sentimo-nos sos. O que gostarias que alguem fizesse por ti agora? So ouvir, abraçar, ou estar contigo em silencio?";
+  }
+  if(mem.tema === "familia"){
+    mem.ultimaPergunta = "O que gostarias de dizer a essa pessoa?";
+    return "Isso e importante. Se pudesses dizer uma frase a essa pessoa, sem medo, o que dirias? Aqui podes treinar comigo.";
+  }
+
+  // 7. PERGUNTAS DE CONVERSA GERAL
+  var gerais = [
+    "Obrigada por partilhares isso. Podes contar-me um pouco mais? O que aconteceu antes disso?",
+    "Estou a ouvir. Como e que isso te fez sentir no corpo? Peito apertado, vontade de chorar, ou cabeça cheia?",
+    "Faz sentido sentires isso. Se esse sentimento tivesse uma cor ou um peso, como seria?",
+    "Entendo. E o que tens feito para tentar lidar com isso? O que ajudou um pouco, mesmo que pouco?",
+    "Isso parece importante para ti. Queres continuar a falar sobre isso, ou queres que eu te ajude a acalmar primeiro com uma respiração?"
+  ];
+  var r = gerais[Math.floor(Math.random() * gerais.length)];
+  mem.ultimaPergunta = r;
+  return r;
+}
 </script></body>
 </script>
