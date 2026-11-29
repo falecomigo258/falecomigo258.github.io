@@ -1327,5 +1327,72 @@ window.addEventListener("load", function(){
   var tela = document.getElementById("telaEntrada");
   if(tela) tela.style.display = "flex";
 });
+</script><script>
+// FIX VOLUNTARIO - TIRA LIGAR E ARRANJA ENVIAR MENSAGEM
+function tirarBotaoLigar(){
+  document.querySelectorAll("button, a").forEach(function(b){
+    var txt = (b.innerText || "").toLowerCase();
+    if(txt.indexOf("ligar") > -1 || txt.indexOf("ligar para") > -1 || txt.indexOf("📞") > -1){
+      b.remove();
+    }
+  });
+  // Se o botao Falar estiver junto com Ligar, deixa so o Falar
+  document.querySelectorAll(".btnFalarChatVol").forEach(function(b){
+    b.innerText = "Falar com voluntário";
+    b.style.display = "block";
+    b.style.width = "100%";
+  });
+}
+setInterval(tirarBotaoLigar, 800);
+
+// ARRANJA O CHAT DO VOLUNTARIO - ENVIAR A FUNCIONAR
+function enviarMsgVoluntario(){
+  var inp = document.getElementById("inputChatVol") || document.querySelector("#chatVolModal input") || document.querySelector("input[placeholder*='Escreve']");
+  if(!inp) return;
+  var texto = inp.value.trim();
+  if(!texto) return;
+  var box = document.getElementById("msgsChatVol") || document.querySelector("#chatVolModal div");
+  if(!box) return;
+  // Cria a mensagem
+  var div = document.createElement("div");
+  div.style.background = "#0f3d3e";
+  div.style.color = "#fff";
+  div.style.padding = "10px 12px";
+  div.style.borderRadius = "14px";
+  div.style.margin = "8px 0 8px auto";
+  div.style.maxWidth = "85%";
+  div.style.width = "fit-content";
+  div.innerText = texto;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  inp.value = "";
+  inp.focus();
+  // Guarda no historico se existir
+  try{ if(window.chatVolHistorico) window.chatVolHistorico.push({quem:"Tu", texto:texto}); }catch(e){}
+}
+
+// Quando abrir o chat do voluntario, liga o Enter e o botao Enviar
+var abrirOriginal = window.abrirChatVoluntario;
+window.abrirChatVoluntario = function(nome){
+  if(abrirOriginal) abrirOriginal(nome);
+  setTimeout(function(){
+    tirarBotaoLigar();
+    var inp = document.getElementById("inputChatVol") || document.querySelector("#chatVolModal input");
+    var btnEnviar = document.getElementById("btnEnviarVol") || document.querySelector("#chatVolModal button");
+    // Procura o botao de enviar de verdade
+    document.querySelectorAll("#chatVolModal button").forEach(function(b){
+      if((b.innerText || "").toLowerCase().indexOf("enviar") > -1 || (b.innerText || "").indexOf("➤") > -1 || (b.innerText || "").indexOf("▶") > -1){
+        btnEnviar = b;
+      }
+    });
+    if(inp){
+      inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); enviarMsgVoluntario(); } };
+      inp.focus();
+    }
+    if(btnEnviar){
+      btnEnviar.onclick = function(e){ e.preventDefault(); enviarMsgVoluntario(); };
+    }
+  }, 500);
+};
 </script></body>
 </script>
