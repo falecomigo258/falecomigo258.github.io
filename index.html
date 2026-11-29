@@ -653,5 +653,138 @@ setInterval(function(){
   esconderNumeroVoluntarios();
   melhorarFormVoluntario();
 }, 1500);
+</script><script>
+// CORRECAO - RESPONDER COMENTARIOS
+function acharPostDoComentario(el){
+  var p = el;
+  while(p && !p.classList.contains("post")){
+    p = p.parentElement;
+  }
+  return p || document.querySelector(".post");
+}
+function acharIdDoPost(post){
+  if(!post) return "geral";
+  var id = post.getAttribute("data-id") || post.id || "";
+  if(id) return id;
+  // Tenta achar id nos botoes ou links dentro do post
+  var btn = post.querySelector("[data-id], [data-post]");
+  if(btn) return btn.getAttribute("data-id") || btn.getAttribute("data-post") || "geral";
+  return "geral";
+}
+function responderComentario(postId, nomeAutor){
+  // Acha o comentario exato que tem esse nome, nao o post inteiro
+  var alvo = null;
+  document.querySelectorAll(".comment, .comentario, div").forEach(function(el){
+    if(el.children.length === 0) return;
+    if(el.innerText && el.innerText.indexOf(nomeAutor) > -1 && el.innerText.length < 500){
+      if(!alvo) alvo = el;
+    }
+  });
+  var postEl = alvo ? acharPostDoComentario(alvo) : document.querySelector(".post");
+  if(!postEl){ alert("Nao encontrei o desabafo"); return; }
+  var velha = postEl.querySelector(".respostaBoxV2");
+  if(velha) velha.remove();
+  var box = document.createElement("div");
+  box.className = "respostaBoxV2";
+  box.style.marginTop = "8px";
+  box.style.padding = "10px";
+  box.style.background = "#f1f1f1";
+  box.style.borderRadius = "10px";
+  box.style.color = "#000";
+  var titulo = document.createElement("p");
+  titulo.style.margin = "0";
+  titulo.style.fontSize = "13px";
+  titulo.innerText = "A responder a " + nomeAutor;
+  var inp = document.createElement("input");
+  inp.className = "respostaInputV2";
+  inp.placeholder = "Escreve a tua resposta...";
+  inp.style.width = "100%";
+  inp.style.marginTop = "6px";
+  inp.style.padding = "10px";
+  inp.style.borderRadius = "10px";
+  inp.style.border = "1px solid #ccc";
+  var linha = document.createElement("div");
+  linha.style.display = "flex";
+  linha.style.gap = "6px";
+  linha.style.marginTop = "6px";
+  var btnEnviar = document.createElement("button");
+  btnEnviar.className = "pill";
+  btnEnviar.innerText = "Enviar resposta";
+  btnEnviar.style.background = "#E8C268";
+  btnEnviar.style.color = "#000";
+  var btnCancelar = document.createElement("button");
+  btnCancelar.className = "pill";
+  btnCancelar.innerText = "Cancelar";
+  linha.appendChild(btnEnviar);
+  linha.appendChild(btnCancelar);
+  box.appendChild(titulo);
+  box.appendChild(inp);
+  box.appendChild(linha);
+  // Cola a caixa mesmo por baixo do comentario, nao no fim do post
+  if(alvo && alvo.parentElement){
+    alvo.parentElement.insertBefore(box, alvo.nextSibling);
+  } else {
+    postEl.appendChild(box);
+  }
+  inp.focus();
+  btnCancelar.onclick = function(){ box.remove(); };
+  btnEnviar.onclick = function(){
+    var texto = inp.value.trim();
+    if(!texto){ alert("Escreve primeiro a resposta"); return; }
+    var postReal = acharPostDoComentario(box);
+    var idReal = acharIdDoPost(postReal);
+    if(postId && postId !== "geral" && postId.length > 3) idReal = postId;
+    var nome = "Anonimo";
+    try{ if(typeof meuNomeFixo !== "undefined" && meuNomeFixo) nome = meuNomeFixo; }catch(e){}
+    var textoFinal = nome + " respondeu a " + nomeAutor + ": " + texto;
+    // Mostra logo na hora, sem esperar
+    var mostra = document.createElement("div");
+    mostra.style.background = "#e8f0ff";
+    mostra.style.padding = "8px";
+    mostra.style.borderRadius = "10px";
+    mostra.style.marginTop = "6px";
+    mostra.style.fontSize = "14px";
+    mostra.innerText = textoFinal;
+    box.parentElement.insertBefore(mostra, box.nextSibling);
+    // Guarda no Firebase
+    if(typeof db !== "undefined" && db){
+      db.ref("comments/" + idReal).push({from:nome, text:textoFinal, respostaPara:nomeAutor, time:Date.now()});
+      db.ref("posts/" + idReal + "/comments").push({from:nome, text:textoFinal, respostaPara:nomeAutor, time:Date.now()});
+    } else {
+      var arr = JSON.parse(localStorage.getItem("respostas_" + idReal) || "[]");
+      arr.push({from:nome, text:textoFinal});
+      localStorage.setItem("respostas_" + idReal, JSON.stringify(arr));
+    }
+    alert("Resposta enviada");
+    box.remove();
+  };
+  inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); btnEnviar.click(); } };
+}
+function enviarRespostaV2(btn, postId, nomeAutor){
+  responderComentario(postId, nomeAutor);
+}
+// Poe botao Responder em cada comentario, nao so no post
+setInterval(function(){
+  document.querySelectorAll(".comment, .comentario").forEach(function(c){
+    if(c.querySelector(".btnResponderComentario")) return;
+    if(c.classList.contains("respostaBoxV2")) return;
+    var txt = c.innerText || "";
+    var nome = txt.split(":")[0].split("\n")[0].trim() || "Anonimo";
+    if(nome.length > 30) nome = "Anonimo";
+    var b = document.createElement("button");
+    b.className = "pill btnResponderComentario";
+    b.innerText = "Responder";
+    b.style.marginTop = "4px";
+    b.style.fontSize = "12px";
+    b.style.padding = "4px 10px";
+    b.onclick = function(e){
+      e.stopPropagation();
+      var post = acharPostDoComentario(c);
+      var id = acharIdDoPost(post);
+      responderComentario(id, nome);
+    };
+    c.appendChild(b);
+  });
+}, 1200);
 </script></body>
 </script>
