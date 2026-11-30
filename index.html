@@ -1408,22 +1408,43 @@ window.abrirChatVoluntario = function(nome){
 };
 <style>
 #volChatModal{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;background:#0b141a!important;}
-#volChatModal .box{width:100%!important;height:100%!important;max-width:100%!important;background:#0b141a!important;border:none!important;box-shadow:none!important;border-radius:0!important;}
-#liveBox,#chatBox2{background:transparent!important;border:none!important;box-shadow:none!important;}
+#volChatModal .box{width:100%!important;height:100%!important;max-width:100%!important;background:#0b141a!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;}
 </style>
 <script>
-// 1. Esconder botão Ligar
+// Tirar quadrado azul e deixar tela cheia tipo WhatsApp
 setInterval(()=>{
-  document.querySelectorAll('button,a').forEach(b=>{
-    if(b.textContent.includes('Ligar')) b.style.display='none';
-  });
-  // 2. Tirar quadrado azul escuro
   document.querySelectorAll('#volChatModal div').forEach(el=>{
     if(el.style.backgroundColor=='rgb(26, 42, 74)' || el.style.background=='#1a2a4a'){
-      el.style.background='transparent';
+      el.style.background='#0b141a';
+      el.style.height='100%';
+      el.style.minHeight='70vh';
       el.style.border='none';
+      el.style.borderRadius='0';
+      el.style.boxShadow='none';
+      el.style.width='100%';
+      el.style.maxWidth='100%';
     }
   });
 },500);
+
+// Arrumar Enviar - faz a mensagem aparecer na hora
+document.addEventListener('click',function(e){
+  let btn = e.target.closest('button');
+  if(!btn || !btn.textContent.includes('Enviar')) return;
+  let input = document.querySelector('#volChatModal input');
+  if(!input) input = document.querySelector('input[placeholder*="Escreve"]');
+  let texto = input ? input.value.trim() : '';
+  if(!texto) return;
+  // procura a caixa de mensagens
+  let caixa = document.querySelector('#volChatModal div[style*="1a2a4a"]') || document.querySelector('#liveBox') || document.querySelector('#chatBox2');
+  if(caixa){
+    let b = document.createElement('div');
+    b.textContent = texto;
+    b.style.cssText = 'background:#005c4b;color:white;padding:10px 14px;border-radius:16px 16px 4px 16px;margin:8px 10px 8px auto;max-width:80%;width:fit-content;margin-left:auto;text-align:right;';
+    caixa.appendChild(b);
+    caixa.scrollTop = caixa.scrollHeight;
+  }
+  input.value = '';
+});
 </script></script></body>
 </script>
