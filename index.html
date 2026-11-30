@@ -263,5 +263,36 @@ function mostraVol(){try{db.ref("volunteers").on("value",function(s){var v=s.val
 function ligarVol(k){db.ref("volunteers/"+k+"/numero").once("value",function(s){location.href="tel:+258"+s.val();});}
 function denVol(k){var r=prompt("1-Insulto 2-Pediu dinheiro 3-Pediu dados 4-Assédio 5-Não respondeu 6-Outro");if(r)try{db.ref("reports").push({tipo:"vol",id:k,motivo:r,por:myName,time:Date.now()});alert("Denúncia enviada.");}catch(e){}}
 mostraVol();
+</script><!-- CÓDIGO 9 - NOTIFICAÇÃO SÓ AO ENTRAR + VIBRA + SOM + AUTOMÁTICAS -->
+<div id="bannerNovo" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:99998;background:#22c55e;color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:900">🔔 Tens uma nova mensagem <button onclick="this.parentElement.style.display='none'">X</button></div>
+<script>
+function verNovidade(){var last=parseInt(localStorage.getItem("last_seen")||"0");var agora=Date.now();try{db.ref("posts").orderByChild("time").startAt(last+1).once("value",function(s){if(s.val()&&last!==0){document.getElementById("bannerNovo").style.display="block";try{navigator.vibrate&&navigator.vibrate([200,100,200]);new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg").play()}catch(e){}}localStorage.setItem("last_seen",agora);});}catch(e){localStorage.setItem("last_seen",agora);}}
+verNovidade();
+if(!localStorage.getItem("bv")){setTimeout(function(){alert("👋 Bem-vindo! Aqui és anónimo.");localStorage.setItem("bv","1")},1500);}
+setInterval(function(){if(new Date().getHours()==21&&!localStorage.getItem("lem21_"+new Date().toDateString())){localStorage.setItem("lem21_"+new Date().toDateString(),"1");alert("🌙 21h: Como foi o teu dia?");}},60000);
+</script>
+
+<!-- CÓDIGO 10 - ADMIN BANIR + GRÁFICO + BACKUP + ONLINE + ANTI-PRINT -->
+<div id="painelAdminExtra" style="display:none" class="card"><h3>🛡️ Admin Extra</h3>
+<div id="graficoAdmin"></div>
+<button class="btn" onclick="verGrafico()">📊 Gráfico Real</button>
+<button class="btn" onclick="fazerBackup()">💾 Backup backup-falecomigo.json</button>
+<p>Banir ID: <input id="banId" placeholder="id_Anonimo..."><br>
+<button onclick="banir(3600000)">1h</button> <button onclick="banir(86400000)">24h</button> <button onclick="banir(7*86400000)">7 dias</button> <button onclick="banir(100*365*86400000)">Para sempre</button></p>
+<p>Online agora: <b id="rOnline">0</b></p></div>
+<script>
+function banir(ms){var id=document.getElementById("banId").value;if(!id)return alert("Escreve o ID");var ate=Date.now()+ms;try{db.ref("bans/"+id).set({ate:ate})}catch(e){}var b=JSON.parse(localStorage.getItem("bans")||"{}");b[id]=ate;localStorage.setItem("bans",JSON.stringify(b));alert("Banido");}
+async function fazerBackup(){try{var s=await db.ref("/").once("value");var blob=new Blob([JSON.stringify(s.val()||{})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-falecomigo.json";a.click();}catch(e){alert("Liga Firebase para backup completo.");}}
+function verGrafico(){try{db.ref("statsReal").once("value",function(s){var v=s.val()||{};var tot=v.totalVisits||0;document.getElementById("graficoAdmin").innerHTML="Total: "+tot+'<div style="background:#E8C268;height:20px;width:'+Math.min(100,tot)+'%"></div>'+"Denúncias: "+(v.reports||0)+"<br>Diários neste aparelho: "+Object.keys(JSON.parse(localStorage.getItem("diario")||"{}")).length;});}catch(e){document.getElementById("graficoAdmin").innerHTML="Diários neste aparelho: "+Object.keys(JSON.parse(localStorage.getItem("diario")||"{}")).length;}}
+// Mostra painel extra só se fores admin - troca ADMIN123 pelo teu código de admin
+if(myCode=="ADMIN123"||localStorage.getItem("isAdmin")=="1"){document.getElementById("painelAdminExtra").style.display="block";}
+// Online real
+try{db.ref("online/"+myId).set({nome:myName,ultimo:Date.now()});db.ref("online/"+myId).onDisconnect().remove();db.ref("online").on("value",function(s){var el=document.getElementById("rOnline");if(el)el.innerText=Object.keys(s.val()||{}).length;});}catch(e){}
+// Anti-print
+document.addEventListener("contextmenu",function(e){e.preventDefault()});
+document.addEventListener("copy",function(e){e.preventDefault()});
+document.addEventListener("keydown",function(e){if(e.key=="PrintScreen"||(e.ctrlKey&&(e.key=="p"||e.key=="P"))){e.preventDefault();alert("Print bloqueado");}});
+document.addEventListener("visibilitychange",function(){document.body.style.filter=document.hidden?"brightness(0)":"none"});
+var wm=document.createElement("div");wm.innerText="FALE COMIGO • "+myName+" • NÃO FAZER PRINT";wm.style.cssText="position:fixed;bottom:8px;right:8px;z-index:9999;opacity:.4;font-size:10px";document.body.appendChild(wm);
 </script>
 </body></html>
