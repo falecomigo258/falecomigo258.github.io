@@ -242,5 +242,26 @@ var q=v.toLowerCase();
 if(typeof pesquisarDesabafo==="function")pesquisarDesabafo(v);
 }
 setTimeout(function(){var i=document.getElementById("searchInput");if(i){i.placeholder="🔍 Procura desabafo, superação, comentário, nome, data";i.oninput=function(){pesquisarTudo(this.value)}}},800);
+</script><!-- CÓDIGO 7 - LIVE TIPO WHATSAPP + ÁUDIO 30s -->
+<div id="liveBox" style="position:fixed;inset:0;z-index:9990;background:#111;display:none;flex-direction:column">
+<div style="padding:12px;color:#fff">🌙 LIVE <button onclick="document.getElementById('liveBox').style.display='none'" style="float:right">X</button></div>
+<div id="liveMsgs" style="flex:1;overflow:auto;padding:10px;color:#fff"></div>
+<div style="display:flex;gap:6px;padding:10px;background:#222"><input id="liveIn" placeholder="Escreve..." style="flex:1;padding:12px;border-radius:99px"><button onclick="enviarLive()">➤</button><button onclick="gravarLive()">🎤</button></div>
+</div>
+<button class="btn" onclick="abrirLive()" style="background:#7C3AED;color:#fff;width:100%;margin:10px 0">🌙 Abrir LIVE</button>
+<script>
+function abrirLive(){document.getElementById("liveBox").style.display="flex";}
+function enviarLive(){if(!liveAberto()){alert("LIVE só 20h às 01h");return;}var t=document.getElementById("liveIn").value.trim();if(!t)return;if(!podeEscrever(t))return;try{db.ref("liveChat").push({from:myName,text:t,time:Date.now()})}catch(e){}document.getElementById("liveIn").value="";}
+async function gravarLive(){if(!liveAberto()){alert("LIVE só 20h às 01h");return;}var s=await navigator.mediaDevices.getUserMedia({audio:true});var r=new MediaRecorder(s);var ch=[];r.ondataavailable=function(e){ch.push(e.data)};r.onstop=function(){var b=new Blob(ch);var f=new FileReader();f.onload=function(){try{db.ref("liveChat").push({from:myName,audio:f.result,time:Date.now()})}catch(e){}};f.readAsDataURL(b);};r.start();setTimeout(function(){r.stop();s.getTracks().forEach(function(t){t.stop()})},30000);alert("A gravar 30s...");}
+try{db.ref("liveChat").on("value",function(s){var v=s.val()||{};var h="";Object.keys(v).forEach(function(k){var m=v[k];h+='<div style="background:#333;padding:8px;border-radius:10px;margin:6px 0"><b>'+m.from+'</b>: '+(m.audio?'<audio controls src="'+m.audio+'"></audio>':m.text)+' <button onclick="responder(\''+m.from+'\')">↩️ Responder</button></div>'});document.getElementById("liveMsgs").innerHTML=h;});}catch(e){}
+</script>
+
+<!-- CÓDIGO 8 - VOLUNTÁRIOS SEM NÚMERO + DENUNCIAR -->
+<div class="card"><h3>🤝 Voluntários</h3><div id="volListaPublica">A carregar...</div></div>
+<script>
+function mostraVol(){try{db.ref("volunteers").on("value",function(s){var v=s.val()||{};var h="";Object.keys(v).forEach(function(k){var x=v[k];if(x.status!=="aprovado")return;h+='<div style="background:#fff;color:#111;padding:12px;border-radius:12px;margin:8px 0"><b>Voluntário '+x.nome+' ✅ Verificado - '+(x.classe||"12ª classe")+'</b><br>'+(x.online?"🟢 Online":x.ocupado?"🟡 Ocupado":"⚫ Offline")+' • '+(x.tempo||"")+' • '+(x.stickers||"")+'<br><button onclick="ligarVol(\''+k+'\')">📞 Ligar</button> <button onclick="denVol(\''+k+'\')">🚩 Denunciar</button></div>'});document.getElementById("volListaPublica").innerHTML=h||"Nenhum aprovado ainda.";});}catch(e){document.getElementById("volListaPublica").innerHTML="Liga o Firebase para ver voluntários.";}}
+function ligarVol(k){db.ref("volunteers/"+k+"/numero").once("value",function(s){location.href="tel:+258"+s.val();});}
+function denVol(k){var r=prompt("1-Insulto 2-Pediu dinheiro 3-Pediu dados 4-Assédio 5-Não respondeu 6-Outro");if(r)try{db.ref("reports").push({tipo:"vol",id:k,motivo:r,por:myName,time:Date.now()});alert("Denúncia enviada.");}catch(e){}}
+mostraVol();
 </script>
 </body></html>
