@@ -219,5 +219,28 @@ async function listarDiario(){var loc=JSON.parse(localStorage.getItem("diario")|
 async function editarDiario(d){var loc=JSON.parse(localStorage.getItem("diario")||"{}");document.getElementById("dTxt").value=await decD(loc[d].enc);}
 function apagarDiario(d){if(!confirm("Apagar?"))return;var loc=JSON.parse(localStorage.getItem("diario")||"{}");delete loc[d];localStorage.setItem("diario",JSON.stringify(loc));listarDiario();}
 listarDiario();
+</script><!-- CÓDIGO 5 - LER MAIS + RESPONDER + EDITAR -->
+<script>
+function lerMais(txt,id){
+if(txt.length<=180)return txt;
+return '<span id="c'+id+'">'+txt.slice(0,180)+'...</span><span id="f'+id+'" style="display:none">'+txt+'</span> <a href="#" onclick="document.getElementById(\'c'+id+'\').style.display=\'none\';document.getElementById(\'f'+id+'\').style.display=\'inline\';this.remove();return false">... Ler mais</a>';
+}
+function responder(nome){var a=document.getElementById("txt");if(a){a.value="@"+nome+" ";a.focus();}var l=document.getElementById("liveIn");if(l){l.value="@"+nome+" ";l.focus();}}
+function editarPost(id,tipo){
+var c=prompt("Teu código:");if(c!==myCode)return alert("Só o dono com código edita.");
+var n=prompt("Edita:");if(!n)return;
+var p=tipo=="sup"?"sups/":"posts/";
+try{db.ref(p+id+"/text").set(n);db.ref(p+id+"/editado").set(true);}catch(e){alert("Guardo no Firebase quando tiveres Rules abertas.");}
+alert("Editado ✅");
+}
+</script>
+
+<!-- CÓDIGO 6 - PESQUISA 1 CAIXA SÓ -->
+<script>
+function pesquisarTudo(v){
+var q=v.toLowerCase();
+if(typeof pesquisarDesabafo==="function")pesquisarDesabafo(v);
+}
+setTimeout(function(){var i=document.getElementById("searchInput");if(i){i.placeholder="🔍 Procura desabafo, superação, comentário, nome, data";i.oninput=function(){pesquisarTudo(this.value)}}},800);
 </script>
 </body></html>
