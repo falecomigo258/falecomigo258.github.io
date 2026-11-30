@@ -495,5 +495,77 @@ window.verMais=function(){ alert("A mostrar mais... Ler mais: desabafo grande mo
     if(status) status.textContent = "🟢 Aberto agora para testar - escreve em baixo, todos veem e respondem";
   };
 })();
+</script><script>
+(function(){
+  // TRAVA O TECLADO ABERTO - nao deixa fechar quando clicas
+  var digitando = false;
+  var ultimoInput = null;
+
+  document.addEventListener("focusin", function(e){
+    if(e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA"){
+      digitando = true;
+      ultimoInput = e.target;
+      // Trava a tela para o teclado nao empurrar
+      document.body.style.position = "fixed";
+      document.body.style.width = "100%";
+      document.body.style.top = "0";
+    }
+  });
+  document.addEventListener("focusout", function(e){
+    if(e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA"){
+      // Se foi o codigo antigo que tirou o foco, devolve o foco em 100ms
+      setTimeout(function(){
+        if(digitando && ultimoInput && document.activeElement !== ultimoInput){
+          ultimoInput.focus();
+        }
+      }, 100);
+    }
+  });
+
+  // Se o teclado fechar, volta a abrir no mesmo campo
+  setInterval(function(){
+    if(digitando && ultimoInput && document.activeElement !== ultimoInput){
+      // So devolve se ainda estas a escrever, nao se clicaste em outro botao
+      if(ultimoInput.id === "liveInputNovo" || ultimoInput.id === "diarioTexto" || ultimoInput.id === "txt" || ultimoInput.id === "diarioNome" || ultimoInput.id === "diarioCodigo"){
+        ultimoInput.focus();
+      }
+    }
+  }, 400);
+
+  // Quando clicas em Enviar, destrava a tela
+  document.addEventListener("click", function(e){
+    if(e.target.textContent && e.target.textContent.indexOf("➤") !== -1){
+      digitando = false;
+      document.body.style.position = "";
+      setTimeout(function(){ if(ultimoInput) ultimoInput.focus(); digitando = true; }, 200);
+    }
+    if(e.target.textContent && (e.target.textContent.indexOf("Fechar") !== -1 || e.target.textContent.indexOf("Guardar") !== -1)){
+      digitando = false;
+      document.body.style.position = "";
+    }
+  });
+
+  // Impede o modal de fechar quando o teclado abre
+  var modal = document.getElementById("convModal");
+  if(modal){
+    modal.addEventListener("click", function(e){
+      if(e.target === modal){
+        e.stopPropagation();
+        e.preventDefault();
+        if(ultimoInput) ultimoInput.focus();
+      }
+    });
+  }
+  var diario = document.getElementById("diarioModal");
+  if(diario){
+    diario.addEventListener("click", function(e){
+      if(e.target === diario){
+        e.stopPropagation();
+        e.preventDefault();
+        if(ultimoInput) ultimoInput.focus();
+      }
+    });
+  }
+})();
 </script></body>
 </html>
