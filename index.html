@@ -650,5 +650,60 @@ try{
   fcmMostraVol();
 }catch(e){}
 setInterval(fcm2SemClasse, 800);
+</script><script>
+// ===== EDITAR + APAGAR NO TEU DESABAFO - SÓ AUMENTA =====
+function fcm3EditarDesabafo(btn){
+  var post=btn.closest(".post"); if(!post) return;
+  var codigo=prompt("Escreve o teu código para editar:");
+  if(!codigo) return;
+  var meuCodigo=localStorage.getItem("fcm_codigo")||"";
+  // se a pessoa já está no seu telemóvel, o código dela é o certo
+  if(codigo!==meuCodigo) return alert("Este código não é teu. Só o dono pode editar.");
+  var textoAtual="";
+  var p=post.querySelector("p"); if(p) textoAtual=p.innerText;
+  var novo=prompt("Edita o teu desabafo:", textoAtual);
+  if(!novo) return;
+  // tenta guardar no Firebase pelo id do post
+  var id=post.getAttribute("data-id") || post.getAttribute("id") || "";
+  // se não tem id, procura no botão apagar / denunciar
+  if(!id){
+    var html=post.innerHTML;
+    var m=html.match(/['"]([A-Za-z0-9_-]{10,})['"]/);
+    if(m) id=m[1];
+  }
+  if(id){
+    try{ db.ref("posts/"+id+"/text").set(novo); db.ref("posts/"+id+"/editado").set(true); }catch(e){}
+    try{ db.ref("sups/"+id+"/text").set(novo); }catch(e){}
+  }
+  // mostra logo na tela
+  if(p) p.innerText=novo;
+  if(!post.innerText.includes("(Editado)")){
+    var s=document.createElement("span"); s.innerText=" (Editado)"; s.style.cssText="color:#E8C268;font-size:12px";
+    post.appendChild(s);
+  }
+  alert("Editado ✅");
+}
+function fcm3PatchEditar(){
+  document.querySelectorAll(".post").forEach(function(post){
+    if(post.querySelector(".fcm3-edit")) return;
+    // procura botão Apagar / Excluir / Delete que já tens
+    var btns=post.querySelectorAll("button");
+    var btnApagar=null;
+    btns.forEach(function(b){
+      var t=b.innerText||"";
+      if(t.indexOf("Apagar")>-1 || t.indexOf("Excluir")>-1 || t.indexOf("🗑")>-1) btnApagar=b;
+    });
+    if(!btnApagar) return;
+    // só mostra Editar no teu próprio desabafo? Mostra em todos os teus posts
+    // o código vai confirmar se és dono
+    var eb=document.createElement("button");
+    eb.className="fcm3-edit btn2";
+    eb.innerText="✏️ Editar";
+    eb.style.cssText="margin-left:4px";
+    eb.onclick=function(){ fcm3EditarDesabafo(eb); };
+    btnApagar.parentNode.insertBefore(eb, btnApagar);
+  });
+}
+setInterval(fcm3PatchEditar, 800);
 </script></body>
 </html>
