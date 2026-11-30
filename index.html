@@ -186,5 +186,38 @@ mostraBanner();
 // Convite conta cliques
 var cv=new URLSearchParams(location.search).get("convite");
 if(cv){try{db.ref("convites/"+cv).transaction(function(v){return (v||0)+1})}catch(e){}}
+</script><!-- CÓDIGO 3 - TRAVA PALAVRÃO, BAN, EMERGÊNCIA -->
+<script>
+var PAL=["merda","caralho","puta","foda","fdp","bicha","otario","idiota","burro","estupido","estúpido","porra","cabrão","cabrao"];
+var EMERG=["quero morrer","vou me matar","vou-me matar","não aguento mais","nao aguento mais","vou me cortar","vou-me cortar"];
+function silenciado(){return Date.now()<parseInt(localStorage.getItem("mute_ate")||"0")}
+function podeEscrever(t){
+if(silenciado()){alert("Silenciado 10 min por palavrão.");return false;}
+var l=t.toLowerCase();
+for(var i=0;i<PAL.length;i++) if(l.indexOf(PAL[i])>-1){
+var n=parseInt(localStorage.getItem("pal")||"0")+1;localStorage.setItem("pal",n);
+if(n>=3){localStorage.setItem("mute_ate",Date.now()+10*60*1000);localStorage.setItem("pal","0");alert("3x palavrão = silenciado 10 min.");}
+else alert("Palavra proibida. Aviso "+n+"/3");return false;}
+for(var j=0;j<EMERG.length;j++) if(l.indexOf(EMERG[j])>-1){alert("💛 Estamos contigo. Liga agora: 833715054");}
+return true;
+}
+function liveAberto(){var h=new Date().getHours();return h>=20||h<1;}
+</script>
+
+<!-- CÓDIGO 4 - DIÁRIO -->
+<div class="card"><h3>📓 Diário 🔒</h3>
+<select id="dHumor"><option>😊 Feliz</option><option>😐 Normal</option><option>😔 Triste</option><option>😰 Ansioso</option><option>🙏 Grato</option></select>
+<textarea id="dTxt" rows="4" placeholder="Como foi o dia?"></textarea>
+<button class="btn" onclick="guardarDiario()">💾 Guardar Dia</button>
+<div id="diarioLista"></div></div>
+<script>
+async function chaveD(){var r=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("diario-"+myCode+"-"+myName));return crypto.subtle.importKey("raw",r,{name:"AES-GCM"},false,["encrypt","decrypt"])}
+async function encD(t){var k=await chaveD();var iv=crypto.getRandomValues(new Uint8Array(12));var e=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(t));var a=new Uint8Array(12+e.byteLength);a.set(iv);a.set(new Uint8Array(e),12);return btoa(String.fromCharCode.apply(null,a))}
+async function decD(b){try{var bin=atob(b);var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);var k=await chaveD();var d=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},k,a.slice(12));return new TextDecoder().decode(d)}catch(e){return "???"}}
+async function guardarDiario(){var t=document.getElementById("dTxt").value.trim();if(!t)return;var hoje=new Date().toISOString().slice(0,10);var enc=await encD(t);var obj={enc:enc,humor:document.getElementById("dHumor").value};var loc=JSON.parse(localStorage.getItem("diario")||"{}");loc[hoje]=obj;localStorage.setItem("diario",JSON.stringify(loc));listarDiario();alert("Dia guardado 🔒");}
+async function listarDiario(){var loc=JSON.parse(localStorage.getItem("diario")||"{}");var h="";for(var d in loc){var txt=await decD(loc[d].enc);h+='<div style="background:#fff;color:#111;padding:10px;border-radius:10px;margin-top:8px"><b>'+d+'</b> '+loc[d].humor+'<br>'+txt.slice(0,120)+'<br><button onclick="editarDiario(\''+d+'\')">✏️ Editar hoje</button> <button onclick="apagarDiario(\''+d+'\')">🗑️ Apagar</button></div>';}document.getElementById("diarioLista").innerHTML=h||"Sem dias";}
+async function editarDiario(d){var loc=JSON.parse(localStorage.getItem("diario")||"{}");document.getElementById("dTxt").value=await decD(loc[d].enc);}
+function apagarDiario(d){if(!confirm("Apagar?"))return;var loc=JSON.parse(localStorage.getItem("diario")||"{}");delete loc[d];localStorage.setItem("diario",JSON.stringify(loc));listarDiario();}
+listarDiario();
 </script>
 </body></html>
