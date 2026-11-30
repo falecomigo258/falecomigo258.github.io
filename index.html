@@ -1,368 +1,531 @@
-<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>FALE COMIGO - Deus é Contigo</title>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-<style>*{box-sizing:border-box}body{margin:0;background:#0F1F3A;color:#fff;font-family:Arial;padding-bottom:90px}.header{text-align:center;padding:18px;background:#1A2B4A}.banner{background:#E8C268;color:#1A2B4A;padding:12px;text-align:center;font-weight:900;line-height:1.5}.banner button{border:none;padding:10px 12px;border-radius:20px;font-weight:800;margin:3px;cursor:pointer}.card{background:#1A2B4A;margin:12px;padding:14px;border-radius:16px}textarea,input{width:100%;padding:13px;border-radius:12px;border:1px solid #ccc;font-size:16px;margin:6px 0;color:#111;background:#fff}.btn{background:#E8C268;color:#111;width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;margin-top:8px;cursor:pointer}.pill{background:#fff;color:#111;border:none;padding:8px 10px;border-radius:20px;cursor:pointer}.post{background:#fff;color:#111;padding:12px;border-radius:14px;margin:10px 0}.postTexto{white-space:pre-wrap;word-break:break-word}.cortado{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.bottom{position:fixed;bottom:0;left:0;right:0;background:#1A2B4A;display:flex;justify-content:space-around;padding:8px 0;z-index:100}.bottom button{background:none;border:none;color:#fff}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;overflow:auto}.modal .box{background:#fff;color:#111;margin:12px auto;max-width:540px;border-radius:16px;padding:16px}.hidden{display:none!important}.marca{position:fixed;bottom:85px;right:8px;opacity:.35;font-size:11px;z-index:9999;pointer-events:none}#bannerPush{display:none;position:fixed;top:0;left:0;right:0;background:#25D366;color:#fff;padding:14px;text-align:center;z-index:999999;font-weight:800;cursor:pointer}#convModal .box{display:flex!important;flex-direction:column!important;height:92vh!important;overflow:hidden!important}#liveArea{display:flex!important;flex-direction:column!important;flex:1!important;min-height:0!important;overflow:hidden!important}#liveBox{flex:1!important;overflow-y:auto!important;background:#0b141a!important;color:#fff;padding:10px;border-radius:12px}</style></head><body>
-<div id="bannerPush" onclick="this.style.display='none';window.scrollTo(0,0)">Tens uma nova mensagem</div>
-<div class="header"><span>FALE COMIGO</span><h2>DEUS É CONTIGO ✨</h2><p>Anónimo • Sem julgamentos</p><p style="color:#E8C268;font-weight:800">📞 Precisas falar com o Criador? 833715054</p></div>
-<div class="banner">CONTACTO OFICIAL<br>📞 833715054<br>📧 falecomigo258@gmail.com<br>Tu és: <b id="meuNomeFix"></b> • Código: <b id="meuCodigoFix"></b> • Guarda este código<br><button onclick="partilharSite()" style="background:#25D366;color:#fff">🔗 Convidar amigo (<span id="convCount">0</span>)</button><button onclick="abrirDiario()" style="background:#1A2B4A;color:#fff">📓 Meu Diário Privado</button><button onclick="toggleNoti()">🔔 Notificação: <span id="notiEstado">ON</span></button><button onclick="abrirAdmin()" style="background:#111;color:#fff">🔒 Admin</button></div>
-
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FALE COMIGO</title>
+<style>
+body{margin:0;background:#1A2B4A;color:#fff;font-family:Arial;padding-bottom:110px}
+body.light{background:#F5F0E6;color:#111} body.light .card,body.light .post{background:#fff;color:#111} body.light .btn2{background:#fff;color:#111}
+.top{display:flex;justify-content:space-between;padding:8px 14px}.pill{border:1px solid #E8C268;background:#2A3F6B;color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.hero{padding:6px 20px 10px;text-align:center}.logoBig{font-size:44px;font-weight:900;line-height:.95}.logoBig span{color:#E8C268}.hero h2{color:#E8C268;font-size:26px;margin:4px 0;cursor:pointer}.hero p{margin:6px 0;line-height:1.5;word-wrap:break-word}
+.ads{margin:10px 12px;background:#000;border-radius:18px;display:block;overflow:hidden;padding:0;height:280px;border:none}.ads img{width:100% !important;height:280px !important;object-fit:fill !important;display:block}
+.card{margin:12px;background:#263A66;border-radius:20px;padding:16px;box-sizing:border-box}
+textarea,input{width:100% !important;padding:14px;border-radius:12px;border:0;font-size:16px;box-sizing:border-box;display:block}
+#txt,#supTxt{width:100% !important;min-width:100% !important;max-width:100% !important;min-height:180px !important;height:180px !important;font-size:16px;line-height:1.5}
+.btn{width:100%;background:#E8C268;color:#1A2B4A;border:0;padding:14px;border-radius:12px;font-weight:900;margin-top:10px;cursor:pointer}
+.post{background:#263A66;border-radius:20px;padding:16px;margin:12px}.btn2{background:#2A3F6B;color:#FFE9A8;border:1px solid #E8C268;padding:6px 10px;border-radius:999px;margin:3px;cursor:pointer}.btn2.report{border-color:#FF6B6B;color:#FF9A9A}
+.btn2.done{background:#E8C268;color:#1A2B4A}
+.hidden{display:none!important}.bottom{position:fixed;left:12px;right:12px;bottom:12px;background:#24365F;display:flex;justify-content:space-around;padding:12px;border-radius:25px}.bottom button{background:none;border:0;color:#fff;cursor:pointer;font-size:13px}
+#secretModal,#welcomeModal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+#secretModal .box,#welcomeModal .box{background:#fff;color:#111;border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;max-height:88vh;overflow:auto}
+#convModal,#volModal{position:fixed;inset:0;background:#fff;display:none;z-index:100}
+#convModal .box,#volModal .box{background:#fff;color:#111;width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+#liveBox{flex:1;min-height:200px;overflow-y:auto;background:#1A2B4A;color:#fff;padding:12px;border-radius:12px;text-align:left}
+#chatBox2{height:220px;overflow:auto;background:#1A2B4A;color:#fff;padding:10px;border-radius:12px;text-align:left}
+.msg{background:#2A3F6B;padding:8px;border-radius:10px;margin:5px 0}.timer{color:#FF6B6B;font-weight:700}
+.moreBtn{margin:12px;background:transparent;border:1px solid #E8C268;color:#E8C268;padding:13px;border-radius:14px;width:calc(100% - 24px);font-weight:800;cursor:pointer}
+.footer{margin:20px 12px 90px 12px;background:#0F1B33;border-radius:20px;padding:18px;text-align:center;font-size:13px;line-height:1.7}.footer b{color:#E8C268}
+.liveMsg{background:#2A3F6B;color:#fff;padding:8px;border-radius:10px;margin:5px 0;text-align:left;font-size:14px}
+.liveMsg.mine{background:#E8C268;color:#1A2B4A}
+.tabLive{flex:1;padding:10px;border-radius:999px;border:1px solid #E8C268;background:#fff;color:#111;font-weight:800;cursor:pointer}.tabLive.active{background:#E8C268;color:#1A2B4A}
+.commentBox{background:rgba(0,0,0,.2);padding:8px;border-radius:10px;margin:6px 0;font-size:13px;text-align:left}
+.presetBtn{flex:1;background:#2A3F6B;color:#fff;border:1px solid #E8C268;padding:12px;border-radius:999px;font-weight:700;cursor:pointer}
+.adminDelBtn{background:#FF4444;color:#fff;border:0;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:6px}
+.adminBox{border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0;background:#fff}
+.disclaimer{background:#FFF3CD;color:#111;border:2px solid #E8C268;border-radius:14px;padding:14px;margin-bottom:16px;text-align:center;font-size:13px;line-height:1.6}
+.volCard{background:#1A2B4A;color:#fff;border-radius:16px;padding:14px;margin:8px 0}
+.volCard b{font-size:16px}
+.waBtn{background:#25D366;color:#fff;border:0;padding:12px;border-radius:999px;font-weight:800;cursor:pointer;flex:1}
+.callBtn{background:#E8C268;color:#1A2B4A;border:0;padding:12px;border-radius:999px;font-weight:800;cursor:pointer;flex:1}
+.phoneWrap{display:flex;align-items:center;background:#fff;border-radius:12px;overflow:hidden}
+.phoneWrap span{background:#E8C268;color:#1A2B4A;font-weight:900;padding:14px 10px;font-size:16px}
+.phoneWrap input{border:0 !important;border-radius:0 !important}
+.jumpBtn{position:fixed;right:14px;z-index:80;background:#E8C268;color:#1A2B4A;border:0;padding:12px 14px;border-radius:999px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);font-size:13px}
+#btnRodape{bottom:92px}
+#btnTopo{bottom:140px;background:#fff;color:#1A2B4A;display:none}
+.searchWrap{display:flex;gap:8px;margin:12px}
+.searchWrap input{flex:1;background:#fff !important}
+.searchWrap button{width:80px;background:#E8C268;color:#1A2B4A;border:0;border-radius:12px;font-weight:900;cursor:pointer}
+.delCmt{ background:#FF4444;color:#fff;border:0;padding:3px 8px;border-radius:999px;font-size:11px;cursor:pointer;float:right }
+</style>
+</head>
+<body>
+<div class="top"><button class="pill" id="langBtn" onclick="trocaIdioma()">PT 🇵🇹</button><button class="pill" onclick="trocaTema()">☀️ 🌙</button></div>
+<div class="hero"><div class="logoBig">FALE<br><span>COMIGO</span></div><h2 onclick="secretClick()">DEUS É CONTIGO ✨</h2><p id="verseOfDay">A carregar versículo...</p><p>Anónimo • Sem julgamentos</p><p style="color:#E8C268;font-weight:800;margin-top:2px">📞 Precisas falar com o Criador? 258833715054 / 258874193775</p></div>
+<div class="ads" id="adsTop" onclick="adClicked()"><div style="color:#999;font-size:22px;text-align:center;line-height:280px">▶ Publicidade aqui</div></div>
 <div class="card"><div style="display:flex;gap:8px"><button class="pill" style="flex:1" onclick="showTab('des')">💬 Desabafos</button><button class="pill" style="flex:1" onclick="showTab('sup')">🏆 Superação</button><button class="pill" style="flex:1" onclick="showTab('fav')">⭐ Guardados</button></div>
-<div id="tabDesArea"><h3>Desabafa aqui</h3><textarea id="txt" rows="5" placeholder="Escreva aqui o que sentes..."></textarea><button class="btn" onclick="sendPost()">Enviar Desabafo</button><p id="avisoBan" style="color:#FFD700"></p></div>
-<div id="tabSupArea" class="hidden"><h3>🏆 Conta a tua Superação</h3><textarea id="supTxt" rows="5" placeholder="Eu estava assim... e superei assim..."></textarea><button class="btn" onclick="sendSup()">Publicar Superação</button></div>
+<div id="tabDesArea"><h3>Desabafa aqui</h3><p style="font-size:13px;color:#FFE9A8">Não precisas saber o nome do que sentes. Só escreve o que está no teu coração.</p><textarea id="txt" rows="6" placeholder="Escreva aqui o que sentes..." style="margin-top:8px;width:100% !important;min-height:180px;height:180px;font-size:16px"></textarea><button class="btn" onclick="sendPost()">Enviar Desabafo</button><p style="font-size:12px;color:#FFE9A8">🤗 🤍 🙏 Só podes reagir 1 vez por desabafo. Comentário podes comentar quantas vezes quiseres.</p></div>
+<div id="tabSupArea" class="hidden"><h3>🏆 Conta a tua Superação</h3><p style="font-size:13px">Sem foto. Anónimo.</p><textarea id="supTxt" rows="6" placeholder="Eu estava assim... e superei assim..." style="margin-top:8px;width:100% !important;min-height:180px;height:180px;font-size:16px"></textarea><button class="btn" onclick="sendSup()">Publicar Superação</button><p style="font-size:12px;color:#FFD700">⚠️ Não partilhes prints.</p></div>
 <div id="tabFavArea" class="hidden"><h3>⭐ Os teus Guardados</h3><div id="favList"></div></div></div>
-
-<div style="margin:0 12px"><input id="searchInput" placeholder="🔍 Pesquisar... desabafo, superação, comentário, nome, data, Anonimo" oninput="renderFeed();renderSup()"></div>
-<div id="feed" style="margin:0 12px"></div><button class="btn" style="background:#fff" onclick="verMaisDes()">Ver mais ⬇️</button>
-<div id="supFeed" class="hidden" style="margin:0 12px"></div>
-
-<div class="card"><h3>Ser Voluntário</h3><p>Queres ajudar? Nome, número, nível, foto + BI. Ficas a aguardar aprovação. Só depois de aprovado apareces na lista. Número escondido - só botão Ligar.</p><input id="vNome" placeholder="O teu nome real - só admin vê"><input id="vNum" placeholder="Teu número - só admin vê" inputmode="numeric" maxlength="9"><input id="vNivel" placeholder="Nível académico ex: 12ª classe"><label style="font-size:12px">Tua foto (só admin vê)</label><input id="vFoto" type="file" accept="image/*"><label style="font-size:12px">Foto do BI (só admin vê)</label><input id="vBI" type="file" accept="image/*"><button class="btn" onclick="beVolunteer()">Quero Ajudar ❤️</button><button class="btn" style="background:#fff" onclick="abrirVoluntarios()">❤️ Ver Voluntários Aprovados</button></div>
-
+<div class="ads" id="adsMid" onclick="adClicked()"><div style="color:#999;font-size:22px;text-align:center;line-height:280px">▶ Publicidade aqui - Meio</div></div>
+<div style="margin:0 12px;display:flex;gap:8px"><button class="pill" style="flex:1" onclick="irRodape()">⬇️ Ir para o Rodapé</button><button class="pill" style="flex:1" onclick="irTopo()">⬆️ Voltar ao Topo</button></div>
+<div class="searchWrap"><input id="searchInput" placeholder="🔍 Pesquisar desabafo... ex: triste, família, escola" oninput="pesquisarDesabafo(this.value)"><button onclick="limparPesquisa()">❌ Limpar</button></div>
+<p id="searchResult" style="text-align:center;font-size:13px;color:#FFE9A8;margin:0 12px"></p>
+<div id="feed"></div><button id="btnMoreDes" class="moreBtn hidden" onclick="verMaisDes()">Ver mais ⬇️</button>
+<div style="margin:0 12px"><button class="pill" style="width:100%" onclick="irRodape()">⬇️ Ir para o Rodapé - Sem rodar tudo</button></div>
+<div id="supFeed" class="hidden"></div><button id="btnMoreSup" class="moreBtn hidden" onclick="verMaisSup()">Ver mais ⬇️</button>
+<div class="card"><h3>Ser Voluntário</h3><p style="font-size:13px;color:#FFE9A8">Queres ajudar os outros? Escreve o teu nome e o teu número.</p><input id="vNome" placeholder="O teu nome"><p style="font-size:12px;margin:8px 0 4px">Escreve o teu número:</p><div class="phoneWrap"><span>+258</span><input id="vNum" placeholder="" inputmode="numeric" maxlength="9"></div><button class="btn" onclick="beVolunteer()">Quero Ajudar ❤️</button><button class="btn" style="background:#fff;color:#1A2B4A;margin-top:8px" onclick="abrirVoluntarios()">❤️ Ver Voluntários</button></div>
+<div class="card"><h3>Voluntários Aprovados</h3><div id="approvedList">Nenhum ainda.</div></div>
 <div class="card"><h3>Apagar meu desabafo</h3><input id="delCode" placeholder="Código"><button class="btn" onclick="deleteMyPost()">Apagar com Código</button></div>
-
-<div id="adminArea" class="hidden"><div class="card"><h3>PAINEL BOSS - SÓ PARA TI 🔒</h3><p>Visitas Total: <b id="rVisit">0</b> | Hoje: <b id="rVisitToday">0</b> | 🟢 Online real agora: <b id="rOnline">0</b> | Desabafaram: <b id="rUnique">0</b> | Conversaram: <b id="rConversas">0</b> | Denúncias: <span id="rReport">0</span> | Diários criados: <b id="rDiarios">0</b> - só contador, sem ver conteúdo</p><canvas id="grafico" width="300" height="130" style="background:#fff;border-radius:10px;width:100%"></canvas><p id="sundayReport"></p>
-<p><b>💾 BACKUP - Eu faço no meu painel</b><br>Automático 1x por dia às 23h se o painel estiver aberto + botão agora.</p><button class="btn" onclick="doBackup()">💾 Backup Agora</button><button class="btn" style="background:#fff" onclick="doBackupAutoToggle()">⏰ Backup Automático: <span id="backupAutoEstado">LIGADO</span></button><div id="backupList"></div>
-<button class="btn" onclick="addPalavra()">➕ Adicionar / Tirar palavra proibida</button><button class="btn" onclick="clearLive()">🧹 Limpar LIVE da Noite</button>
-<h4>❤️ Voluntários - Tu vês e decides se aprovas</h4><p style="font-size:12px">Só aprovados aparecem para o público. Tu vês foto, BI, número, nível.</p><div id="volList"></div>
-<h4>🗑️ Desabafos</h4><div id="adminPostList"></div><h4>💬 Comentários</h4><div id="adminCommentList"></div><h4>🌙 LIVE</h4><div id="adminLiveList"></div><h4>🏆 Superações</h4><div id="adminSupList"></div><h4>🚫 Banidos</h4><div id="banList"></div><h4>🚩 Denúncias</h4><div id="reportList"></div><button class="btn" style="background:#ddd" onclick="closeAdmin()">Fechar Painel</button></div></div>
-
-<div style="text-align:center;padding:14px"><b>⚠️ AVISO</b><br>Espaço de apoio entre pessoas, não substitui psicólogo. Crise? Liga 833715054<br><br><b>📜 REGRAS</b><br>1. Anónimo. Respeita todos. 2. Não insultes, não julgues, não faças prints. 3. Não partilhes dados pessoais. 4. Conversas e LIVE só 20h às 01h. 5. Quem não respeitar é banido.<br><br><b>📞 CONTACTO DO CRIADOR</b><br>WhatsApp: 833715054<br>Email: falecomigo258@gmail.com<br>© 2026 FALE COMIGO - Deus é contigo ✨</div>
+<div id="adminArea" class="hidden"><div class="card"><div style="background:#fff;color:#111;border-radius:16px;padding:14px"><b>PAINEL BOSS - SÓ PARA TI 🔒</b><p>👁️ Visitas Total: <b id="rVisit">0</b> | Hoje: <b id="rVisitToday">0</b> | 🟢 Online agora: <b id="rOnline">0</b><br>Pessoas que desabafaram: <b id="rUnique">0</b><br>Denúncias: <span id="rReport">0</span> | Cliques anúncio: <span id="rAd">0</span></p><div style="background:#FFF3CD;padding:10px;border-radius:10px"><b>📊 RELATÓRIO DE DOMINGO</b><p id="sundayReport">A calcular...</p></div><label><b>Publicidade - Máximo 11 fotos - Roda 10s - Topo + Meio</b></label><input type="file" accept="image/*" multiple onchange="uploadAds(event)"><div id="adsListAdmin"></div><button class="btn" onclick="clearAds()">Apagar Todas Publicidades</button><button class="btn" onclick="clearLive()">🧹 Limpar LIVE da Noite</button><button class="btn" onclick="doBackup()">💾 Backup Agora</button><div id="backupList"></div>
+<h4>🗑️ Todos Desabafos - Apagar Mensagem</h4><p style="font-size:12px">Aqui consegues apagar QUALQUER desabafo + todos os comentários dele.</p><div id="adminPostList">A carregar desabafos...</div>
+<h4>💬 Todos Comentários - Apagar 1 só</h4><p style="font-size:12px">Apaga só 1 comentário sem apagar o desabafo.</p><div id="adminCommentList">A carregar comentários...</div>
+<h4>🌙 Mensagens LIVE - Apagar</h4><p style="font-size:12px">Apagar mensagem do LIVE da noite.</p><div id="adminLiveList">A carregar LIVE...</div>
+<h4>🏆 Superações - Apagar</h4><div id="adminSupList">A carregar...</div>
+<h4>🚫 Banidos</h4><div id="banList"></div><h4>🚩 Denúncias</h4><div id="reportList"></div><h4>Voluntários</h4><div id="volList"></div><button class="btn" style="background:#ddd" onclick="closeAdmin()">Fechar Painel</button></div></div></div>
+<div class="footer" id="rodape">
+<div class="disclaimer"><b>⚠️ AVISO IMPORTANTE</b><br>Este é um espaço de apoio entre pessoas, não substitui um psicólogo. Se estiveres em crise aconselhamos a pedir ajuda profissional.<br><br>📞 Precisas falar agora? 258833715054 / 258874193775</div>
+<b>📜 REGRAS DO FALE COMIGO</b><br>1. Aqui é anónimo. Respeita todos.<br>2. ❌ Não insultes, não julgues, não faças prints.<br>3. ❌ Não partilhes dados pessoais nos desabafos.<br>4. 🙏 Conversas e LIVE só das 20h às 06h, privado 60 minutos.<br>5. Quem não respeitar é banido 24h, depois para sempre.<br><br><b>📞 CONTACTO DO CRIADOR</b><br>WhatsApp: 258833715054 / 258874193775<br>Email: falecomigo258@gmail.com<br><br><span style="color:#999">© 2026 FALE COMIGO - Deus é contigo ✨</span><br><button class="pill" style="margin-top:10px" onclick="irTopo()">⬆️ Voltar ao Topo</button></div>
+<button id="btnRodape" class="jumpBtn" onclick="irRodape()">⬇️ Rodapé</button>
+<button id="btnTopo" class="jumpBtn" onclick="irTopo()">⬆️ Topo</button>
 <div class="bottom"><button onclick="window.scrollTo(0,0)">🏠<br>Home</button><button onclick="abrirConversas()">💬<br>Conversa</button><button onclick="abrirVoluntarios()">❤️<br>Voluntário</button></div>
-
-<div id="volModal" class="modal"><div class="box"><div style="display:flex;justify-content:space-between"><h2>❤️ Voluntários Aprovados</h2><button class="pill" onclick="fecharVoluntarios()">✕ Fechar</button></div><p>🙏 Só aprovados pelo criador. Escolhe um. Número escondido, só botão Ligar.</p><div id="volSpaceList"></div></div></div>
-<div id="convModal" class="modal"><div class="box"><div style="display:flex;justify-content:space-between"><h2>💬 Conversas - LIVE 20h às 01h</h2><button class="pill" onclick="fecharConversas()">✕ Fechar</button></div><p id="convStatus"></p><p id="myChatName"></p><div id="liveArea"><div id="liveBox"></div><div style="display:flex;gap:6px;padding-top:10px"><input id="liveInputNovo" placeholder="Escreve aqui... todo mundo vai ver"><button id="btnAudioLive" style="background:#E8C268;border:none;padding:0 12px;border-radius:50%">🎤</button><button id="btnEnviarLiveNovo" style="background:#25D366;color:#fff;border:none;padding:0 16px;border-radius:50%">➤</button></div></div></div></div>
-<div id="diarioModal" class="modal"><div class="box"><h3>📓 Diário Privado - Só tu vês - AES-GCM</h3><p style="font-size:12px">Encriptado com AES-GCM + teu código. Nem Firebase, nem admin lê sem código. Em outro cell, metes nome + código e recuperas tudo.</p><input id="diarioNome" placeholder="Anonimo476"><input id="diarioCodigo" placeholder="4829"><button class="btn" onclick="entrarDiario()">Entrar no Diário</button><div id="diarioArea" class="hidden"><div><button onclick="escolherHumor('😭')">😭</button><button onclick="escolherHumor('😔')">😔</button><button onclick="escolherHumor('😐')">😐</button><button onclick="escolherHumor('🙂')">🙂</button><button onclick="escolherHumor('😄')">😄</button><button onclick="escolherHumor('🙏')">🙏</button> <span id="humorEscolhido">Humor: 🙂</span></div><textarea id="diarioTexto" rows="4" placeholder="Como te sentiste hoje?"></textarea><button class="btn" onclick="salvarDiario()">💾 Guardar Hoje</button><button class="btn" style="background:#E8C268" onclick="transformarDesabafo()">Queres transformar isto num desabafo anónimo?</button><div id="diarioLista"></div><button class="btn" style="background:#111;color:#fff" onclick="fecharDiario()">🔒 Fechar diário</button></div></div></div>
-<div id="telaPreta" style="display:none;position:fixed;inset:0;background:#000;z-index:99998;color:#fff;text-align:center;padding-top:40vh">🔒 FALE COMIGO<br>Volta para ver</div>
-
+<div id="secretModal"><div class="box"><h2>🙏 Amém</h2><input id="secretInput" type="password" placeholder="Código"><button class="btn" onclick="checkSecret()">Entrar</button><button class="pill" style="color:#111;margin-top:10px" onclick="closeSecret()">Cancelar</button></div></div>
+<div id="welcomeModal"><div class="box"><h2>FALE COMIGO</h2><p>🤫 Aqui é anónimo.<br>Respeita todos.<br>❌ Não faças prints.<br>❌ Não insultes.</p><p style="font-size:12px;background:#FFF3CD;padding:8px;border-radius:10px;color:#111">⚠️ Este é um espaço de apoio entre pessoas, não substitui um psicólogo. Se estiveres em crise aconselhamos a pedir ajuda profissional.</p><button class="btn" onclick="closeWelcome()">Entendi, Entrar</button></div></div>
+<div id="volModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">❤️ Voluntários</h2><button class="pill" style="background:#111;color:#fff" onclick="fecharVoluntarios()">✕ Fechar</button></div>
+<p style="font-size:13px;background:#FFF3CD;padding:10px;border-radius:10px">🙏 Estes são voluntários aprovados.<br>Escolhe um e fala com ele agora. Sem julgamentos.</p>
+<p style="font-size:12px;color:#555;margin:0">⚠️ Este espaço não substitui um psicólogo. Se estiveres em crise, pede ajuda profissional.</p>
+<div id="volSpaceList" style="flex:1;overflow:auto;margin-top:10px">A carregar voluntários...</div>
+<div style="border-top:1px solid #ddd;padding-top:10px"><p style="margin:0 0 8px;font-size:13px"><b>Queres ser voluntário?</b></p><input id="vNome2" placeholder="O teu nome"><p style="font-size:12px;margin:6px 0 4px">Escreve o teu número:</p><div class="phoneWrap"><span>+258</span><input id="vNum2" placeholder="" inputmode="numeric" maxlength="9"></div><button class="btn" onclick="beVolunteer2()">Quero Ajudar ❤️</button></div>
+</div></div>
+<div id="convModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">💬 Conversas</h2><button class="pill" style="background:#111;color:#fff" onclick="fecharConversas()">✕ Fechar</button></div>
+<p id="convStatus" style="margin:8px 0"></p>
+<p id="myChatName" style="font-size:13px;background:#FFF3CD;padding:8px;border-radius:10px;margin:0"></p>
+<div style="display:flex;gap:8px;margin:10px 0"><button id="tabLiveBtn" class="tabLive active" onclick="showConvTab('live')">🌙 LIVE - Todos juntos</button><button id="tabPrivBtn" class="tabLive" onclick="showConvTab('priv')">🔒 Privado</button></div>
+<div id="liveArea" style="display:flex;flex-direction:column;flex:1;min-height:0">
+<p style="font-size:12px;color:#555;margin:0 0 6px">🌙 LIVE da Noite - Todos anónimos. Pergunta, ajuda, partilha. Sem julgamentos.</p>
+<p id="liveOnline" style="font-size:12px;color:#2E7D32;font-weight:700;margin:0 0 6px">🟢 A ligar...</p>
+<div id="liveBox"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="liveIn" placeholder="Escreve para todos..."><button class="pill" style="width:auto;padding:12px 18px" onclick="sendLive()">➤</button></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="presetBtn" onclick="sendLivePreset('Como superaram isso? 🙏')">Como superaram isso?</button><button class="presetBtn" onclick="sendLivePreset('Alguém já sentiu isso?')">Alguém já sentiu?</button></div>
+<p style="font-size:11px;color:#777;text-align:center;margin:8px 0 0">💡 Fica aqui aberto. Quando alguém responder, aparece logo.</p>
+</div>
+<div id="privArea" class="hidden" style="flex:1;overflow:auto"><p style="font-size:13px">🔒 Escolhe uma pessoa online para falar no privado 60 min.</p><div id="onlineList">A carregar...</div><div id="convChatArea" class="hidden"><p><b id="convWith"></b> • <span id="convTimer">60:00</span></p><div id="typing2" style="color:#E8C268;font-size:12px"></div><div id="chatBox2"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="chatIn2" placeholder="Escreva..."><button class="pill" onclick="sendChat2()">➤</button></div><button class="pill" style="margin-top:8px;width:100%;background:#4CAF50" onclick="thankYou2()">❤️ Obrigado, ajudaste-me</button></div></div>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script>
-const firebaseConfig = { apiKey: "AIzaSyDAuMMta5I-NsqoEgJm-tbtuljlY85Lnjg", authDomain: "falecomigo-fe950.firebaseapp.com", databaseURL: "https://falecomigo-fe950-default-rtdb.firebaseio.com", projectId: "falecomigo-fe950", storageBucket: "falecomigo-fe950.firebasestorage.app", messagingSenderId: "69315194447", appId: "1:69315194447:web:b8ea8935dcbbaa1bb1043a", measurementId: "G-42FW190YPR" };
-try{ firebase.initializeApp(firebaseConfig); var db=firebase.database(); }catch(e){ var db=null; }
-var myId=localStorage.getItem("myAnon"); if(!myId){ myId="Anonimo476"; localStorage.setItem("myAnon",myId); }
-var myCodigo=localStorage.getItem("myCodigo"); if(!myCodigo){ myCodigo="4829"; localStorage.setItem("myCodigo",myCodigo); }
-document.getElementById("meuNomeFix").textContent=myId; document.getElementById("meuCodigoFix").textContent=myCodigo; document.getElementById("myChatName").textContent="Tu és: "+myId+" • Código: "+myCodigo;
-var marca=document.createElement("div"); marca.className="marca"; marca.textContent=myId+" - "+myCodigo; document.body.appendChild(marca);
-var ultimaVisita=parseInt(localStorage.getItem("ultimaVisita")||"0"); var agoraEntrou=Date.now(); var limiteFeed=10; var backupAuto=localStorage.getItem("backupAuto")!=="off";
-document.getElementById("backupAutoEstado").textContent=backupAuto?"LIGADO":"DESLIGADO";
-
-// AES-GCM FORTE
-async function chaveAES(codigo){ var enc=new TextEncoder(); var salt=enc.encode("FALE-COMIGO-2026"); var base=await crypto.subtle.importKey("raw", enc.encode(codigo), "PBKDF2", false, ["deriveKey"]); return crypto.subtle.deriveKey({name:"PBKDF2", salt:salt, iterations:100000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]); }
-async function cifraAES(texto,codigo){ try{ var key=await chaveAES(codigo); var iv=crypto.getRandomValues(new Uint8Array(12)); var enc=new TextEncoder(); var ct=await crypto.subtle.encrypt({name:"AES-GCM", iv:iv}, key, enc.encode(texto)); var tudo=new Uint8Array(12+ct.byteLength); tudo.set(iv,0); tudo.set(new Uint8Array(ct),12); var s=""; tudo.forEach(function(b){ s+=String.fromCharCode(b); }); return btoa(s); }catch(e){ return ""; } }
-async function decifraAES(codificado,codigo){ try{ var key=await chaveAES(codigo); var bin=atob(codificado); var bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); var iv=bytes.slice(0,12); var data=bytes.slice(12); var pt=await crypto.subtle.decrypt({name:"AES-GCM", iv:iv}, key, data); return new TextDecoder().decode(pt); }catch(e){ return ""; } }
-
-// BANIR / SILENCIAR - DE VERDADE
-function estaBanido(){ return Date.now() < parseInt(localStorage.getItem("banidoAte")||"0"); }
-function estaSilenciado(){ return Date.now() < parseInt(localStorage.getItem("silenciadoAte")||"0"); }
-function verificaBan(){ if(estaBanido()){ document.getElementById("avisoBan").textContent="Estás banido até "+new Date(parseInt(localStorage.getItem("banidoAte"))).toLocaleString()+". Liga 833715054"; return true; } if(estaSilenciado()){ document.getElementById("avisoBan").textContent="Silenciado 10 min por palavrões."; return true; } return false; }
-function banirPorId(id,horas){ var ate=horas===99999?Date.now()+100*365*24*3600000:Date.now()+horas*3600000; if(db) db.ref("bans/"+id).set({ate:ate,por:"admin"}); if(id===myId) localStorage.setItem("banidoAte",ate); alert("Banido "+id+" por "+(horas===99999?"para sempre":horas+"h")); }
-
-// ANTI-PRINT
-var tentPrint=0; function contaPrint(){ tentPrint++; if(tentPrint>=3){ localStorage.setItem("banidoAte",Date.now()+24*3600000); alert("3 tentativas de print = banido 24h"); tentPrint=0; } }
-document.addEventListener("contextmenu",function(e){ if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return; e.preventDefault(); contaPrint(); });
-document.addEventListener("copy",function(e){ if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return; e.preventDefault(); });
-document.addEventListener("keydown",function(e){ if(e.key==="PrintScreen"||(e.ctrlKey&&e.key==="p")){ e.preventDefault(); alert("Print bloqueado."); contaPrint(); }});
-document.addEventListener("visibilitychange",function(){ document.getElementById("telaPreta").style.display=document.hidden?"block":"none"; });
-
-// PALAVROES + EMERGENCIA
-var proibidas=JSON.parse(localStorage.getItem("palavrasProibidas")||'["merda","caralho","puta","foda","fdp","crlh"]');
-var emergencia=["quero morrer","vou me matar","nao aguento mais","vou me cortar","quero me matar","nao aguento","vou me suicidar","me matar"];
-var tentPal=0;
-function verificaTexto(t){ t=(t||"").toLowerCase(); if(emergencia.some(function(p){return t.indexOf(p)!==-1;})){ alert("🙏 Estamos contigo. Liga já: 833715054. Vou mostrar o voluntário online mais rápido. Não és banido, és ajudado."); abrirVoluntarios(); return "emergencia"; } if(proibidas.some(function(p){return t.indexOf(p)!==-1;})){ tentPal++; if(tentPal>=3){ localStorage.setItem("silenciadoAte",Date.now()+10*60000); alert("Silenciado 10 min de verdade. 3 tentativas."); tentPal=0; } else alert("Palavra proibida. Não foi enviado. "+tentPal+"/3"); return "proibido"; } return "ok"; }
-
-// NOTIFICACAO COM SOM + VIBRA - SO QUANDO ENTRAS
-var notiOn=localStorage.getItem("notiOn")!=="off"; document.getElementById("notiEstado").textContent=notiOn?"ON":"OFF";
-function toggleNoti(){ notiOn=!notiOn; localStorage.setItem("notiOn",notiOn?"on":"off"); document.getElementById("notiEstado").textContent=notiOn?"ON":"OFF"; if(notiOn && window.Notification && Notification.permission==="default") Notification.requestPermission(); }
-function tocaSom(){ try{ var ctx=new (window.AudioContext||window.webkitAudioContext)(); var o=ctx.createOscillator(); var g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; o.type="sine"; g.gain.value=0.25; o.start(); o.stop(ctx.currentTime+0.4); }catch(e){} }
-function mostraPush(texto){ if(!notiOn) return; var b=document.getElementById("bannerPush"); b.style.display="block"; b.textContent=texto; tocaSom(); try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} try{ if(window.Notification && Notification.permission==="granted") new Notification("FALE COMIGO",{body:"Tens uma nova mensagem"}); }catch(e){} setTimeout(function(){ b.style.display="none"; },8000); }
-if(window.Notification && Notification.permission==="default"){ setTimeout(function(){ Notification.requestPermission(); },1500); }
-function verificaNovasAoEntrar(){ if(!db) return; db.ref("posts").once("value",function(s){ var v=s.val()||{}; var c=0; Object.keys(v).forEach(function(k){ if((v[k].time||0)>ultimaVisita && v[k].from!==myId) c++; }); if(c>0) mostraPush("Tens uma nova mensagem"); }); db.ref("comments").once("value",function(s){ var v=s.val()||{}; var c=0; Object.keys(v).forEach(function(pid){ Object.keys(v[pid]||{}).forEach(function(cid){ if((v[pid][cid].time||0)>ultimaVisita && v[pid][cid].from!==myId) c++; }); }); if(c>0) mostraPush("Alguém respondeu - Tens uma nova mensagem"); }); db.ref("liveChat").once("value",function(s){ var v=s.val()||{}; var c=0; Object.keys(v).forEach(function(k){ if((v[k].time||0)>ultimaVisita && v[k].from!==myId) c++; }); if(c>0) mostraPush("Tens uma nova mensagem no LIVE"); }); localStorage.setItem("ultimaVisita", agoraEntrou); }
-setTimeout(verificaNovasAoEntrar,2000);
-if(db){ db.ref("bans/"+myId).once("value",function(s){ var b=s.val(); if(b && b.ate>Date.now()){ localStorage.setItem("banidoAte",b.ate); verificaBan(); } }); }
-
-// ONLINE REAL
-if(db){ var presRef=db.ref("online/"+myId); var conn=db.ref(".info/connected"); conn.on("value",function(s){ if(s.val()===true){ presRef.onDisconnect().remove(); presRef.set({nome:myId,tempo:Date.now()}); } }); db.ref("online").on("value",function(s){ var v=s.val()||{}; document.getElementById("rOnline").textContent=Object.keys(v).length; }); }
-
-// CONVIDAR / ABAS
-function partilharSite(){ var link=location.origin+location.pathname+"?convite="+myId; var total=parseInt(localStorage.getItem("convites")||"0")+1; localStorage.setItem("convites",total); document.getElementById("convCount").textContent=total; if(navigator.share) navigator.share({title:"FALE COMIGO",text:"Entra anónimo",url:link}); else { try{navigator.clipboard.writeText(link);}catch(e){} alert("Link copiado: "+link+"\nJá convidaste "+total+" pessoas"); } }
-document.getElementById("convCount").textContent=localStorage.getItem("convites")||"0";
-function showTab(t){ document.getElementById("tabDesArea").classList.toggle("hidden",t!=="des"); document.getElementById("tabSupArea").classList.toggle("hidden",t!=="sup"); document.getElementById("tabFavArea").classList.toggle("hidden",t!=="fav"); document.getElementById("feed").classList.toggle("hidden",t==="sup"); document.getElementById("supFeed").classList.toggle("hidden",t!=="sup"); if(t==="fav") listarFav(); }
-function verMaisDes(){ limiteFeed+=10; renderFeed(); }
-function listarFav(){ var f=JSON.parse(localStorage.getItem("fav")||"[]"); document.getElementById("favList").innerHTML=f.map(function(k){ return "<div class='post'>"+(allPosts[k]?allPosts[k].text:"")+"</div>"; }).join("")||"Ainda sem guardados."; }
-
-// DADOS
-var allPosts={}, allSups={}, allComments={}, allLive={}, allVols={}, allReports={};
-function renderFeed(){ var feed=document.getElementById("feed"); var q=(document.getElementById("searchInput").value||"").toLowerCase(); var keys=Object.keys(allPosts).sort(function(a,b){return (allPosts[b].time||0)-(allPosts[a].time||0);}).slice(0,limiteFeed); feed.innerHTML=keys.filter(function(k){ if(!q) return true; var p=allPosts[k]; return ((p.text||"").toLowerCase().indexOf(q)!==-1)||((p.from||"").toLowerCase().indexOf(q)!==-1)||JSON.stringify(allComments[k]||{}).toLowerCase().indexOf(q)!==-1||(p.data||"").indexOf(q)!==-1; }).map(function(k){ var p=allPosts[k]; var txt=p.text||""; var curto=txt.length>180; var coms=allComments[k]||{}; var comKeys=Object.keys(coms).sort(function(a,b){return (coms[a].time||0)-(coms[b].time||0);}); function comHtml(ck){ var c=coms[ck]; return "<div style='background:#f0f0f0;padding:8px;border-radius:10px;margin:5px 0'><b>"+c.from+"</b>: "+c.text+(c.respostaA?"<br><small>respondeu a "+c.respostaA+"</small>":"")+" <button class='pill' onclick=\"responderComentario('"+k+"','"+c.from+"')\">↩️ Responder</button></div>"; } var vis=comKeys.slice(0,2).map(comHtml).join(""); var escondidos=comKeys.slice(2).map(function(ck){ return "<div class='comExtra' style='display:none'>"+comHtml(ck)+"</div>"; }).join(""); var btnMais=comKeys.length>2?"<button class='pill' onclick=\"this.parentElement.querySelectorAll('.comExtra').forEach(function(e){e.style.display='block'});this.remove()\">Ver mais comentários ("+(comKeys.length-2)+")</button>":""; var respKeys=comKeys.filter(function(ck){return coms[ck].respostaA;}); var respHtml=respKeys.length?("<div><button class='pill' onclick=\"this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'\">Ver "+respKeys.length+" respostas</button><div style='display:none'>"+respKeys.map(comHtml).join("")+"</div></div>"):""; return "<div class='post'><b>"+p.from+"</b> <small>"+(p.data||"")+"</small> "+(p.editado?"<small>(Editado)</small>":"")+"<p class='postTexto"+(curto?" cortado":"")+"'>"+txt+"</p>"+(curto?"<button onclick=\"this.previousElementSibling.classList.remove('cortado');this.remove()\">... Ler mais</button>":"")+"<br><button class='pill' onclick=\"editarPost('"+k+"')\">✏️ Editar</button> <button class='pill' onclick=\"comentar('"+k+"')\">💬 Comentar</button> <button class='pill' onclick=\"guardarFav('"+k+"')\">⭐ Guardar</button> <button class='pill' onclick=\"responderPost('"+k+"')\">↩️ Responder</button><div>"+vis+escondidos+btnMais+respHtml+"</div></div>"; }).join("")||"Ainda sem desabafos. Sê o primeiro."; }
-function guardarFav(k){ var f=JSON.parse(localStorage.getItem("fav")||"[]"); if(f.indexOf(k)===-1) f.push(k); localStorage.setItem("fav",JSON.stringify(f)); alert("Guardado ⭐"); }
-function renderSup(){ var el=document.getElementById("supFeed"); var q=(document.getElementById("searchInput").value||"").toLowerCase(); var keys=Object.keys(allSups).sort(function(a,b){return (allSups[b].time||0)-(allSups[a].time||0);}); el.innerHTML=keys.filter(function(k){ if(!q) return true; return (allSups[k].text||"").toLowerCase().indexOf(q)!==-1||(allSups[k].from||"").toLowerCase().indexOf(q)!==-1; }).map(function(k){ var p=allSups[k]; return "<div class='post'><b>"+p.from+"</b> "+(p.editado?"<small>(Editado)</small>":"")+"<p>"+p.text+"</p><button class='pill' onclick=\"editarSup('"+k+"')\">✏️ Editar superação</button></div>"; }).join("")||"Ainda sem superações."; }
-function sendPost(){ if(verificaBan())return; var t=document.getElementById("txt").value.trim(); if(!t) return alert("Escreve algo"); var v=verificaTexto(t); if(v==="proibido")return; if(v==="emergencia")return; if(!db) return alert("Sem Firebase - vê Regras"); db.ref("posts").push({from:myId,text:t,time:Date.now(),codigo:myCodigo,editado:false,data:new Date().toISOString().slice(0,10)}); document.getElementById("txt").value=""; alert("Publicado! Guarda teu código: "+myCodigo); }
-function sendSup(){ if(verificaBan())return; var t=document.getElementById("supTxt").value.trim(); if(!t) return; var v=verificaTexto(t); if(v==="proibido")return; if(v==="emergencia")return; db.ref("sups").push({from:myId,text:t,time:Date.now(),codigo:myCodigo,editado:false,data:new Date().toISOString().slice(0,10)}); document.getElementById("supTxt").value=""; alert("Superação publicada!"); }
-function editarPost(id){ var p=allPosts[id]; if(!p) return; if(p.from!==myId) return alert("Só o dono edita"); var c=prompt("Escreve teu código:"); if(c!==myCodigo) return alert("Código errado"); var n=prompt("Edita:",p.text); if(n) db.ref("posts/"+id).update({text:n,editado:true}); }
-function editarSup(id){ var p=allSups[id]; if(!p) return; if(p.from!==myId) return alert("Só o dono edita"); var c=prompt("Escreve teu código:"); if(c!==myCodigo) return alert("Código errado"); var n=prompt("Edita superação:",p.text); if(n) db.ref("sups/"+id).update({text:n,editado:true}); }
-function comentar(postId){ var t=prompt("Escreve teu comentário:"); if(!t) return; var v=verificaTexto(t); if(v==="proibido")return; if(verificaBan())return; db.ref("comments/"+postId).push({from:myId,text:t,time:Date.now()}); }
-function responderPost(postId){ var t=prompt("@"+(allPosts[postId]?allPosts[postId].from:"")+" - responde:"); if(!t) return; db.ref("comments/"+postId).push({from:myId,text:"@"+(allPosts[postId]?allPosts[postId].from:"")+" "+t,time:Date.now(),respostaA:allPosts[postId]?allPosts[postId].from:""}); }
-function responderComentario(postId,deQuem){ var r=prompt(myId+" respondeu a @"+deQuem+":"); if(!r) return; db.ref("comments/"+postId).push({from:myId,text:"@"+deQuem+" "+r,time:Date.now(),respostaA:deQuem}); }
-function deleteMyPost(){ var c=document.getElementById("delCode").value; if(c!==myCodigo) return alert("Código errado"); var id=prompt("ID do desabafo - copia do Admin ou do teu post"); if(id && db) db.ref("posts/"+id).remove(); alert("Apagado se era teu"); }
-
-// DIARIO - AES-GCM
-var diarioAtual={nome:"",codigo:"",humor:"🙂"};
-function abrirDiario(){ document.getElementById("diarioModal").style.display="block"; document.getElementById("diarioNome").value=myId; document.getElementById("diarioCodigo").value=myCodigo; }
-function fecharDiario(){ document.getElementById("diarioModal").style.display="none"; document.getElementById("diarioArea").classList.add("hidden"); }
-function escolherHumor(h){ diarioAtual.humor=h; document.getElementById("humorEscolhido").textContent="Humor: "+h; }
-async function entrarDiario(){ var n=document.getElementById("diarioNome").value||myId; var c=document.getElementById("diarioCodigo").value||myCodigo; diarioAtual.nome=n; diarioAtual.codigo=c; document.getElementById("diarioArea").classList.remove("hidden"); listarDiario(); }
-async function salvarDiario(){ var t=document.getElementById("diarioTexto").value.trim(); if(!t) return alert("Escreve algo"); var cifrado=await cifraAES(t, diarioAtual.codigo); var hoje=new Date().toISOString().slice(0,10); if(!db) return; db.ref("diarios/"+diarioAtual.nome+"/"+hoje).set({cifrado:cifrado,humor:diarioAtual.humor,time:Date.now()}); db.ref("diariosMeta/"+diarioAtual.nome).set({ultimo:Date.now()}); alert("Guardado com AES-GCM 🔒"); document.getElementById("diarioTexto").value=""; listarDiario(); }
-async function listarDiario(){ if(!db) return; var snap=await db.ref("diarios/"+diarioAtual.nome).once("value"); var v=snap.val()||{}; var html=""; for(var d in v){ var dec=await decifraAES(v[d].cifrado, diarioAtual.codigo); html+="<div class='post'><b>"+d+" "+(v[d].humor||"")+"</b><p>"+dec+"</p><button class='pill' onclick=\"editarDia('"+d+"')\">Editar dia de hoje</button> <button class='pill' onclick=\"apagarDia('"+d+"')\">Apagar dia</button></div>"; } document.getElementById("diarioLista").innerHTML=html||"Ainda sem dias."; }
-async function editarDia(d){ var snap=await db.ref("diarios/"+diarioAtual.nome+"/"+d).once("value"); var dec=await decifraAES(snap.val().cifrado, diarioAtual.codigo); var n=prompt("Edita dia "+d, dec); if(n){ var cif=await cifraAES(n, diarioAtual.codigo); db.ref("diarios/"+diarioAtual.nome+"/"+d).update({cifrado:cif}); listarDiario(); } }
-function apagarDia(d){ if(confirm("Apagar dia "+d+"?")) db.ref("diarios/"+diarioAtual.nome+"/"+d).remove().then(listarDiario); }
-function transformarDesabafo(){ var t=document.getElementById("diarioTexto").value.trim(); if(!t) return alert("Escreve primeiro no diário"); if(confirm("Transformar em desabafo anónimo?")){ db.ref("posts").push({from:myId,text:t,time:Date.now(),codigo:myCodigo,editado:false,data:new Date().toISOString().slice(0,10)}); alert("Transformado em desabafo!"); } }
-
-// VOLUNTARIOS - APROVACAO MANUAL POR TI
-function beVolunteer(){ var n=document.getElementById("vNome").value.trim(); var num=document.getElementById("vNum").value.trim(); var niv=document.getElementById("vNivel").value.trim(); if(!n||!num||!niv) return alert("Preenche nome, número, nível"); if(!db) return; db.ref("volunteers").push({nome:n,numero:num,nivel:niv,status:"pendente",time:Date.now()}); alert("Enviado! Ficas a aguardar aprovação do Criador. Só depois apareces na lista."); }
-function abrirVoluntarios(){ document.getElementById("volModal").style.display="block"; renderVolPublic(); }
-function fecharVoluntarios(){ document.getElementById("volModal").style.display="none"; }
-function renderVolPublic(){ var el=document.getElementById("volSpaceList"); var keys=Object.keys(allVols).filter(function(k){ return allVols[k].status==="aprovado"; }); el.innerHTML=keys.map(function(k){ var v=allVols[k]; var estado=["Online","Ocupado","Offline"][Math.floor(Math.random()*3)]; return "<div class='post'><b>Voluntário "+(v.nome||"Maria")+" ✅ Verificado - "+(v.nivel||"12ª classe")+"</b><p>"+estado+" • tempo: agora • 😊 🙏 ❤️</p><button class='pill' onclick=\"alert('A ligar para voluntário... número escondido, só botão Ligar')\">📞 Ligar</button> <button class='pill' onclick=\"denunciarVol('"+k+"')\">🚩 Denunciar</button></div>"; }).join("")||"Ainda sem voluntários aprovados. O Criador está a aprovar."; }
-function denunciarVol(id){ var r=prompt("Razão da denúncia:\n1 Spam\n2 Insulto\n3 Assédio\n4 Falso\n5 Número errado\n6 Outro - escreve:"); if(r) db.ref("reports").push({vol:id,razao:r,time:Date.now(),por:myId}); alert("Denúncia enviada ao Admin"); }
-
-// LIVE 20h-01h + AUDIO 30s
-function estaNoHorarioLive(){ var h=new Date().getHours(); return h>=20 || h<1; }
-function abrirConversas(){ document.getElementById("convModal").style.display="block"; document.getElementById("convStatus").textContent=estaNoHorarioLive()?"🟢 LIVE aberto 20h às 01h":"🔴 LIVE fechado - abre 20h às 01h. Bem-vindo ao FALE COMIGO 🙏"; renderLive(); }
-function fecharConversas(){ document.getElementById("convModal").style.display="none"; }
-function renderLive(){ var el=document.getElementById("liveBox"); var keys=Object.keys(allLive).sort(function(a,b){return (allLive[a].time||0)-(allLive[b].time||0);}); el.innerHTML=keys.map(function(k){ var m=allLive[k]; return "<div style='margin:8px 0'><b>"+m.from+"</b>: "+(m.text||"")+(m.audio?"<br><audio controls src='"+m.audio+"'></audio>":"")+" <button class='pill' onclick=\"responderLive('"+m.from+"')\">↩️ Responder</button></div>"; }).join("")||"Ainda sem mensagens no LIVE. Sê o primeiro às 20h."; el.scrollTop=el.scrollHeight; }
-function responderLive(deQuem){ document.getElementById("liveInputNovo").value="@"+deQuem+" "; document.getElementById("liveInputNovo").focus(); }
-document.getElementById("btnEnviarLiveNovo").onclick=function(){ if(!estaNoHorarioLive()) return alert("LIVE fechado. Só 20h às 01h. Tenta às 20h."); if(verificaBan())return; var t=document.getElementById("liveInputNovo").value.trim(); if(!t) return; var v=verificaTexto(t); if(v==="proibido")return; db.ref("liveChat").push({from:myId,text:t,time:Date.now()}); document.getElementById("liveInputNovo").value=""; };
-var gravando=false, rec=null, chunks=[];
-document.getElementById("btnAudioLive").onclick=function(){ if(!estaNoHorarioLive()) return alert("LIVE fechado 20h-01h"); if(gravando){ rec.stop(); gravando=false; this.textContent="🎤"; return; } navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){ rec=new MediaRecorder(s); chunks=[]; rec.ondataavailable=function(e){chunks.push(e.data)}; rec.onstop=function(){ var blob=new Blob(chunks,{type:"audio/webm"}); var url=URL.createObjectURL(blob); db.ref("liveChat").push({from:myId,text:"🎤 Áudio 30s",audio:url,time:Date.now()}); }; rec.start(); gravando=true; document.getElementById("btnAudioLive").textContent="⏹️"; setTimeout(function(){ if(gravando){ rec.stop(); gravando=false; document.getElementById("btnAudioLive").textContent="🎤"; } },30000); }).catch(function(){ alert("Permite microfone"); }); };
-
-// ADMIN
-function abrirAdmin(){ var c=prompt("Código Admin - criador:"); if(c!=="4829") return alert("Só o Criador"); document.getElementById("adminArea").classList.remove("hidden"); renderAdmin(); }
+var isAdmin=false;
+function irRodape(){ document.getElementById("rodape").scrollIntoView({behavior:"smooth"}); }
+function irTopo(){ window.scrollTo({top:0,behavior:"smooth"}); }
+window.addEventListener("scroll",function(){ var b=document.getElementById("btnTopo"); if(!b) return; b.style.display = window.scrollY > 600 ? "block" : "none"; });
+var searchTerm="";
+function pesquisarDesabafo(val){ searchTerm=val.toLowerCase().trim(); renderFeed(); var el=document.getElementById("searchResult"); if(searchTerm){ el.innerText="🔍 A pesquisar por: '"+val+"' - Apaga para ver tudo"; } else { el.innerText=""; } }
+function limparPesquisa(){ document.getElementById("searchInput").value=""; searchTerm=""; document.getElementById("searchResult").innerText=""; renderFeed(); }
+var curLang='pt';
+function trocaIdioma(){ curLang = curLang==='pt' ? 'en' : 'pt'; document.getElementById("langBtn").innerText = curLang==='pt' ? 'PT 🇵🇹' : 'EN 🇬🇧'; document.querySelectorAll('[data-pt]').forEach(function(el){ el.innerText = curLang==='pt' ? el.getAttribute('data-pt') : el.getAttribute('data-en'); }); document.querySelectorAll('[data-pt-ph]').forEach(function(el){ el.placeholder = curLang==='pt' ? el.getAttribute('data-pt-ph') : el.getAttribute('data-en-ph'); }); document.getElementById("verseOfDay").innerText = curLang==='pt' ? "📖 "+verses[new Date().getDay()] : "📖 "+versesEn[new Date().getDay()]; }
+function trocaTema(){ document.body.classList.toggle("light"); }
+var hNow=new Date().getHours(); if(hNow>=19||hNow<6){ document.body.classList.remove("light"); } else { document.body.classList.add("light"); }
+var verses=["Salmos 23:4 - Ainda que eu ande pelo vale, não temerei, tu estás comigo.","Provérbios 3:5 - Confia no Senhor de todo o teu coração.","Isaías 41:10 - Não temas, porque eu sou contigo.","Mateus 11:28 - Vinde a mim todos os que estais cansados.","Filipenses 4:13 - Tudo posso naquele que me fortalece.","Romanos 8:28 - Todas as coisas cooperam para o bem.","João 3:16 - Deus amou o mundo de tal maneira."];
+var versesEn=["Psalm 23:4 - Even though I walk through the valley, I will fear no evil, you are with me.","Proverbs 3:5 - Trust in the Lord with all your heart.","Isaiah 41:10 - Do not fear, for I am with you.","Matthew 11:28 - Come to me, all who are weary.","Philippians 4:13 - I can do all things through Him who strengthens me.","Romans 8:28 - All things work together for good.","John 3:16 - God so loved the world."];
+document.getElementById("verseOfDay").innerText="📖 "+verses[new Date().getDay()];
+if(!localStorage.getItem("welcomed")){ document.getElementById("welcomeModal").style.display="flex"; }
+function closeWelcome(){ document.getElementById("welcomeModal").style.display="none"; localStorage.setItem("welcomed","1"); }
+var _clicks=0; function secretClick(){ _clicks++; if(_clicks>=6){ _clicks=0; document.getElementById("secretModal").style.display="flex"; } }
+function closeSecret(){ document.getElementById("secretModal").style.display="none"; }
+function checkSecret(){ var v=document.getElementById("secretInput").value; if(v==="9o90973gwi53"){ isAdmin=true; closeSecret(); document.getElementById("adminArea").classList.remove("hidden"); loadVolunteers(); loadReports(); loadBans(); renderAdminPosts(); renderAdminComments(); loadAdminLive(); renderAdminSups(); renderFeed(); } else alert("Código errado"); }
 function closeAdmin(){ document.getElementById("adminArea").classList.add("hidden"); }
-function renderAdmin(){ var posts=Object.keys(allPosts); var totalVis=parseInt(localStorage.getItem("visitasTotal")||"0")+1; localStorage.setItem("visitasTotal",totalVis); document.getElementById("rVisit").textContent=totalVis; document.getElementById("rVisitToday").textContent=posts.filter(function(k){ return allPosts[k].data===new Date().toISOString().slice(0,10); }).length; document.getElementById("rUnique").textContent=new Set(posts.map(function(k){return allPosts[k].from})).size; document.getElementById("rConversas").textContent=Object.keys(allLive).length; document.getElementById("rReport").textContent=Object.keys(allReports).length;
-  var ctx=document.getElementById("grafico").getContext("2d"); ctx.clearRect(0,0,300,130); var vals=[posts.length, Object.keys(allLive).length, Object.keys(allSups).length, Object.keys(allReports).length, Object.keys(allVols).length]; var labels=["Desab","LIVE","Sup","Den","Vol"]; vals.forEach(function(v,i){ var h=v*3>100?100:v*3; ctx.fillStyle="#1A2B4A"; ctx.fillRect(10+i*55, 110-h, 40, h); ctx.fillStyle="#000"; ctx.fillText(labels[i]+" "+v, 10+i*55, 125); });
-  document.getElementById("sundayReport").textContent="Relatório Domingo: Desabafos "+posts.length+" | LIVE "+Object.keys(allLive).length+" | Voluntários "+Object.keys(allVols).length;
-  document.getElementById("volList").innerHTML=Object.keys(allVols).map(function(k){ var v=allVols[k]; return "<div class='post'><b>"+v.nome+"</b> - "+v.nivel+" - Nº: "+v.numero+" - Status: "+v.status+"<br><button class='pill' onclick=\"aprovarVol('"+k+"')\">✅ Aprovar</button> <button class='pill' onclick=\"recusarVol('"+k+"')\">❌ Recusar</button></div>"; }).join("")||"Sem voluntários";
-  document.getElementById("adminPostList").innerHTML=posts.map(function(k){ var p=allPosts[k]; return "<div class='post'>"+p.from+": "+(p.text||"").slice(0,80)+" <button class='pill' onclick=\"db.ref('posts/"+k+"').remove()\">Apagar</button> <button class='pill' onclick=\"banirPorId('"+p.from+"',1)\">Banir 1h</button> <button class='pill' onclick=\"banirPorId('"+p.from+"',24)\">Banir 24h</button> <button class='pill' onclick=\"banirPorId('"+p.from+"',168)\">Banir 7 dias</button> <button class='pill' onclick=\"banirPorId('"+p.from+"',99999)\">Para sempre</button></div>"; }).join("");
-  document.getElementById("adminCommentList").innerHTML=Object.keys(allComments).map(function(pid){ return Object.keys(allComments[pid]).map(function(cid){ return "<div class='post'>"+allComments[pid][cid].from+": "+allComments[pid][cid].text+" <button class='pill' onclick=\"db.ref('comments/"+pid+"/"+cid+"').remove()\">Apagar só este comentário</button></div>"; }).join(""); }).join("");
-  document.getElementById("adminLiveList").innerHTML=Object.keys(allLive).map(function(k){ return "<div class='post'>"+allLive[k].from+": "+(allLive[k].text||"")+" <button class='pill' onclick=\"db.ref('liveChat/"+k+"').remove()\">Apagar LIVE</button></div>"; }).join("");
-  document.getElementById("adminSupList").innerHTML=Object.keys(allSups).map(function(k){ return "<div class='post'>"+allSups[k].from+": "+(allSups[k].text||"").slice(0,80)+" <button class='pill' onclick=\"db.ref('sups/"+k+"').remove()\">Apagar superação</button></div>"; }).join("");
-  document.getElementById("reportList").innerHTML=Object.keys(allReports).map(function(k){ return "<div class='post'>"+allReports[k].por+": "+allReports[k].razao+"</div>"; }).join("")||"Sem denúncias";
+var firebaseConfig={apiKey:"AIzaSyDAuMMta5I-NsqoEgJm-tbtuljlY85Lnjg",authDomain:"falecomigo-fe950.firebaseapp.com",databaseURL:"https://falecomigo-fe950-default-rtdb.firebaseio.com",projectId:"falecomigo-fe950",storageBucket:"falecomigo-fe950.firebasestorage.app",messagingSenderId:"69315194447",appId:"1:69315194447:web:b8ea8935dcbbaa1bb1043a"};
+firebase.initializeApp(firebaseConfig); var db=firebase.database();
+try{ firebase.auth().signInAnonymously(); }catch(e){}
+var myId=localStorage.getItem("myAnon")||("Anónimo "+Math.floor(100+Math.random()*900)); localStorage.setItem("myAnon",myId);
+var allPosts={}; var allSup={}; var allAds=[]; var allComments={}; var lastPostTime=0; var favs=JSON.parse(localStorage.getItem("favs")||"[]"); var viewedSet=JSON.parse(localStorage.getItem("viewedSet")||"[]"); var liveStarted=false; var liveSeen={}; var privSeen={};
+var showDes=30; var showSup=30;
+function verMaisDes(){ showDes+=30; renderFeed(); }
+function verMaisSup(){ showSup+=30; renderSup(); }
+function showTab(t){ document.getElementById("tabDesArea").classList.toggle("hidden",t!=="des"); document.getElementById("tabSupArea").classList.toggle("hidden",t!=="sup"); document.getElementById("tabFavArea").classList.toggle("hidden",t!=="fav"); document.getElementById("feed").classList.toggle("hidden",t!=="des"); document.getElementById("supFeed").classList.toggle("hidden",t!=="sup"); document.getElementById("btnMoreDes").classList.toggle("hidden",t!=="des"); document.getElementById("btnMoreSup").classList.toggle("hidden",t!=="sup"); if(t==="fav") renderFavs(); if(t==="des") renderFeed(); if(t==="sup") renderSup(); }
+function isChatOpen(){ var h=new Date().getHours(); return h>=20 || h<6; }
+function normalizePhone(raw){
+  var c=String(raw||"").replace(/[^0-9]/g,"");
+  if(c.indexOf("258")==0 && c.length==12) return c;
+  if(c.indexOf("258")==0 && c.length>12) return c.slice(0,12);
+  if(c.length==9 && (c.indexOf("83")==0 || c.indexOf("87")==0 || c.indexOf("84")==0 || c.indexOf("82")==0 || c.indexOf("86")==0)) return "258"+c;
+  if(c.length==10 && c.indexOf("0")==0) return "258"+c.slice(1);
+  if(c.length==7) return "25883"+c;
+  if(c.length==9) return "258"+c;
+  if(c.indexOf("258")==0) return c;
+  return "258"+c;
 }
-function aprovarVol(id){ db.ref("volunteers/"+id).update({status:"aprovado"}); alert("Aprovado ✅ Agora aparece para todos"); }
-function recusarVol(id){ db.ref("volunteers/"+id).update({status:"recusado"}); alert("Recusado"); }
-function addPalavra(){ var p=prompt("Escreve palavra proibida para adicionar:"); if(p){ proibidas.push(p.toLowerCase()); localStorage.setItem("palavrasProibidas",JSON.stringify(proibidas)); alert("Adicionada"); } }
-function clearLive(){ if(confirm("Limpar LIVE da noite?")) db.ref("liveChat").remove(); }
+function cleanPhone(num){ return normalizePhone(num); }
+function formatPhone(num){ var c=normalizePhone(num); return "+"+c; }
+function waLink(volNumber){ var c=normalizePhone(volNumber); return "https://wa.me/"+c+"?text="+encodeURIComponent("Olá, vim do FALE COMIGO 🙏 Preciso falar contigo."); }
+function abrirVoluntarios(){ document.getElementById("volModal").style.display="block"; renderVolSpace(); }
+function fecharVoluntarios(){ document.getElementById("volModal").style.display="none"; }
+function renderVolSpace(){ db.ref("volunteers").once("value",function(s){ var v=s.val()||{}; var list=Object.values(v).filter(function(x){ return x.approved; }); var el=document.getElementById("volSpaceList"); if(!el) return; if(list.length===0){ el.innerHTML="<p style='text-align:center'>Nenhum voluntário aprovado ainda.<br>Volta mais tarde 🙏<br><br>📞 Enquanto isso fala com o Criador: 258833715054</p>"; return; } var h=""; list.forEach(function(x){ var ph=formatPhone(x.number); h+='<div class="volCard"><b>❤️ '+x.name+'</b><br><span style="color:#FFE9A8">🟢 Disponível para ouvir-te</span><br><span>'+ph+'</span><div style="display:flex;gap:8px;margin-top:10px"><button class="waBtn" onclick="window.open(\''+waLink(x.number)+'\',\'_blank\')">🟢 WhatsApp</button><button class="callBtn" onclick="window.location.href=\'tel:'+normalizePhone(x.number)+'\'">📞 Ligar</button></div></div>'; }); el.innerHTML=h; }); }
+function showConvTab(tab){ document.getElementById("liveArea").classList.toggle("hidden",tab!=="live"); document.getElementById("privArea").classList.toggle("hidden",tab!=="priv"); document.getElementById("tabLiveBtn").classList.toggle("active",tab==="live"); document.getElementById("tabPrivBtn").classList.toggle("active",tab==="priv"); if(tab==="priv") loadOnline(); }
+function loadOnline(){ db.ref("online").on("value",function(s){ var o=s.val()||{}; var count=Object.keys(o).length; var lo=document.getElementById("liveOnline"); if(lo) lo.innerText="🟢 "+count+" pessoa(s) online agora"; var ro=document.getElementById("rOnline"); if(ro) ro.innerText=count; var h2=""; Object.keys(o).forEach(function(u){ if(u!==myId) h2+='<button class="pill" style="margin:4px" onclick="startPrivate2(\''+u+'\')">🟢 '+u+' - Falar</button>'; }); document.getElementById("onlineList").innerHTML=h2||"Ninguém online agora. Fica no LIVE, quando alguém entrar aparece aqui."; }); }
+function abrirConversas(){ var m=document.getElementById("convModal"); m.style.display="block"; document.getElementById("myChatName").innerText="Tu és: "+myId+" • Fica aqui, quando responderem aparece logo."; showConvTab("live"); var box=document.getElementById("liveBox"); if(box && !box.innerHTML){ box.innerHTML="<div id='liveWelcome' style='text-align:center;padding:20px;color:#fff'><p style='font-size:30px;margin:0'>🌙</p><p><b>Bem-vindo ao LIVE, "+myId+"!</b></p><p>Nenhuma mensagem ainda hoje.<br>Sê o primeiro a escrever em baixo 👇</p></div>"; } if(!isChatOpen()){ document.getElementById("convStatus").innerText="🌙 Conversas e LIVE só abrem às 20h. Volta às 20h."; return; } document.getElementById("convStatus").innerText="🟢 Aberto até 06h. LIVE + Privado."; startLive(); loadOnline(); }
+function fecharConversas(){ document.getElementById("convModal").style.display="none"; }
+function addLiveMsg(m2, key){
+  var box=document.getElementById("liveBox"); if(!box) return;
+  if(liveSeen[key]) return; liveSeen[key]=true;
+  var w=document.getElementById("liveWelcome"); if(w) w.remove();
+  var mine=m2.from===myId;
+  var d=document.createElement("div"); d.className="liveMsg"+(mine?" mine":""); d.innerHTML="<b>"+(m2.from||"Anónimo")+":</b> "+(m2.text||"")+"<br><button class='pill' style='padding:4px 8px;font-size:11px;margin-top:4px' onclick=\"startPrivate2('"+(m2.from||"")+"')\">💬 Falar no privado</button>"; box.appendChild(d); box.scrollTop=9999;
+}
+function startLive(){
+  if(liveStarted) return; liveStarted=true;
+  db.ref("liveChat").limitToLast(50).on("child_added", function(snap){
+    addLiveMsg(snap.val()||{}, snap.key);
+  });
+}
+function sendLive(){ var inp=document.getElementById("liveIn"); var t=inp.value.trim(); if(!t) return; if(!isChatOpen()){ alert("LIVE só às 20h"); return; } inp.value=""; db.ref("liveChat").push({from:myId, text:t, time:Date.now()}).catch(function(e){ alert("Erro a enviar LIVE: "+e.message+" - Vai no Firebase > Rules e mete liveChat true"); }); }
+function sendLivePreset(txt){ if(!isChatOpen()){ alert("LIVE só às 20h"); return; } document.getElementById("liveIn").value=""; db.ref("liveChat").push({from:myId, text:txt, time:Date.now()}).catch(function(e){ alert("Erro a enviar LIVE: "+e.message); }); }
+function reportLive(id){ if(!confirm("Denunciar esta mensagem da LIVE?")) return; db.ref("liveChat/"+id).once("value",function(s){ var m2=s.val(); if(m2) db.ref("reports").push({postId:"LIVE", text:"[LIVE] "+m2.from+": "+m2.text, time:Date.now(), by:myId}); }); alert("Denunciado."); }
+function clearLive(){ if(!confirm("Limpar toda a LIVE?")) return; db.ref("liveChat").remove(); liveSeen={}; var box=document.getElementById("liveBox"); if(box) box.innerHTML=""; alert("LIVE limpa!"); }
+function deletePostAdmin(id){ if(!confirm("Apagar desabafo + TODOS os comentários dele? Não volta mais.")) return; db.ref("posts/"+id).remove(); db.ref("comments/"+id).remove().then(function(){ alert("Desabafo + comentários apagados!"); renderAdminPosts(); renderAdminComments(); }); }
+function deleteCommentAdmin(postId, commentId){ if(!confirm("Apagar só este comentário?")) return; db.ref("comments/"+postId+"/"+commentId).remove(); db.ref("posts/"+postId+"/commentsCount").transaction(function(v){ return Math.max(0,(v||1)-1); }); alert("Comentário apagado!"); }
+function deleteMyComment(postId, commentId){ if(!confirm("Apagar o teu comentário?")) return; db.ref("comments/"+postId+"/"+commentId).remove(); db.ref("posts/"+postId+"/commentsCount").transaction(function(v){ return Math.max(0,(v||1)-1); }); }
+function renderAdminComments(){ var el=document.getElementById("adminCommentList"); if(!el) return; var h=""; Object.keys(allComments).forEach(function(postId){ var list=allComments[postId]||{}; Object.keys(list).forEach(function(cId){ var c=list[cId]; var postTxt=allPosts[postId]?allPosts[postId].text.substring(0,60):"(desabafo apagado)"; h+='<div class="adminBox"><b>Desabafo:</b> '+postTxt+'<br><b>Comentário:</b> '+(c.text||"")+'<br><button class="adminDelBtn" onclick="deleteCommentAdmin(\''+postId+'\',\''+cId+'\')">🗑️ Apagar só este comentário</button></div>'; }); }); el.innerHTML=h||"Nenhum comentário."; }
+function deleteSupAdmin(id){ if(!confirm("Apagar esta superação?")) return; db.ref("sups/"+id).remove().then(function(){ alert("Superação apagada!"); }); }
+function deleteLiveAdmin(id){ if(!confirm("Apagar esta mensagem do LIVE?")) return; db.ref("liveChat/"+id).remove().then(function(){ alert("Mensagem LIVE apagada!"); loadAdminLive(); }); }
+function renderAdminPosts(){ var el=documentgetElementById("adminPostList"); if(!el) return; var keys=Object.keys(allPosts).sort(function(a,b){ return allPosts[b].time-allPosts[a].time; }); if(keys.length===0){ el.innerHTML="Nenhum desabafo."; return; } var h=""; keys.forEach(function(k){ var p=allPosts[k]; var txt=(p.text||"").substring(0,120); var cCount=allComments[k]?Object.keys(allComments[k]).length:0; h+='<div class="adminBox"><b>Código: '+(p.code||"-")+'</b> - '+cCount+' comentários<br>'+txt+'<br><button class="adminDelBtn" onclick="deletePostAdmin(\''+k+'\')">🗑️ Apagar Desabafo + Comentários</button></div>'; }); el.innerHTML=h; }
+function renderAdminSups(){ var el=document.getElementById("adminSupList"); if(!el) return; var keys=Object.keys(allSup); if(keys.length===0){ el.innerHTML="Nenhuma superação."; return; } var h=""; keys.forEach(function(k){ var p=allSup[k]; h+='<div class="adminBox">'+(p.text||"").substring(0,120)+'<br><button class="adminDelBtn" onclick="deleteSupAdmin(\''+k+'\')">🗑️ Apagar</button></div>'; }); el.innerHTML=h; }
+function loadAdminLive(){ db.ref("liveChat").once("value",function(s){ var v=s.val()||{}; var el=document.getElementById("adminLiveList"); if(!el) return; var keys=Object.keys(v); if(keys.length===0){ el.innerHTML="Nenhuma mensagem no LIVE."; return; } var h=""; keys.forEach(function(k){ var m=v[k]; h+='<div class="adminBox"><b>'+(m.from||"")+'</b>: '+(m.text||"")+'<br><button class="adminDelBtn" onclick="deleteLiveAdmin(\''+k+'\')">🗑️ Apagar Mensagem LIVE</button></div>'; }); el.innerHTML=h; }); }
+try{
+  var todayStr=new Date().toISOString().slice(0,10);
+  var lastVisit=localStorage.getItem("lastVisitDate");
+  if(lastVisit!==todayStr){
+    localStorage.setItem("lastVisitDate",todayStr);
+    db.ref("statsReal/totalVisits").transaction(function(v){ return (v||0)+1; });
+    db.ref("statsReal/visitsToday/"+todayStr).transaction(function(v){ return (v||0)+1; });
+  }
+  db.ref("statsReal/visitsToday/"+todayStr).on("value",function(s){ var e=document.getElementById("rVisitToday"); if(e) e.innerText=s.val()||0; });
+}catch(e){}
+try{ db.ref("online/"+myId).set(true); db.ref("online/"+myId).onDisconnect().remove(); }catch(e){}
+db.ref("statsReal/totalVisits").on("value",function(s){ var e=document.getElementById("rVisit"); if(e) e.innerText=s.val()||0; });
+db.ref("statsReal/adClicks").on("value",function(s){ var e=document.getElementById("rAd"); if(e) e.innerText=s.val()||0; });
+function adClicked(){ try{ db.ref("statsReal/adClicks").transaction(function(v){ return (v||0)+1; }); }catch(e){} }
+db.ref("bans").on("value",function(s){ var bans=s.val()||{}; if(bans[myId]){ document.body.innerHTML="<h1 style='text-align:center;padding:40px'>Estás banido. Volta em 24h. 🙏</h1>"; } });
+function sendPost(){ var now=Date.now(); if(now-lastPostTime<60000){ alert("Espera 1 minuto"); return; } var t=document.getElementById("txt").value.trim(); if(!t){ alert("Escreve primeiro"); return; } var code=Math.floor(1000+Math.random()*9000); db.ref("posts").push({text:t, cat:"Desabafo", time:Date.now(), hug:0, heart:0, pray:0, commentsCount:0, views:0, code:code, closed:false}).then(function(){ document.getElementById("txt").value=""; alert("Publicado! Código: "+code); }).catch(function(e){ alert("Erro: "+e.message); }); lastPostTime=now; }
+function sendSup(){ var t=document.getElementById("supTxt").value.trim(); if(!t) return; db.ref("sups").push({text:t, cat:"Superação", time:Date.now(), inspired:0, also:0, code:Math.floor(1000+Math.random()*9000)}).then(function(){ document.getElementById("supTxt").value=""; alert("Superação publicada!"); }); }
+function deleteMyPost(){ var c=document.getElementById("delCode").value.trim(); var found=null; Object.keys(allPosts).forEach(function(k){ if(String(allPosts[k].code)===c) found=k; }); if(!found){ alert("Código errado"); return; } db.ref("posts/"+found).remove(); db.ref("comments/"+found).remove(); alert("Apagado! Desabafo + comentários apagados."); }
+function hasReacted(id){ return localStorage.getItem("react_"+id); }
+function react(id,type){
+  var old=hasReacted(id);
+  if(old){ alert("Já reagiste com "+(old==="hug"?"🤗 Abraço":old==="heart"?"🤍 Coração":"🙏 Adoro")+" neste desabafo. Só podes reagir 1 vez. Podes comentar quantas vezes quiseres 💬"); return; }
+  localStorage.setItem("react_"+id,type);
+  db.ref("posts/"+id+"/"+type).transaction(function(v){ return (v||0)+1; });
+  renderFeed();
+}
+function hasSupReacted(id){ return localStorage.getItem("supreact_"+id); }
+function supReact(id,type){
+  var old=hasSupReacted(id);
+  if(old){ alert("Já reagiste nesta superação. Só podes reagir 1 vez."); return; }
+  localStorage.setItem("supreact_"+id,type);
+  db.ref("sups/"+id+"/"+type).transaction(function(v){ return (v||0)+1; });
+}
+function reportPost(id){ if(!confirm("Denunciar?")) return; db.ref("posts/"+id+"/reported").transaction(function(v){ return (v||0)+1; }); db.ref("reports").push({postId:id, text:allPosts[id]?allPosts[id].text:"", time:Date.now(), by:myId}); alert("Denunciado."); }
+function sendComment(id){ var inp=document.getElementById("commentIn_"+id); var t=inp.value.trim(); if(!t) return; db.ref("comments/"+id).push({text:t, from:myId, time:Date.now()}); db.ref("posts/"+id+"/commentsCount").transaction(function(v){ return (v||0)+1; }); inp.value=""; alert("Comentário enviado! Podes comentar mais vezes 💬"); }
+function toggleFav(id){ if(favs.includes(id)){ favs=favs.filter(function(x){ return x!==id; }); } else { favs.push(id); alert("⭐ Guardado!"); } localStorage.setItem("favs",JSON.stringify(favs)); renderFeed(); renderFavs(); }
+function renderFavs(){ var h=""; favs.forEach(function(id){ var p=allPosts[id]; if(p) h+='<div class="post"><p>'+p.text+'</p><button class="btn2" onclick="toggleFav(\''+id+'\')">Remover ⭐</button></div>'; }); document.getElementById("favList").innerHTML=h||"Nenhum guardado ainda."; }
+function closeComments(id){ if(!confirm("Fechar comentários?")) return; db.ref("posts/"+id+"/closed").set(true); }
+function markViewOnce(id){ if(viewedSet.includes(id)) return; viewedSet.push(id); localStorage.setItem("viewedSet",JSON.stringify(viewedSet)); db.ref("posts/"+id+"/views").transaction(function(v){ return (v||0)+1; }); }
+function getCommentsHtml(postId){ var list=allComments[postId]||{}; var ids=Object.keys(list); if(ids.length===0) return '<p style="font-size:12px;color:#ccc">Sem comentários ainda. Sê o primeiro a ajudar ❤️</p>'; var h='<p style="font-size:13px;color:#E8C268"><b>💬 Comentários ('+ids.length+'):</b></p>'; ids.forEach(function(cId){ var c=list[cId]; var canDel = isAdmin || c.from===myId; var btn = canDel ? '<button class="delCmt" onclick="'+(isAdmin?'deleteCommentAdmin':'deleteMyComment')+'(\''+postId+'\',\''+cId+'\')">✕ Apagar</button>' : ''; h+='<div class="commentBox">'+btn+'<b>Anónimo:</b> '+c.text+'<div style="clear:both"></div></div>'; }); return h; }
+function renderFeed(){ var allKeys=Object.keys(allPosts).sort(function(a,b){ return allPosts[b].time-allPosts[a].time; }); if(searchTerm){ allKeys=allKeys.filter(function(k){ var t=(allPosts[k].text||"").toLowerCase(); var comments=allComments[k]||{}; var cText=Object.values(comments).map(function(c){ return (c.text||"").toLowerCase(); }).join(" "); return t.indexOf(searchTerm)!==-1 || cText.indexOf(searchTerm)!==-1; }); } var keys=allKeys.slice(0,showDes); var h=""; keys.forEach(function(k){ var p=allPosts[k]; var isFav=favs.includes(k)?"⭐":"☆"; var myReact=hasReacted(k); var hugCls=myReact==="hug"?" done":""; var heartCls=myReact==="heart"?" done":""; var prayCls=myReact==="pray"?" done":""; var reactNote=myReact?"<p style='font-size:12px;color:#E8C268'>✅ Já reagiste - só 1 vez por desabafo</p>":"<p style='font-size:11px;color:#ccc'>Escolhe 1: Abraço, Coração ou Adoro</p>"; h+='<div class="post"><span>👁️ '+(p.views||0)+' viram</span><p>'+p.text+'</p>'+getCommentsHtml(k)+reactNote+'<button class="btn2'+hugCls+'" onclick="react(\''+k+'\',\'hug\')">🤗 '+(p.hug||0)+'</button><button class="btn2'+heartCls+'" onclick="react(\''+k+'\',\'heart\')">🤍 '+(p.heart||0)+'</button><button class="btn2'+prayCls+'" onclick="react(\''+k+'\',\'pray\')">🙏 '+(p.pray||0)+'</button><button class="btn2">💬 '+(p.commentsCount||0)+'</button><button class="btn2" onclick="toggleFav(\''+k+'\')">'+isFav+' Guardar</button><button class="btn2 report" onclick="reportPost(\''+k+'\')">🚩 Denunciar</button>'+(p.closed?"<p>🔒 Comentários fechados</p>":'<div style="margin-top:8px;display:flex;gap:6px"><input id="commentIn_'+k+'" placeholder="Escreva um comentário para ajudar..."><button class="pill" onclick="sendComment(\''+k+'\')">Enviar</button></div><button class="btn2" onclick="closeComments(\''+k+'\')">🔒 Fechar comentários</button>')+'</div>'; }); if(searchTerm && keys.length===0){ document.getElementById("feed").innerHTML="<p style='text-align:center'>Nenhum desabafo com '"+searchTerm+"' 😔<br>Tenta outra palavra.</p>"; } else { document.getElementById("feed").innerHTML=h||"<p style='text-align:center'>Nenhum desabafo ainda.</p>"; } var btn=document.getElementById("btnMoreDes"); if(!searchTerm && allKeys.length>showDes){ btn.classList.remove("hidden"); btn.innerText="Ver mais ⬇️ ("+(allKeys.length-showDes)+" restantes)"; } else { btn.classList.add("hidden"); } keys.forEach(function(k){ markViewOnce(k); }); }
+function renderSup(){ var allKeys=Object.keys(allSup).sort(function(a,b){ return allSup[b].time-allSup[a].time; }); var keys=allKeys.slice(0,showSup); var h=""; keys.forEach(function(k){ var p=allSup[k]; var myR=hasSupReacted(k); var c1=myR==="inspired"?" done":""; var c2=myR==="also"?" done":""; h+='<div class="post"><b>🏆 Superação</b><p>'+p.text+'</p><button class="btn2'+c1+'" onclick="supReact(\''+k+'\',\'inspired\')">❤️ Isto inspirou-me '+(p.inspired||0)+'</button><button class="btn2'+c2+'" onclick="supReact(\''+k+'\',\'also\')">🤝 Eu também passei por isso '+(p.also||0)+'</button></div>'; }); document.getElementById("supFeed").innerHTML=h||"<p style='text-align:center'>Nenhuma superação ainda.</p>"; var btn=document.getElementById("btnMoreSup"); if(allKeys.length>showSup){ btn.classList.remove("hidden"); btn.innerText="Ver mais ⬇️ ("+(allKeys.length-showSup)+" restantes)"; } else { btn.classList.add("hidden"); } }
+db.ref("posts").on("value",function(s){ allPosts=s.val()||{}; var uniq={}; Object.values(allPosts).forEach(function(p){ if(p.code) uniq[p.code]=true; }); var ru=document.getElementById("rUnique"); if(ru) ru.innerText=Object.keys(uniq).length; var sr=document.getElementById("sundayReport"); if(sr) sr.innerText="Esta semana: "+Object.keys(allPosts).length+" desabafos, "+Object.keys(allSup).length+" superações."; renderFeed(); renderFavs(); renderAdminPosts(); });
+db.ref("comments").on("value",function(s){ allComments=s.val()||{}; renderFeed(); renderAdminComments(); });
+db.ref("sups").on("value",function(s){ allSup=s.val()||{}; renderSup(); renderAdminSups(); });
+db.ref("reports").on("value",function(s){ var e=document.getElementById("rReport"); if(e) e.innerText=Object.keys(s.val()||{}).length; });
+var chatId=null, chatTimer=null, seconds=3600, typingTimeout=null, privListener=null;
+function startPrivate2(who){ if(!isChatOpen()){ alert("Conversas só às 20h"); return; } if(!confirm(who+" - Conversar no privado?")) return; showConvTab("priv"); chatId=[myId,who].sort().join("_"); document.getElementById("convChatArea").classList.remove("hidden"); document.getElementById("convWith").innerText=who; seconds=3600; clearInterval(chatTimer); chatTimer=setInterval(function(){ seconds--; var m=Math.floor(seconds/60), s=seconds%60; document.getElementById("convTimer").innerText=m+":"+(s<10?"0":"")+s; if(seconds<=0){ clearInterval(chatTimer); alert("60 min acabaram"); } },1000); var cb=document.getElementById("chatBox2"); if(cb) cb.innerHTML="<p>💬 Conversa privada com "+who+".<br>Escreve a primeira mensagem em baixo e espera, ele vai ver e responder.</p>"; privSeen={}; if(privListener) db.ref("chats/"+chatId).off("child_added", privListener); privListener=function(snap){ var m2=snap.val()||{}; var key=snap.key; if(privSeen[key]) return; privSeen[key]=true; var box=document.getElementById("chatBox2"); if(!box) return; if(box.innerHTML.indexOf("Conversa privada com")!==-1) box.innerHTML=""; var d=document.createElement("div"); d.className="msg"; d.innerHTML="<b>"+m2.from+":</b> "+(m2.text||"")+(m2.seen?' <span style=\"color:#4CAF50;font-size:11px\">✓✓ Lido</span>':''); box.appendChild(d); box.scrollTop=9999; marcarLido(); }; db.ref("chats/"+chatId).limitToLast(30).on("child_added", privListener); db.ref("typing/"+chatId).on("value",function(sn){ var t=sn.val()||{}; var other=Object.keys(t).find(function(k){ return k!==myId; }); var el=document.getElementById("typing2"); if(el) el.innerText=other?"✍️ "+other+" está a escrever...":""; }); }
+function setTyping2(){ if(!chatId) return; db.ref("typing/"+chatId+"/"+myId).set(true); clearTimeout(typingTimeout); typingTimeout=setTimeout(function(){ db.ref("typing/"+chatId+"/"+myId).remove(); },2000); }
+function sendChat2(){ var t=document.getElementById("chatIn2").value.trim(); if(!t||!chatId) return; document.getElementById("chatIn2").value=""; db.ref("chats/"+chatId).push({from:myId, text:t, time:Date.now()}).catch(function(e){ alert("Erro privado: "+e.message); }); db.ref("typing/"+chatId+"/"+myId).remove(); }
+function thankYou2(){ if(!chatId) return; db.ref("chats/"+chatId).push({from:myId, text:"❤️ Obrigado, ajudaste-me!", time:Date.now()}); alert("Obrigado enviado!"); }
+function marcarLido(){ if(!chatId) return; db.ref("chats/"+chatId).once("value",function(sn){ var v=sn.val()||{}; Object.keys(v).forEach(function(k){ if(v[k].from!==myId) db.ref("chats/"+chatId+"/"+k+"/seen").set(true); }); }); }
+function beVolunteer(){ var n=document.getElementById("vNome").value.trim(), nm=document.getElementById("vNum").value.trim(); if(!n||!nm){ alert("Preenche o teu nome e o teu número"); return; } var full=normalizePhone(nm); if(full.length!==12){ alert("Número inválido. Escreve o teu número: 83xxxxxxx ou 87xxxxxxx depois do 258"); return; } db.ref("volunteers").push({name:n, number:full, approved:false}).then(function(){ alert("Pedido enviado, "+n+"! Guardámos o teu número: "+full); document.getElementById("vNome").value=""; document.getElementById("vNum").value=""; }); }
+function beVolunteer2(){ var n=document.getElementById("vNome2").value.trim(), nm=document.getElementById("vNum2").value.trim(); if(!n||!nm){ alert("Preenche o teu nome e o teu número"); return; } var full=normalizePhone(nm); if(full.length!==12){ alert("Número inválido. Escreve o teu número: 83xxxxxxx ou 87xxxxxxx depois do 258"); return; } db.ref("volunteers").push({name:n, number:full, approved:false}).then(function(){ alert("Pedido enviado, "+n+"! Guardámos o teu número: "+full); document.getElementById("vNome2").value=""; document.getElementById("vNum2").value=""; }); }
+function loadVolunteers(){ db.ref("volunteers").on("value",function(s){ var v=s.val()||{}; var h=""; Object.keys(v).forEach(function(k){ var x=v[k]; h+='<div style="border:1px solid #ddd;padding:8px;border-radius:10px;margin:6px 0"><b>'+x.name+'</b> - '+formatPhone(x.number)+' '+(x.approved?"✅":"⏳")+' <button onclick="approveVol(\''+k+'\')">Aprovar</button> <button onclick="banUser(\''+x.name+'\')">🚫 Banir</button></div>'; }); var e=document.getElementById("volList"); if(e) e.innerHTML=h; var a=""; Object.values(v).filter(function(x){ return x.approved; }).forEach(function(x){ a+='<p><b>'+x.name+'</b> - '+formatPhone(x.number)+' <button onclick="window.open(\''+waLink(x.number)+'\',\'_blank\')">WhatsApp</button> <button onclick="window.location.href=\'tel:'+normalizePhone(x.number)+'\'">Ligar</button></p>'; }); document.getElementById("approvedList").innerHTML=a||"Nenhum ainda."; }); }
+function approveVol(id){ db.ref("volunteers/"+id+"/approved").set(true); alert("Aprovado - já aparece no espaço Voluntário!"); }
+function loadReports(){ db.ref("reports").on("value",function(s){ var v=s.val()||{}; var h=""; Object.keys(v).forEach(function(k){ var x=v[k]; h+='<div style="border:1px solid #ddd;padding:8px;border-radius:10px;margin:6px 0"><b>Denúncia:</b> '+(x.text||"")+'<br><button onclick="deletePostAdmin(\''+x.postId+'\')">🗑️ Apagar Desabafo</button> <button onclick="banUser(\''+x.by+'\')">🚫 Banir Autor</button> <button onclick="db.ref(\'reports/'+k+'\').remove()">Ignorar</button></div>'; }); var e=document.getElementById("reportList"); if(e) e.innerHTML=h||"Sem denúncias."; }); }
+function banUser(who){ if(!confirm("Banir "+who+" por 24h?")) return; db.ref("bans/"+who).set({until:Date.now()+86400000, by:"Boss"}); alert("Banido 24h"); }
+function loadBans(){ db.ref("bans").on("value",function(s){ var v=s.val()||{}; var h=""; Object.keys(v).forEach(function(k){ h+='<div>'+k+' - até '+new Date(v[k].until).toLocaleString()+' <button onclick="db.ref(\'bans/'+k+'\').remove()">Desbanir</button></div>'; }); var e=document.getElementById("banList"); if(e) e.innerHTML=h||"Ninguém banido."; }); }
+function doBackup(){ db.ref("posts").once("value",function(s){ var data={date:new Date().toISOString(), posts:s.val()}; var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="backup-"+new Date().toISOString().slice(0,10)+".json"; a.click(); db.ref("backups").push({date:Date.now(), count:Object.keys(s.val()||{}).length}); alert("Backup feito!"); }); }
+db.ref("backups").on("value",function(s){ var v=s.val()||{}; var h=""; Object.values(v).reverse().slice(0,5).forEach(function(b){ h+="<p>📦 "+new Date(b.date).toLocaleDateString()+" - "+b.count+" desabafos</p>"; }); var el=document.getElementById("backupList"); if(el) el.innerHTML=h||""; });
+var adIdx=0; var adTimer=null;
+function uploadAds(e){ var files=Array.from(e.target.files).slice(0,11); if(files.length===0) return; var promises=files.map(function(f){ return new Promise(function(res){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.readAsDataURL(f); }); }); Promise.all(promises).then(function(results){ db.ref("ads/list").set(results).then(function(){ alert("Publicidade publicada! "+results.length+" fotos a rodar no Topo + Meio."); }); }); }
+function clearAds(){ db.ref("ads/list").remove(); document.getElementById("adsTop").innerHTML='<div style="color:#999;line-height:280px">▶ Publicidade aqui</div>'; var mid=document.getElementById("adsMid"); if(mid) mid.innerHTML='<div style="color:#999;line-height:280px">▶ Publicidade aqui - Meio</div>'; }
+db.ref("ads/list").on("value",function(s){ var v=s.val()||[]; if(Array.isArray(v)) allAds=v.filter(Boolean); else allAds=Object.values(v); if(allAds.length===0) return; clearInterval(adTimer); adIdx=0; showAd(); adTimer=setInterval(function(){ adIdx=(adIdx+1)%allAds.length; showAd(); },10000); });
+function showAd(){ if(allAds.length===0) return; document.getElementById("adsTop").innerHTML='<img src="'+allAds[adIdx]+'" style="width:100%;height:280px;object-fit:fill;display:block">'; var mid=document.getElementById("adsMid"); if(mid){ var midIdx=(adIdx+1)%allAds.length; mid.innerHTML='<img src="'+allAds[midIdx]+'" style="width:100%;height:280px;object-fit:fill;display:block">'; } }
+db.ref("volunteers").on("value",function(s){ var v=s.val()||{}; var a=""; Object.values(v).filter(function(x){ return x.approved; }).forEach(function(x){ a+='<p><b>'+x.name+'</b> - '+formatPhone(x.number)+'</p>'; }); if(a) document.getElementById("approvedList").innerHTML=a; });
+</script>
+<!-- ===== VERSÃO 2 - SÓ AUMENTA - 1 CÓDIGO SÓ ===== -->
+<style>
+.noCopy{user-select:none;-webkit-user-select:none}
+.watermark{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.07;font-size:18px;display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between;padding:20px;transform:rotate(-20deg)}
+.blurScreen{filter:blur(20px) brightness(0)!important}
+.diarioItem{background:#1A2B4A;color:#fff;border-radius:14px;padding:12px;margin:8px 0}
+.autoMsg{background:#FFF3CD;color:#111;padding:8px;border-radius:10px;font-size:13px;margin:8px 0}
+.moodBtn{font-size:24px;background:#eee;border:0;border-radius:12px;padding:10px;cursor:pointer}
+.moodBtn.sel{outline:3px solid #E8C268}
+.chatListaItem{background:#f1f1f1;border-radius:12px;padding:10px;margin:6px 0;cursor:pointer;color:#111}
+.replyBox{margin-left:16px;border-left:3px solid #E8C268;padding-left:8px;font-size:13px}
+#diarioModal,#volChatModal,#minhasConvModal{position:fixed;inset:0;background:#fff;display:none;z-index:99999}
+#diarioModal .box,#volChatModal .box,#minhasConvModal .box{background:#fff;color:#111;width:100%;height:100%;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+</style>
 
-// BACKUP - BOTAO + AUTOMATICO NO PAINEL
-function doBackup(){ var dados={posts:allPosts,sups:allSups,comments:allComments,live:allLive,vols:allVols,reports:allReports,quando:new Date().toISOString()}; var blob=new Blob([JSON.stringify(dados,null,2)],{type:"application/json"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="backup-falecomigo.json"; a.click(); var lista=JSON.parse(localStorage.getItem("backups")||"[]"); lista.push(new Date().toLocaleString()); localStorage.setItem("backups",JSON.stringify(lista)); document.getElementById("backupList").innerHTML=lista.map(function(b){ return "<div>💾 Backup: "+b+"</div>"; }).join(""); alert("Backup descarregado 💾"); }
-function doBackupAutoToggle(){ backupAuto=!backupAuto; localStorage.setItem("backupAuto", backupAuto?"on":"off"); document.getElementById("backupAutoEstado").textContent=backupAuto?"LIGADO":"DESLIGADO"; }
-setInterval(function(){ var h=new Date().getHours(); var m=new Date().getMinutes(); if(backupAuto && h===23 && m===0){ doBackup(); } },60000);
-setTimeout(function(){ var lista=JSON.parse(localStorage.getItem("backups")||"[]"); document.getElementById("backupList").innerHTML=lista.map(function(b){ return "<div>💾 Backup: "+b+"</div>"; }).join(""); },500);
+<!-- DIÁRIO -->
+<div id="diarioModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📔 Meu Diário</h2><button class="pill" style="background:#111;color:#fff" onclick="fecharDiario()">🔒 Fechar diário</button></div>
+<p style="font-size:12px;background:#FFF3CD;padding:8px;border-radius:10px">🔒 Só tu vês. Nem voluntário, nem admin vê o conteúdo.</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="moodBtn" onclick="setMoodDiario('😭',this)">😭</button><button class="moodBtn" onclick="setMoodDiario('😔',this)">😔</button><button class="moodBtn" onclick="setMoodDiario('😐',this)">😐</button><button class="moodBtn" onclick="setMoodDiario('🙂',this)">🙂</button><button class="moodBtn" onclick="setMoodDiario('😄',this)">😄</button><button class="moodBtn" onclick="setMoodDiario('🙏',this)">🙏</button></div>
+<textarea id="diarioTxt" placeholder="Como te sentiste hoje? Escreve só para ti..." style="min-height:120px;margin-top:10px"></textarea>
+<button class="btn" onclick="salvarDiario()">Guardar Hoje 💾</button>
+<button class="btn" style="background:#25D366" onclick="diarioParaDesabafo()">Queres transformar isto num desabafo anónimo?</button>
+<h3>Os teus dias</h3><div id="diarioList" style="flex:1;overflow:auto"></div>
+</div></div>
 
-// MENSAGENS AUTOMATICAS
-setTimeout(function(){ if(!localStorage.getItem("bemvindo")){ localStorage.setItem("bemvindo","1"); mostraPush("Bem-vindo ao FALE COMIGO 🙏 Deus é contigo"); } },3000);
-setInterval(function(){ var h=new Date().getHours(); var m=new Date().getMinutes(); if(h===21 && m===0) mostraPush("Lembrete 21h: Como estás hoje? Escreve no teu diário 🙏"); },60000);
-setTimeout(function(){ mostraPush("Obrigado por estares aqui 🙏"); },120000);
+<!-- MINHAS CONVERSAS -->
+<div id="minhasConvModal"><div class="box">
+<div style="display:flex;justify-content:space-between"><h2 style="margin:0">💬 Minhas Conversas</h2><button class="pill" style="background:#111;color:#fff" onclick="document.getElementById('minhasConvModal').style.display='none'">✕</button></div>
+<p style="font-size:13px">Tipo WhatsApp. Podes ter várias ao mesmo tempo. Guardadas. Privado funciona 24h.</p>
+<div id="minhasConvList" style="flex:1;overflow:auto"></div>
+<button class="btn" onclick="convidarAmigo()">🔗 Convidar amigo por link</button>
+<p id="conviteLink" style="font-size:12px;word-break:break-all"></p>
+<div style="display:flex;gap:6px"><button class="pill" onclick="togglePush(true)">🔔 Ligar notificações</button><button class="pill" onclick="togglePush(false)">🔕 Desligar</button></div>
+</div></div>
 
-// LISTENERS FIREBASE - SEM INTERVALO A APAGAR
-if(db){ db.ref("posts").on("value",function(s){ allPosts=s.val()||{}; renderFeed(); renderAdmin(); }); db.ref("sups").on("value",function(s){ allSups=s.val()||{}; renderSup(); }); db.ref("comments").on("value",function(s){ allComments=s.val()||{}; renderFeed(); }); db.ref("liveChat").on("value",function(s){ allLive=s.val()||{}; renderLive(); }); db.ref("volunteers").on("value",function(s){ allVols=s.val()||{}; renderVolPublic(); }); db.ref("reports").on("value",function(s){ allReports=s.val()||{}; }); db.ref("diariosMeta").on("value",function(s){ var v=s.val()||{}; document.getElementById("rDiarios").textContent=Object.keys(v).length; }); }
-renderFeed(); renderSup();
-</script>  <div id="splash" style="position:fixed;inset:0;z-index:99999;background:#0B2E2A;display:flex;align-items:flex-end;justify-content:center;padding:24px">
-<img src="tua-foto.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9),transparent 60%)"></div>
-<div style="position:relative;width:100%;max-width:400px;text-align:center;color:#fff">
-<h2>🌿 FALE COMIGO</h2>
-<button onclick="entrarSite()" style="width:100%;padding:16px;border:0;border-radius:99px;background:#E8C268;font-weight:900;font-size:16px">Entrar Anónimo →</button>
-<p style="font-size:12px"><a href="#" onclick="alert('Privacidade: sem nome real, sem foto. Diário encriptado. Em crise liga 833715054');return false" style="color:#fff">Política de Privacidade</a> • <a href="mailto:falecomigo.mz@gmail.com" style="color:#fff">Email</a></p>
+<!-- CHAT VOLUNTÁRIO -->
+<div id="volChatModal"><div class="box">
+<div style="display:flex;justify-content:space-between"><h2 id="volChatNome" style="margin:0">❤️ Voluntário</h2><button class="pill" style="background:#111;color:#fff" onclick="document.getElementById('volChatModal').style.display='none'">✕</button></div>
+<p id="volChatInfo" style="font-size:13px"></p>
+<div id="volChatBox" style="flex:1;overflow:auto;background:#1A2B4A;color:#fff;padding:12px;border-radius:12px"></div>
+<div style="display:flex;gap:4px;margin-top:8px"><button onclick="sendSticker('🤗')">🤗</button><button onclick="sendSticker('❤️')">❤️</button><button onclick="sendSticker('🙏')">🙏</button><button onclick="sendSticker('✨')">✨</button><button onclick="sendSticker('🕊️')">🕊️</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="volChatIn" placeholder="Escreve..."><button class="pill" onclick="sendVolChat()">➤</button></div>
+<button class="pill" style="margin-top:8px" onclick="denunciarVoluntario()">🚩 Denunciar voluntário</button>
 </div></div>
 <script>
-function entrarSite(){document.getElementById("splash").style.display="none";localStorage.setItem("entrou","1");mostraBanner();verNovidade();}
-if(localStorage.getItem("entrou")=="1")document.getElementById("splash").style.display="none";
-</script><div id="meuBanner" style="margin:12px;background:#E8C268;padding:12px;border-radius:14px;text-align:center;font-weight:800"></div>
+
+</script><div id="fcmSplash" style="position:fixed;inset:0;z-index:999999;background:#0B2E2A;display:flex;align-items:flex-end;justify-content:center;padding:20px">
+<img src="foto.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92),transparent 60%)"></div>
+<div style="position:relative;width:100%;max-width:400px;text-align:center;color:#fff">
+<h2>🌿 FALE COMIGO</h2>
+<button onclick="fcmEntrar()" style="width:100%;padding:16px;border:0;border-radius:99px;background:#E8C268;font-weight:900;font-size:16px">Entrar Anónimo →</button>
+<p style="font-size:12px"><a href="#" onclick="alert('Privacidade: sem nome real, sem foto. Diário encriptado. Em crise liga 833715054');return false" style="color:#fff">Política de Privacidade</a> • <a href="mailto:falecomigo.mz@gmail.com" style="color:#fff">Email</a></p>
+</div></div>
+<div id="fcmBanner" style="margin:12px;background:#E8C268;color:#111;padding:12px;border-radius:14px;text-align:center;font-weight:800"></div>
+<div id="fcmBannerNovo" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:999998;background:#22c55e;color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:900">🔔 Tens uma nova mensagem <button onclick="this.parentElement.style.display='none'">X</button></div>
+<div id="fcmDiarioBox" class="card" style="display:none"><h3>📓 Diário 🔒</h3>
+<select id="fcmHumor"><option>😊 Feliz</option><option>😐 Normal</option><option>😔 Triste</option><option>😰 Ansioso</option><option>🙏 Grato</option></select>
+<textarea id="fcmDiarioTxt" rows="4" placeholder="Como foi o dia?"></textarea>
+<button class="btn" onclick="fcmGuardarDiario()">💾 Guardar Dia</button>
+<button class="btn" onclick="fcmFecharDiario()">Fechar</button>
+<div id="fcmDiarioLista"></div></div>
+<div id="fcmAdminExtra" class="card" style="display:none"><h3>🛡️ Admin Extra - Tudo Real</h3>
+<div id="fcmGrafico"></div>
+<button class="btn" onclick="fcmVerGrafico()">📊 Gráfico Real</button>
+<button class="btn" onclick="fcmBackup()">💾 Backup backup-falecomigo.json</button>
+<button class="btn" onclick="fcmBackupAuto()">💾 Backup Automático agora</button>
+<p>Banir ID: <input id="fcmBanId" placeholder="Anonimo476"></p>
+<p><button onclick="fcmBanir(3600000)">1h</button> <button onclick="fcmBanir(86400000)">24h</button> <button onclick="fcmBanir(7*86400000)">7 dias</button> <button onclick="fcmBanir(100*365*86400000)">Para sempre</button></p>
+<p>Online agora: <b id="fcmOnline">0</b></p>
+<div id="fcmVolAprovar"></div></div>
+
 <script>
+// ===== 1. NOME + CODIGO - mantém o teu se já tinhas =====
 if(!localStorage.getItem("fcm_nome")){
-localStorage.setItem("fcm_nome","Anonimo"+(100+Math.floor(Math.random()*900)));
-localStorage.setItem("fcm_codigo",String(1000+Math.floor(Math.random()*9000)));
+  var n="Anonimo"+(100+Math.floor(Math.random()*900));
+  var c=String(1000+Math.floor(Math.random()*9000));
+  localStorage.setItem("fcm_nome",n); localStorage.setItem("fcm_codigo",c);
+  // se já tinhas myId antigo, usa ele como nome para não perder posts
+  try{ var old=localStorage.getItem("myAnon"); if(old && old.indexOf("An")==0){ localStorage.setItem("fcm_nome", old.replace(" ","").replace("ó","o")); } }catch(e){}
 }
-var myName=localStorage.getItem("fcm_nome");
-var myCode=localStorage.getItem("fcm_codigo");
-var myId="id_"+myName+"_"+myCode;
-function mostraBanner(){document.getElementById("meuBanner").innerHTML="👋 "+myName+" • Código: <b>"+myCode+"</b> • Link convite: "+location.origin+location.pathname+"?convite="+myName;}
-mostraBanner();
-// Convite conta cliques
-var cv=new URLSearchParams(location.search).get("convite");
-if(cv){try{db.ref("convites/"+cv).transaction(function(v){return (v||0)+1})}catch(e){}}
-</script><!-- CÓDIGO 3 - TRAVA PALAVRÃO, BAN, EMERGÊNCIA -->
-<script>
-var PAL=["merda","caralho","puta","foda","fdp","bicha","otario","idiota","burro","estupido","estúpido","porra","cabrão","cabrao"];
-var EMERG=["quero morrer","vou me matar","vou-me matar","não aguento mais","nao aguento mais","vou me cortar","vou-me cortar"];
-function silenciado(){return Date.now()<parseInt(localStorage.getItem("mute_ate")||"0")}
-function podeEscrever(t){
-if(silenciado()){alert("Silenciado 10 min por palavrão.");return false;}
-var l=t.toLowerCase();
-for(var i=0;i<PAL.length;i++) if(l.indexOf(PAL[i])>-1){
-var n=parseInt(localStorage.getItem("pal")||"0")+1;localStorage.setItem("pal",n);
-if(n>=3){localStorage.setItem("mute_ate",Date.now()+10*60*1000);localStorage.setItem("pal","0");alert("3x palavrão = silenciado 10 min.");}
-else alert("Palavra proibida. Aviso "+n+"/3");return false;}
-for(var j=0;j<EMERG.length;j++) if(l.indexOf(EMERG[j])>-1){alert("💛 Estamos contigo. Liga agora: 833715054");}
-return true;
+var fcmNome=localStorage.getItem("fcm_nome");
+var fcmCodigo=localStorage.getItem("fcm_codigo");
+// compatibilidade: o teu código antigo usa myId
+try{ myId=fcmNome; }catch(e){}
+function fcmEntrar(){ document.getElementById("fcmSplash").style.display="none"; localStorage.setItem("fcm_entrou","1"); fcmVerNovidade(); }
+if(localStorage.getItem("fcm_entrou")=="1") document.getElementById("fcmSplash").style.display="none";
+function fcmMostrarBanner(){
+  var el=document.getElementById("fcmBanner"); if(!el) return;
+  var link=location.origin+location.pathname+"?convite="+fcmNome;
+  el.innerHTML="👋 "+fcmNome+" • Código: <b>"+fcmCodigo+"</b><br><span style='font-size:12px'>Link convite: "+link+"</span> <button onclick=\"navigator.clipboard&&navigator.clipboard.writeText('"+link+"');alert('Link copiado')\">Copiar</button>";
 }
-function liveAberto(){var h=new Date().getHours();return h>=20||h<1;}
-</script>
+fcmMostrarBanner();
+// convite conta cliques
+try{ var cv=new URLSearchParams(location.search).get("convite"); if(cv){ db.ref("convites/"+cv).transaction(function(v){return (v||0)+1}); } }catch(e){}
 
-<!-- CÓDIGO 4 - DIÁRIO -->
-<div class="card"><h3>📓 Diário 🔒</h3>
-<select id="dHumor"><option>😊 Feliz</option><option>😐 Normal</option><option>😔 Triste</option><option>😰 Ansioso</option><option>🙏 Grato</option></select>
-<textarea id="dTxt" rows="4" placeholder="Como foi o dia?"></textarea>
-<button class="btn" onclick="guardarDiario()">💾 Guardar Dia</button>
-<div id="diarioLista"></div></div>
-<script>
-async function chaveD(){var r=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("diario-"+myCode+"-"+myName));return crypto.subtle.importKey("raw",r,{name:"AES-GCM"},false,["encrypt","decrypt"])}
-async function encD(t){var k=await chaveD();var iv=crypto.getRandomValues(new Uint8Array(12));var e=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(t));var a=new Uint8Array(12+e.byteLength);a.set(iv);a.set(new Uint8Array(e),12);return btoa(String.fromCharCode.apply(null,a))}
-async function decD(b){try{var bin=atob(b);var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);var k=await chaveD();var d=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},k,a.slice(12));return new TextDecoder().decode(d)}catch(e){return "???"}}
-async function guardarDiario(){var t=document.getElementById("dTxt").value.trim();if(!t)return;var hoje=new Date().toISOString().slice(0,10);var enc=await encD(t);var obj={enc:enc,humor:document.getElementById("dHumor").value};var loc=JSON.parse(localStorage.getItem("diario")||"{}");loc[hoje]=obj;localStorage.setItem("diario",JSON.stringify(loc));listarDiario();alert("Dia guardado 🔒");}
-async function listarDiario(){var loc=JSON.parse(localStorage.getItem("diario")||"{}");var h="";for(var d in loc){var txt=await decD(loc[d].enc);h+='<div style="background:#fff;color:#111;padding:10px;border-radius:10px;margin-top:8px"><b>'+d+'</b> '+loc[d].humor+'<br>'+txt.slice(0,120)+'<br><button onclick="editarDiario(\''+d+'\')">✏️ Editar hoje</button> <button onclick="apagarDiario(\''+d+'\')">🗑️ Apagar</button></div>';}document.getElementById("diarioLista").innerHTML=h||"Sem dias";}
-async function editarDiario(d){var loc=JSON.parse(localStorage.getItem("diario")||"{}");document.getElementById("dTxt").value=await decD(loc[d].enc);}
-function apagarDiario(d){if(!confirm("Apagar?"))return;var loc=JSON.parse(localStorage.getItem("diario")||"{}");delete loc[d];localStorage.setItem("diario",JSON.stringify(loc));listarDiario();}
-listarDiario();
-</script><!-- CÓDIGO 5 - LER MAIS + RESPONDER + EDITAR -->
-<script>
-function lerMais(txt,id){
-if(txt.length<=180)return txt;
-return '<span id="c'+id+'">'+txt.slice(0,180)+'...</span><span id="f'+id+'" style="display:none">'+txt+'</span> <a href="#" onclick="document.getElementById(\'c'+id+'\').style.display=\'none\';document.getElementById(\'f'+id+'\').style.display=\'inline\';this.remove();return false">... Ler mais</a>';
+// ===== 2. PALAVRAO + BAN + EMERGENCIA =====
+var FCM_PAL=["merda","caralho","puta","foda","fdp","bicha","otario","idiota","burro","estupido","estúpido","porra","cabrão","cabrao"];
+var FCM_EMERG=["quero morrer","vou me matar","vou-me matar","não aguento mais","nao aguento mais","vou me cortar","vou-me cortar"];
+function fcmEstaBanido(){
+  try{ var b=JSON.parse(localStorage.getItem("fcm_bans")||"{}"); if(b[fcmNome] && Date.now()<b[fcmNome]) return true; }catch(e){}
+  return Date.now()<parseInt(localStorage.getItem("fcm_mute_ate")||"0");
 }
-function responder(nome){var a=document.getElementById("txt");if(a){a.value="@"+nome+" ";a.focus();}var l=document.getElementById("liveIn");if(l){l.value="@"+nome+" ";l.focus();}}
-function editarPost(id,tipo){
-var c=prompt("Teu código:");if(c!==myCode)return alert("Só o dono com código edita.");
-var n=prompt("Edita:");if(!n)return;
-var p=tipo=="sup"?"sups/":"posts/";
-try{db.ref(p+id+"/text").set(n);db.ref(p+id+"/editado").set(true);}catch(e){alert("Guardo no Firebase quando tiveres Rules abertas.");}
-alert("Editado ✅");
+function fcmPodeEscrever(t){
+  if(fcmEstaBanido()){ alert("Estás silenciado / banido. Tenta mais tarde."); return false; }
+  var l=(t||"").toLowerCase();
+  for(var i=0;i<FCM_EMERG.length;i++) if(l.indexOf(FCM_EMERG[i])>-1){
+    alert("💛 Estamos contigo. Liga agora: 833715054");
+    try{ if(typeof abrirVoluntarios==="function") abrirVoluntarios(); }catch(e){}
+    // NÃO é banido, pode continuar a escrever
+  }
+  for(var j=0;j<FCM_PAL.length;j++) if(l.indexOf(FCM_PAL[j])>-1){
+    var n=parseInt(localStorage.getItem("fcm_pal")||"0")+1; localStorage.setItem("fcm_pal",n);
+    if(n>=3){ localStorage.setItem("fcm_mute_ate", Date.now()+10*60*1000); localStorage.setItem("fcm_pal","0"); alert("3x palavrão = silenciado 10 min de verdade."); }
+    else alert("Palavra proibida. Aviso "+n+"/3");
+    return false;
+  }
+  return true;
 }
-</script>
+function fcmLiveAberto(){ var h=new Date().getHours(); return h>=20 || h<1; }
 
-<!-- CÓDIGO 6 - PESQUISA 1 CAIXA SÓ -->
-<script>
-function pesquisarTudo(v){
-var q=v.toLowerCase();
-if(typeof pesquisarDesabafo==="function")pesquisarDesabafo(v);
-}
-setTimeout(function(){var i=document.getElementById("searchInput");if(i){i.placeholder="🔍 Procura desabafo, superação, comentário, nome, data";i.oninput=function(){pesquisarTudo(this.value)}}},800);
-</script><!-- CÓDIGO 7 - LIVE TIPO WHATSAPP + ÁUDIO 30s -->
-<div id="liveBox" style="position:fixed;inset:0;z-index:9990;background:#111;display:none;flex-direction:column">
-<div style="padding:12px;color:#fff">🌙 LIVE <button onclick="document.getElementById('liveBox').style.display='none'" style="float:right">X</button></div>
-<div id="liveMsgs" style="flex:1;overflow:auto;padding:10px;color:#fff"></div>
-<div style="display:flex;gap:6px;padding:10px;background:#222"><input id="liveIn" placeholder="Escreve..." style="flex:1;padding:12px;border-radius:99px"><button onclick="enviarLive()">➤</button><button onclick="gravarLive()">🎤</button></div>
-</div>
-<button class="btn" onclick="abrirLive()" style="background:#7C3AED;color:#fff;width:100%;margin:10px 0">🌙 Abrir LIVE</button>
-<script>
-function abrirLive(){document.getElementById("liveBox").style.display="flex";}
-function enviarLive(){if(!liveAberto()){alert("LIVE só 20h às 01h");return;}var t=document.getElementById("liveIn").value.trim();if(!t)return;if(!podeEscrever(t))return;try{db.ref("liveChat").push({from:myName,text:t,time:Date.now()})}catch(e){}document.getElementById("liveIn").value="";}
-async function gravarLive(){if(!liveAberto()){alert("LIVE só 20h às 01h");return;}var s=await navigator.mediaDevices.getUserMedia({audio:true});var r=new MediaRecorder(s);var ch=[];r.ondataavailable=function(e){ch.push(e.data)};r.onstop=function(){var b=new Blob(ch);var f=new FileReader();f.onload=function(){try{db.ref("liveChat").push({from:myName,audio:f.result,time:Date.now()})}catch(e){}};f.readAsDataURL(b);};r.start();setTimeout(function(){r.stop();s.getTracks().forEach(function(t){t.stop()})},30000);alert("A gravar 30s...");}
-try{db.ref("liveChat").on("value",function(s){var v=s.val()||{};var h="";Object.keys(v).forEach(function(k){var m=v[k];h+='<div style="background:#333;padding:8px;border-radius:10px;margin:6px 0"><b>'+m.from+'</b>: '+(m.audio?'<audio controls src="'+m.audio+'"></audio>':m.text)+' <button onclick="responder(\''+m.from+'\')">↩️ Responder</button></div>'});document.getElementById("liveMsgs").innerHTML=h;});}catch(e){}
-</script>
-
-<!-- CÓDIGO 8 - VOLUNTÁRIOS SEM NÚMERO + DENUNCIAR -->
-<div class="card"><h3>🤝 Voluntários</h3><div id="volListaPublica">A carregar...</div></div>
-<script>
-function mostraVol(){try{db.ref("volunteers").on("value",function(s){var v=s.val()||{};var h="";Object.keys(v).forEach(function(k){var x=v[k];if(x.status!=="aprovado")return;h+='<div style="background:#fff;color:#111;padding:12px;border-radius:12px;margin:8px 0"><b>Voluntário '+x.nome+' ✅ Verificado - '+(x.classe||"12ª classe")+'</b><br>'+(x.online?"🟢 Online":x.ocupado?"🟡 Ocupado":"⚫ Offline")+' • '+(x.tempo||"")+' • '+(x.stickers||"")+'<br><button onclick="ligarVol(\''+k+'\')">📞 Ligar</button> <button onclick="denVol(\''+k+'\')">🚩 Denunciar</button></div>'});document.getElementById("volListaPublica").innerHTML=h||"Nenhum aprovado ainda.";});}catch(e){document.getElementById("volListaPublica").innerHTML="Liga o Firebase para ver voluntários.";}}
-function ligarVol(k){db.ref("volunteers/"+k+"/numero").once("value",function(s){location.href="tel:+258"+s.val();});}
-function denVol(k){var r=prompt("1-Insulto 2-Pediu dinheiro 3-Pediu dados 4-Assédio 5-Não respondeu 6-Outro");if(r)try{db.ref("reports").push({tipo:"vol",id:k,motivo:r,por:myName,time:Date.now()});alert("Denúncia enviada.");}catch(e){}}
-mostraVol();
-</script><!-- CÓDIGO 9 - NOTIFICAÇÃO SÓ AO ENTRAR + VIBRA + SOM + AUTOMÁTICAS -->
-<div id="bannerNovo" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:99998;background:#22c55e;color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:900">🔔 Tens uma nova mensagem <button onclick="this.parentElement.style.display='none'">X</button></div>
-<script>
-function verNovidade(){var last=parseInt(localStorage.getItem("last_seen")||"0");var agora=Date.now();try{db.ref("posts").orderByChild("time").startAt(last+1).once("value",function(s){if(s.val()&&last!==0){document.getElementById("bannerNovo").style.display="block";try{navigator.vibrate&&navigator.vibrate([200,100,200]);new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg").play()}catch(e){}}localStorage.setItem("last_seen",agora);});}catch(e){localStorage.setItem("last_seen",agora);}}
-verNovidade();
-if(!localStorage.getItem("bv")){setTimeout(function(){alert("👋 Bem-vindo! Aqui és anónimo.");localStorage.setItem("bv","1")},1500);}
-setInterval(function(){if(new Date().getHours()==21&&!localStorage.getItem("lem21_"+new Date().toDateString())){localStorage.setItem("lem21_"+new Date().toDateString(),"1");alert("🌙 21h: Como foi o teu dia?");}},60000);
-</script>
-
-<!-- CÓDIGO 10 - ADMIN BANIR + GRÁFICO + BACKUP + ONLINE + ANTI-PRINT -->
-<div id="painelAdminExtra" style="display:none" class="card"><h3>🛡️ Admin Extra</h3>
-<div id="graficoAdmin"></div>
-<button class="btn" onclick="verGrafico()">📊 Gráfico Real</button>
-<button class="btn" onclick="fazerBackup()">💾 Backup backup-falecomigo.json</button>
-<p>Banir ID: <input id="banId" placeholder="id_Anonimo..."><br>
-<button onclick="banir(3600000)">1h</button> <button onclick="banir(86400000)">24h</button> <button onclick="banir(7*86400000)">7 dias</button> <button onclick="banir(100*365*86400000)">Para sempre</button></p>
-<p>Online agora: <b id="rOnline">0</b></p></div>
-<script>
-function banir(ms){var id=document.getElementById("banId").value;if(!id)return alert("Escreve o ID");var ate=Date.now()+ms;try{db.ref("bans/"+id).set({ate:ate})}catch(e){}var b=JSON.parse(localStorage.getItem("bans")||"{}");b[id]=ate;localStorage.setItem("bans",JSON.stringify(b));alert("Banido");}
-async function fazerBackup(){try{var s=await db.ref("/").once("value");var blob=new Blob([JSON.stringify(s.val()||{})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-falecomigo.json";a.click();}catch(e){alert("Liga Firebase para backup completo.");}}
-function verGrafico(){try{db.ref("statsReal").once("value",function(s){var v=s.val()||{};var tot=v.totalVisits||0;document.getElementById("graficoAdmin").innerHTML="Total: "+tot+'<div style="background:#E8C268;height:20px;width:'+Math.min(100,tot)+'%"></div>'+"Denúncias: "+(v.reports||0)+"<br>Diários neste aparelho: "+Object.keys(JSON.parse(localStorage.getItem("diario")||"{}")).length;});}catch(e){document.getElementById("graficoAdmin").innerHTML="Diários neste aparelho: "+Object.keys(JSON.parse(localStorage.getItem("diario")||"{}")).length;}}
-// Mostra painel extra só se fores admin - troca ADMIN123 pelo teu código de admin
-if(myCode=="ADMIN123"||localStorage.getItem("isAdmin")=="1"){document.getElementById("painelAdminExtra").style.display="block";}
-// Online real
-try{db.ref("online/"+myId).set({nome:myName,ultimo:Date.now()});db.ref("online/"+myId).onDisconnect().remove();db.ref("online").on("value",function(s){var el=document.getElementById("rOnline");if(el)el.innerText=Object.keys(s.val()||{}).length;});}catch(e){}
-// Anti-print
-document.addEventListener("contextmenu",function(e){e.preventDefault()});
-document.addEventListener("copy",function(e){e.preventDefault()});
-document.addEventListener("keydown",function(e){if(e.key=="PrintScreen"||(e.ctrlKey&&(e.key=="p"||e.key=="P"))){e.preventDefault();alert("Print bloqueado");}});
-document.addEventListener("visibilitychange",function(){document.body.style.filter=document.hidden?"brightness(0)":"none"});
-var wm=document.createElement("div");wm.innerText="FALE COMIGO • "+myName+" • NÃO FAZER PRINT";wm.style.cssText="position:fixed;bottom:8px;right:8px;z-index:9999;opacity:.4;font-size:10px";document.body.appendChild(wm);
-</script><div id="painelAdminExtra" class="card">
-<h3>🛡️ Admin Extra</h3>
-<div id="graficoAdmin"></div>
-<button class="btn" onclick="verGrafico()">📊 Gráfico Real</button>
-<button class="btn" onclick="fazerBackup()">💾 Backup backup-falecomigo.json</button>
-<p>Banir ID: <input id="banId" placeholder="id_Anonimo..."></p>
-<p>
-<button onclick="banir(3600000)">1h</button>
-<button onclick="banir(86400000)">24h</button>
-<button onclick="banir(7*86400000)">7 dias</button>
-<button onclick="banir(100*365*86400000)">Para sempre</button>
-</p>
-<p>Online agora: <b id="rOnline">0</b></p>
-</div>
-<script>
-function banir(ms){
-var id=document.getElementById("banId").value;
-if(!id) return alert("Escreve o ID");
-var ate=Date.now()+ms;
-try{db.ref("bans/"+id).set({ate:ate})}catch(e){}
-var b=JSON.parse(localStorage.getItem("bans")||"{}");
-b[id]=ate;
-localStorage.setItem("bans",JSON.stringify(b));
-alert("Banido");
-}
-async function fazerBackup(){
+// embrulha as tuas funções sem as apagar
 try{
-var s=await db.ref("/").once("value");
-var blob=new Blob([JSON.stringify(s.val()||{})],{type:"application/json"});
-var a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="backup-falecomigo.json";
-a.click();
-}catch(e){alert("Liga Firebase para backup completo.");}
-}
-function verGrafico(){
-try{
-db.ref("statsReal").once("value",function(s){
-var v=s.val()||{};
-var tot=v.totalVisits||0;
-document.getElementById("graficoAdmin").innerHTML="Total: "+tot+'<div style="background:#E8C268;height:20px;width:'+Math.min(100,tot)+'%"></div>'+"Denúncias: "+(v.reports||0)+"<br>Diários neste aparelho: "+Object.keys(JSON.parse(localStorage.getItem("diario")||"{}")).length;
-});
-}catch(e){
-document.getElementById("graficoAdmin").innerHTML="Diários neste aparelho: "+Object.keys(JSON.parse(localStorage.getItem("diario")||"{}")).length;
-}
-}
-try{
-db.ref("online/"+myId).set({nome:myName,ultimo:Date.now()});
-db.ref("online/"+myId).onDisconnect().remove();
-db.ref("online").on("value",function(s){
-var el=document.getElementById("rOnline");
-if(el) el.innerText=Object.keys(s.val()||{}).length;
-});
+  if(typeof sendPost==="function" && !sendPost._fcm){ var _sp=sendPost; sendPost=function(){ var t=document.getElementById("txt"); if(t && !fcmPodeEscrever(t.value)) return; return _sp(); }; sendPost._fcm=1; }
+  if(typeof sendSup==="function" && !sendSup._fcm){ var _ss=sendSup; sendSup=function(){ var t=document.getElementById("supTxt"); if(t && !fcmPodeEscrever(t.value)) return; return _ss(); }; sendSup._fcm=1; }
+  if(typeof sendLive==="function" && !sendLive._fcm){ var _sl=sendLive; sendLive=function(){ if(!fcmLiveAberto()){ alert("LIVE só 20h às 01h"); return; } var t=document.getElementById("liveIn"); if(t && !fcmPodeEscrever(t.value)) return; return _sl(); }; sendLive._fcm=1; }
 }catch(e){}
-</script><script>
-document.addEventListener("contextmenu",function(e){e.preventDefault()});
-document.addEventListener("copy",function(e){e.preventDefault()});
-document.addEventListener("keydown",function(e){
-if(e.key=="PrintScreen"||(e.ctrlKey&&(e.key=="p"||e.key=="P"))){
-e.preventDefault();
-alert("Print bloqueado");
+
+// ===== 3. RESPONDER + LER MAIS + EDITAR =====
+function fcmResponder(nome){
+  var a=document.getElementById("txt"); if(a){ a.value="@"+nome+" "; a.focus(); }
+  var l=document.getElementById("liveIn"); if(l){ l.value="@"+nome+" "; l.focus(); }
+  try{ if(typeof abrirConversas==="function") abrirConversas(); }catch(e){}
 }
-});
-document.addEventListener("visibilitychange",function(){
-document.body.style.filter=document.hidden?"brightness(0)":"none";
-});
-var wm=document.createElement("div");
-wm.innerText="FALE COMIGO • "+myName+" • NÃO FAZER PRINT";
-wm.style.cssText="position:fixed;bottom:8px;right:8px;z-index:9999;opacity:.4;font-size:10px";
-document.body.appendChild(wm);
-</script>
-</body></html>
+function fcmLerMais(txt,id){
+  if(!txt || txt.length<=180) return txt;
+  return '<span id="fcmC'+id+'">'+txt.slice(0,180)+'...</span><span id="fcmF'+id+'" style="display:none">'+txt+'</span> <a href="#" onclick="document.getElementById(\'fcmC'+id+'\').style.display=\'none\';document.getElementById(\'fcmF'+id+'\').style.display=\'inline\';this.remove();return false">... Ler mais</a>';
+}
+function fcmEditar(tipo,id){
+  var c=prompt("Teu código:"); if(c!==fcmCodigo) return alert("Só o dono com código edita.");
+  var n=prompt("Edita:"); if(!n) return;
+  var p=tipo=="sup"?"sups/":"posts/";
+  try{ db.ref(p+id+"/text").set(n); db.ref(p+id+"/editado").set(true); }catch(e){}
+  alert("Editado ✅ (Editado)");
+}
+
+// ===== 4. COMENTARIOS 2 + VER MAIS + RESPOSTAS =====
+// Não apaga o teu render. Este é um helper que podes usar no teu render, e um contador para o admin.
+window.fcmCmAberto={};
+function fcmVerMaisCm(postId){ window.fcmCmAberto[postId]=true; try{ renderFeed(); }catch(e){} }
+function fcmResponderCm(postId,cmId,nome){
+  var r=prompt("Resposta para @"+nome+":"); if(!r) return;
+  if(!fcmPodeEscrever(r)) return;
+  try{ db.ref("comments/"+postId+"/"+cmId+"/respostas").push({from:fcmNome,text:r,time:Date.now()}); }catch(e){}
+}
+
+// ===== 5. PESQUISA 1 CAIXA =====
+function fcmPesquisarTudo(v){
+  var q=(v||"").toLowerCase();
+  if(typeof pesquisarDesabafo==="function") pesquisarDesabafo(v);
+  // filtra também nome e data no feed se existir
+  try{
+    var posts=document.querySelectorAll(".post"); posts.forEach(function(p){
+      if(!q) p.style.display="";
+      else p.style.display = p.innerText.toLowerCase().indexOf(q)>-1 ? "" : "none";
+    });
+  }catch(e){}
+}
+setTimeout(function(){ var i=document.getElementById("searchInput"); if(i){ i.placeholder="🔍 Procura desabafo, superação, comentário, nome, data"; i.oninput=function(){ fcmPesquisarTudo(this.value); }; } },800);
+
+// ===== 6. DIARIO AES-GCM - só no teu telemóvel + Firebase encriptado =====
+function fcmMostrarDiario(){ var b=document.getElementById("fcmDiarioBox"); if(b) b.style.display="block"; fcmListarDiario(); }
+function fcmFecharDiario(){ var b=document.getElementById("fcmDiarioBox"); if(b) b.style.display="none"; }
+async function fcmChave(){ var r=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("diario-"+fcmCodigo+"-"+fcmNome)); return crypto.subtle.importKey("raw",r,{name:"AES-GCM"},false,["encrypt","decrypt"]); }
+async function fcmEnc(t){ var k=await fcmChave(); var iv=crypto.getRandomValues(new Uint8Array(12)); var e=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(t)); var a=new Uint8Array(12+e.byteLength); a.set(iv); a.set(new Uint8Array(e),12); return btoa(String.fromCharCode.apply(null,a)); }
+async function fcmDec(b){ try{ var bin=atob(b); var a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i); var k=await fcmChave(); var d=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},k,a.slice(12)); return new TextDecoder().decode(d); }catch(e){ return "???"; } }
+async function fcmGuardarDiario(){
+  var t=document.getElementById("fcmDiarioTxt").value.trim(); if(!t) return; if(!fcmPodeEscrever(t)) return;
+  var hoje=new Date().toISOString().slice(0,10); var enc=await fcmEnc(t);
+  var obj={enc:enc,humor:document.getElementById("fcmHumor").value};
+  var loc=JSON.parse(localStorage.getItem("fcm_diario")||"{}"); loc[hoje]=obj; localStorage.setItem("fcm_diario",JSON.stringify(loc));
+  try{ db.ref("diarios/"+fcmNome+"/"+hoje).set(obj); }catch(e){}
+  fcmListarDiario();
+}
+async function fcmListarDiario(){
+  var loc=JSON.parse(localStorage.getItem("fcm_diario")||"{}"); var h="";
+  for(var d in loc){ var txt=await fcmDec(loc[d].enc); h+='<div style="background:#fff;color:#111;padding:10px;border-radius:10px;margin-top:8px"><b>'+d+'</b> '+loc[d].humor+'<br>'+txt.slice(0,120)+'<br><button onclick="fcmEditarDiario(\''+d+'\')">✏️ Editar hoje</button> <button onclick="fcmApagarDiario(\''+d+'\')">🗑️ Apagar</button> <button onclick="fcmDiarioPDesabafo(\''+d+'\')">💬 Virar desabafo</button></div>'; }
+  var el=document.getElementById("fcmDiarioLista"); if(el) el.innerHTML=h||"Sem dias";
+}
+async function fcmEditarDiario(d){ var loc=JSON.parse(localStorage.getItem("fcm_diario")||"{}"); document.getElementById("fcmDiarioTxt").value=await fcmDec(loc[d].enc); }
+function fcmApagarDiario(d){ if(!confirm("Apagar?")) return; var loc=JSON.parse(localStorage.getItem("fcm_diario")||"{}"); delete loc[d]; localStorage.setItem("fcm_diario",JSON.stringify(loc)); try{ db.ref("diarios/"+fcmNome+"/"+d).remove(); }catch(e){} fcmListarDiario(); }
+async function fcmDiarioPDesabafo(d){ var loc=JSON.parse(localStorage.getItem("fcm_diario")||"{}"); var t=document.getElementById("txt"); if(t){ t.value=await fcmDec(loc[d].enc); window.scrollTo({top:0,behavior:"smooth"}); } }
+// botão para abrir diário no topo - não tira o teu botão antigo
+setTimeout(function(){ var b=document.getElementById("fcmBanner"); if(b){ var btn=document.createElement("button"); btn.innerText="📓 Abrir Meu Diário"; btn.style.cssText="margin-top:8px;padding:8px 14px;border-radius:99px;border:0;background:#fff;font-weight:800"; btn.onclick=fcmMostrarDiario; b.appendChild(btn); } },500);
+
+// ===== 7. LIVE AUDIO 30s + RESPONDER =====
+async function fcmGravarLive(){
+  if(!fcmLiveAberto()){ alert("LIVE só 20h às 01h"); return; }
+  try{
+    var s=await navigator.mediaDevices.getUserMedia({audio:true}); var r=new MediaRecorder(s); var ch=[];
+    r.ondataavailable=function(e){ ch.push(e.data); };
+    r.onstop=function(){ var b=new Blob(ch); var fr=new FileReader(); fr.onload=function(){ try{ db.ref("liveChat").push({from:fcmNome,audio:fr.result,time:Date.now()}); }catch(e){} }; fr.readAsDataURL(b); };
+    r.start(); setTimeout(function(){ r.stop(); s.getTracks().forEach(function(t){t.stop();}); },30000); alert("A gravar 30s...");
+  }catch(e){ alert("Permite o microfone."); }
+}
+setTimeout(function(){
+  var box=document.getElementById("liveBox"); if(box && !document.getElementById("fcmBtnAudio")){
+    var btn=document.createElement("button"); btn.id="fcmBtnAudio"; btn.innerText="🎤 Áudio 30s"; btn.onclick=fcmGravarLive; box.parentElement.appendChild(btn);
+  }
+},1000);
+
+// ===== 8. VOLUNTARIO - lista sem número + denunciar 6 + tu aprovas =====
+function fcmMostraVol(){
+  try{ db.ref("volunteers").on("value",function(s){
+    var v=s.val()||{}; var h="";
+    Object.keys(v).forEach(function(k){ var x=v[k]; if(!x.approved && x.status!=="aprovado") return;
+      h+='<div style="background:#fff;color:#111;padding:12px;border-radius:12px;margin:8px 0"><b>Voluntário '+(x.name||x.nome)+' ✅ Verificado - '+(x.classe||"12ª classe")+'</b><br>'+(x.online?"🟢 Online":x.ocupado?"🟡 Ocupado":"⚫ Offline")+' • '+(x.tempo||"")+' • '+(x.stickers||"❤️🙏")+'<br><button onclick="fcmLigarVol(\''+k+'\')">📞 Ligar</button> <button onclick="fcmDenVol(\''+k+'\')">🚩 Denunciar</button></div>';
+    });
+    var el=document.getElementById("volSpaceList"); if(el && h) el.innerHTML=h;
+    // painel admin aprovar
+    var ap=document.getElementById("fcmVolAprovar"); if(ap){ var hh="<h4>Voluntários para aprovar</h4>"; Object.keys(v).forEach(function(k){ var x=v[k]; if(x.approved) return; hh+='<div>'+ (x.name||x.nome) +' <button onclick="fcmAprovarVol(\''+k+'\')">✅ Aprovar</button> <button onclick="fcmRejeitarVol(\''+k+'\')">❌ Rejeitar</button></div>'; }); ap.innerHTML=hh; }
+  }); }catch(e){}
+}
+function fcmLigarVol(k){ try{ db.ref("volunteers/"+k+"/number").once("value",function(s){ var n=s.val(); if(!n) db.ref("volunteers/"+k+"/numero").once("value",function(s2){ location.href="tel:+258"+s2.val(); }); else location.href="tel:+258"+n; }); }catch(e){} }
+function fcmDenVol(k){ var r=prompt("1-Insulto 2-Pediu dinheiro 3-Pediu dados 4-Assédio 5-Não respondeu 6-Outro"); if(r) try{ db.ref("reports").push({tipo:"vol",id:k,motivo:r,por:fcmNome,time:Date.now()}); alert("Denúncia enviada."); }catch(e){} }
+function fcmAprovarVol(k){ try{ db.ref("volunteers/"+k+"/approved").set(true); db.ref("volunteers/"+k+"/status").set("aprovado"); alert("Aprovado"); }catch(e){} }
+function fcmRejeitarVol(k){ try{ db.ref("volunteers/"+k).remove(); }catch(e){} }
+fcmMostraVol();
+
+// ===== 9. NOTIFICACAO AO ENTRAR + VIBRA + SOM + AUTOMATICAS =====
+function fcmVerNovidade(){
+  var last=parseInt(localStorage.getItem("fcm_last_seen")||"0"); var agora=Date.now();
+  try{ db.ref("posts").orderByChild("time").startAt(last+1).once("value",function(s){ if(s.val() && last!==0){ var b=document.getElementById("fcmBannerNovo"); if(b) b.style.display="block"; try{ navigator.vibrate && navigator.vibrate([200,100,200]); new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg").play(); }catch(e){} } localStorage.setItem("fcm_last_seen",agora); }); }catch(e){ localStorage.setItem("fcm_last_seen",agora); }
+}
+fcmVerNovidade();
+if(!localStorage.getItem("fcm_bv")){ setTimeout(function(){ alert("👋 Bem-vindo! Aqui és anónimo."); localStorage.setItem("fcm_bv","1"); },1500); }
+setInterval(function(){ if(new Date().getHours()==21 && !localStorage.getItem("fcm_lem21_"+new Date().toDateString())){ localStorage.setItem("fcm_lem21_"+new Date().toDateString(),"1"); alert("🌙 21h: Como foi o teu dia?"); } },60000);
+setTimeout(function(){ alert("Obrigado por partilhares ❤️"); },2*60*1000);
+setTimeout(function(){ alert("Obrigado por estares aqui ❤️ - FALE COMIGO"); },5*60*1000);
+
+// ===== 10. ADMIN EXTRA + GRAFICO + BACKUP + ONLINE REAL =====
+function fcmBanir(ms){
+  var id=document.getElementById("fcmBanId").value; if(!id) return alert("Escreve o ID");
+  var ate=Date.now()+ms;
+  try{ db.ref("bans/"+id).set({ate:ate,until:ate}); }catch(e){}
+  var b=JSON.parse(localStorage.getItem("fcm_bans")||"{}"); b[id]=ate; localStorage.setItem("fcm_bans",JSON.stringify(b));
+  alert("Banido");
+}
+async function fcmBackup(){
+  try{ var s=await db.ref("/").once("value"); var blob=new Blob([JSON.stringify(s.val()||{})],{type:"application/json"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="backup-falecomigo.json"; a.click(); }catch(e){ alert("Liga Firebase para backup."); }
+}
+function fcmBackupAuto(){ fcmBackup(); try{ db.ref("backups").push({date:Date.now(),by:fcmNome}); }catch(e){} alert("Backup automático feito"); }
+function fcmVerGrafico(){
+  try{ db.ref("statsReal").once("value",function(s){
+    var v=s.val()||{}; var tot=v.totalVisits||Object.keys(v).length||0;
+    var el=document.getElementById("fcmGrafico"); if(!el) return;
+    el.innerHTML="Total: "+tot+'<div style="background:#E8C268;height:20px;width:'+Math.min(100,tot)+'%"></div>'+"Denúncias: "+(v.reports||0)+"<br>Diários neste aparelho: "+Object.keys(JSON.parse(localStorage.getItem("fcm_diario")||"{}")).length+"<br>Hoje: "+new Date().toLocaleDateString()+"<br>Online: "+(document.getElementById("fcmOnline")?document.getElementById("fcmOnline").innerText:"0");
+  }); }catch(e){}
+}
+// mostra painel extra só se fores admin - usa o teu código secreto antigo 909737...
+try{ if(localStorage.getItem("isAdmin")=="1" || window.isAdmin){ document.getElementById("fcmAdminExtra").style.display="block"; } }catch(e){}
+setTimeout(function(){ try{ if(window.isAdmin) document.getElementById("fcmAdminExtra").style.display="block"; }catch(e){} },2000);
+try{
+  db.ref("online/"+fcmNome).set({nome:fcmNome,ultimo:Date.now()});
+  db.ref("online/"+fcmNome).onDisconnect().remove();
+  db.ref("online").on("value",function(s){ var el=document.getElementById("fcmOnline"); if(el) el.innerText=Object.keys(s.val()||{}).length; });
+}catch(e){}
+
+// ===== 11. ANTI-PRINT =====
+document.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+document.addEventListener("copy",function(e){ e.preventDefault(); });
+document.addEventListener("keydown",function(e){ if(e.key=="PrintScreen"||(e.ctrlKey&&(e.key=="p"||e.key=="P"))){ e.preventDefault(); alert("Print bloqueado"); } });
+document.addEventListener("visibilitychange",function(){ document.body.style.filter=document.hidden?"brightness(0)":"none"; });
+var fcmWm=document.createElement("div"); fcmWm.innerText="FALE COMIGO • "+fcmNome+" • NÃO FAZER PRINT"; fcmWm.style.cssText="position:fixed;bottom:8px;right:8px;z-index:9999;opacity:.4;font-size:10px"; document.body.appendChild(fcmWm);
+</script></body>
+</html>
