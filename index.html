@@ -361,5 +361,139 @@ window.editarPost=function(id){ var novo=prompt("Edita teu desabafo (só dono co
 window.responderComentario=function(deQuem){ var r=prompt("Responde a "+deQuem+":"); if(r) alert(nome+" respondeu a "+deQuem+": "+r); };
 window.verMais=function(){ alert("A mostrar mais... Ler mais: desabafo grande mostra 3 linhas + Ler mais. Comentários mostra só 2 + Ver mais comentários."); };
 })();
+</script><script>
+(function(){
+  // RECUPERAR EM OUTRO CELL - nome + codigo busca na nuvem
+  window.entrarDiarioNuvem = function(){
+    var n = document.getElementById("diarioNome").value.trim();
+    var c = document.getElementById("diarioCodigo").value.trim();
+    if(!n || !c){ alert("Escreve teu Anonimo e teu codigo. Ex: Anonimo701 / 4603"); return; }
+    var chave = "diario_" + n + "_" + c;
+    // Guarda que este telemovel agora e deste utilizador
+    localStorage.setItem("myAnon", n);
+    localStorage.setItem("myCodigo", c);
+    // Vai buscar na nuvem
+    if(typeof db !== "undefined"){
+      db.ref(chave).once("value", function(snap){
+        var dados = snap.val();
+        if(dados){
+          localStorage.setItem("meuDiario", JSON.stringify(dados.lista || []));
+          document.getElementById("diarioArea").style.display = "block";
+          alert("Bem-vindo de volta, " + n + "! Recuperaste " + (dados.lista||[]).length + " dias do teu diario.");
+        } else {
+          document.getElementById("diarioArea").style.display = "block";
+          alert("Entrou como " + n + ". Ainda nao tens diario na nuvem neste codigo. Escreve hoje que fica guardado para outro cell.");
+        }
+      });
+    } else {
+      document.getElementById("diarioArea").style.display = "block";
+      alert("Entrou como " + n);
+    }
+  };
+  window.salvarDiarioNuvem = function(){
+    var t = document.getElementById("diarioTexto").value.trim();
+    if(!t) return alert("Escreve algo primeiro");
+    var n = localStorage.getItem("myAnon");
+    var c = localStorage.getItem("myCodigo");
+    var todos = JSON.parse(localStorage.getItem("meuDiario") || "[]");
+    var hoje = new Date().toISOString().slice(0,10);
+    var ex = todos.find(function(x){ return x.data === hoje; });
+    if(ex){ ex.texto = t; } else { todos.push({data:hoje, texto:t}); }
+    localStorage.setItem("meuDiario", JSON.stringify(todos));
+    // Guarda tambem na nuvem, so com nome + codigo consegues abrir
+    if(typeof db !== "undefined"){
+      var chave = "diario_" + n + "_" + c;
+      db.ref(chave).set({lista: todos, atualizado: Date.now()});
+    }
+    document.getElementById("diarioTexto").value = "";
+    alert("Guardado na nuvem! Agora em outro cell, metes " + n + " + " + c + " e recuperas tudo.");
+  };
+})();
+</script><script>
+(function(){
+  // ORGANIZA O LIVE - tipo WhatsApp, caixa sempre visivel
+  function organizaLive(){
+    var modal = document.getElementById("convModal");
+    if(modal){
+      var box = modal.querySelector(".box");
+      if(box){
+        box.style.display = "flex";
+        box.style.flexDirection = "column";
+        box.style.height = "92vh";
+        box.style.maxHeight = "92vh";
+        box.style.padding = "12px";
+        box.style.overflow = "hidden";
+      }
+    }
+    var liveArea = document.getElementById("liveArea");
+    if(liveArea){ liveArea.style.display="flex"; liveArea.style.flexDirection="column"; liveArea.style.flex="1"; liveArea.style.minHeight="0"; liveArea.style.overflow="hidden"; }
+    var liveBox = document.getElementById("liveBox");
+    if(liveBox){
+      liveBox.style.flex = "1";
+      liveBox.style.height = "auto";
+      liveBox.style.minHeight = "0";
+      liveBox.style.overflowY = "auto";
+      liveBox.style.background = "#0b141a";
+      liveBox.style.padding = "10px";
+      liveBox.style.borderRadius = "12px";
+    }
+    // Se a caixa de escrever sumiu, cria uma nova fixa em baixo
+    if(!document.getElementById("liveInFixo")){
+      var liveArea2 = document.getElementById("liveArea");
+      if(liveArea2){
+        var barra = document.createElement("div");
+        barra.id = "liveInFixo";
+        barra.style.cssText = "display:flex;gap:6px;padding:10px 0 0 0;background:#111;position:sticky;bottom:0;z-index:10;";
+        barra.innerHTML = '<input id="liveInputNovo" placeholder="Escreve aqui... todo mundo vai ver" style="flex:1;padding:14px;border-radius:25px;border:none;font-size:15px;background:#fff;color:#111"><button id="btnEnviarLiveNovo" style="background:#25D366;color:#fff;border:none;padding:0 18px;border-radius:50%;font-size:20px">➤</button>';
+        liveArea2.appendChild(barra);
+        document.getElementById("btnEnviarLiveNovo").onclick = enviarLiveNovo;
+        document.getElementById("liveInputNovo").addEventListener("keydown", function(e){ if(e.key==="Enter") enviarLiveNovo(); });
+      }
+    }
+    // Esconde a caixa antiga que estava a empurrar
+    var oldInput = document.getElementById("liveIn");
+    if(oldInput && oldInput.parentNode){ oldInput.parentNode.style.display = "none"; }
+    var ligar = document.getElementById("liveOnline");
+    if(ligar) ligar.textContent = "🟢 Online agora - escreve em baixo, todos veem";
+  }
+
+  function enviarLiveNovo(){
+    var inp = document.getElementById("liveInputNovo");
+    var txt = inp.value.trim();
+    if(!txt) return;
+    var nome = localStorage.getItem("myAnon") || "Anonimo701";
+    // Mostra logo na tua tela
+    var box = document.getElementById("liveBox");
+    if(box){
+      var d = document.createElement("div");
+      d.style.cssText = "background:#005c4b;color:#fff;padding:10px;border-radius:12px;margin:8px 0;max-width:85%;margin-left:auto";
+      d.innerHTML = "<b>"+nome+":</b> "+txt+"<br><button onclick=\"responderLive('"+nome+"')\" style='background:#fff;border:none;padding:4px 8px;border-radius:10px;font-size:11px;margin-top:4px'>↩️ Responder</button>";
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+    // Envia para o Firebase para todo mundo ver
+    if(typeof db !== "undefined"){
+      db.ref("liveChat").push({from: nome, text: txt, time: Date.now()});
+    }
+    inp.value = "";
+  }
+  window.responderLive = function(deQuem){
+    var inp = document.getElementById("liveInputNovo");
+    if(inp){ inp.value = "@" + deQuem + " "; inp.focus(); }
+  };
+  window.enviarLiveNovo = enviarLiveNovo;
+
+  setInterval(organizaLive, 800);
+
+  // Deixa escrever mesmo fora do horario para testar - depois volta a 20h as 01h se quiseres
+  window.isChatOpen = function(){ return true; };
+  var origAbrir = window.abrirConversas;
+  window.abrirConversas = function(){
+    if(origAbrir) origAbrir();
+    setTimeout(organizaLive, 300);
+    var status = document.getElementById("convStatus");
+    if(status) status.textContent = "🟢 Aberto agora para testar - escreve em baixo, todos veem e respondem";
+  };
+})();
 </script></body>
 </html>
