@@ -1406,5 +1406,22 @@ window.abrirChatVoluntario = function(nome){
     }
   }, 500);
 };
-</script></body>
+<style>
+#volChatModal, #volChatModal .box, #liveBox, #chatBox2 {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+</style>
+<script>
+setInterval(()=>{
+  document.querySelectorAll('#volChatModal div').forEach(el=>{
+    if(el.style.backgroundColor=='rgb(26, 42, 74)' || el.style.background=='#1a2a4a'){
+      el.style.background='transparent';
+      el.style.border='none';
+      el.style.boxShadow='none';
+    }
+  });
+},500);
+</script></script></body>
 </script>
