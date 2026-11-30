@@ -161,7 +161,7 @@ setTimeout(function(){ mostraPush("Obrigado por estares aqui 🙏"); },120000);
 // LISTENERS FIREBASE - SEM INTERVALO A APAGAR
 if(db){ db.ref("posts").on("value",function(s){ allPosts=s.val()||{}; renderFeed(); renderAdmin(); }); db.ref("sups").on("value",function(s){ allSups=s.val()||{}; renderSup(); }); db.ref("comments").on("value",function(s){ allComments=s.val()||{}; renderFeed(); }); db.ref("liveChat").on("value",function(s){ allLive=s.val()||{}; renderLive(); }); db.ref("volunteers").on("value",function(s){ allVols=s.val()||{}; renderVolPublic(); }); db.ref("reports").on("value",function(s){ allReports=s.val()||{}; }); db.ref("diariosMeta").on("value",function(s){ var v=s.val()||{}; document.getElementById("rDiarios").textContent=Object.keys(v).length; }); }
 renderFeed(); renderSup();
-  <div id="splash" style="position:fixed;inset:0;z-index:99999;background:#0B2E2A;display:flex;align-items:flex-end;justify-content:center;padding:24px">
+</script>  <div id="splash" style="position:fixed;inset:0;z-index:99999;background:#0B2E2A;display:flex;align-items:flex-end;justify-content:center;padding:24px">
 <img src="tua-foto.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
 <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9),transparent 60%)"></div>
 <div style="position:relative;width:100%;max-width:400px;text-align:center;color:#fff">
@@ -173,4 +173,4 @@ renderFeed(); renderSup();
 function entrarSite(){document.getElementById("splash").style.display="none";localStorage.setItem("entrou","1");mostraBanner();verNovidade();}
 if(localStorage.getItem("entrou")=="1")document.getElementById("splash").style.display="none";
 </script>
-</script></body></html>
+</body></html>
