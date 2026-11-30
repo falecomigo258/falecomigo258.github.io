@@ -1407,19 +1407,21 @@ window.abrirChatVoluntario = function(nome){
   }, 500);
 };
 <style>
-#volChatModal, #volChatModal .box, #liveBox, #chatBox2 {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
+#volChatModal{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;background:#0b141a!important;}
+#volChatModal .box{width:100%!important;height:100%!important;max-width:100%!important;background:#0b141a!important;border:none!important;box-shadow:none!important;border-radius:0!important;}
+#liveBox,#chatBox2{background:transparent!important;border:none!important;box-shadow:none!important;}
 </style>
 <script>
+// 1. Esconder botão Ligar
 setInterval(()=>{
+  document.querySelectorAll('button,a').forEach(b=>{
+    if(b.textContent.includes('Ligar')) b.style.display='none';
+  });
+  // 2. Tirar quadrado azul escuro
   document.querySelectorAll('#volChatModal div').forEach(el=>{
     if(el.style.backgroundColor=='rgb(26, 42, 74)' || el.style.background=='#1a2a4a'){
       el.style.background='transparent';
       el.style.border='none';
-      el.style.boxShadow='none';
     }
   });
 },500);
