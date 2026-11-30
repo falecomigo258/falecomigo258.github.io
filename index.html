@@ -605,5 +605,50 @@ function fcm2Patch(){
 // corre sempre que o feed muda - não precisas de mexer no renderFeed
 setInterval(fcm2Patch, 800);
 document.addEventListener("click", function(){ setTimeout(fcm2Patch, 300); });
+</script><script>
+// ===== PÚBLICO SÓ VÊ NOME + ONLINE - SEM CLASSE =====
+function fcm2SemClasse(){
+  // 1. Esconde classe na lista pública
+  document.querySelectorAll("#volSpaceList .volCard, #volSpaceList div").forEach(function(d){
+    var t=d.innerText||"";
+    // se tem "12ª classe" ou "Verificado -" tira
+    if(t.indexOf("classe")>-1 || t.indexOf("Verificado")>-1){
+      // deixa só nome + online
+      var nome=d.querySelector("b") ? d.querySelector("b").innerText : "";
+      // limpa e reescreve só nome + online
+      var online="⚫ Offline";
+      if(t.indexOf("Online")>-1) online="🟢 Online";
+      if(t.indexOf("Ocupado")>-1) online="🟡 Ocupado";
+      // não mexe se já for só nome
+      if(d.getAttribute("data-fcm-semclasse")) return;
+      d.setAttribute("data-fcm-semclasse","1");
+      // guarda botões Ligar / Denunciar
+      var botoes=d.innerHTML.match(/<button.*?<\/button>/g) || [];
+      d.innerHTML="<b>"+nome+"</b><br>"+online+"<br>"+botoes.join(" ");
+    }
+  });
+  // 2. Esconde qualquer texto "12ª classe" / "Verificado" na lista pública
+  var list=document.getElementById("volSpaceList");
+  if(list){
+    list.innerHTML=list.innerHTML.replace(/✅ Verificado[^<]*/g,"").replace(/- \d+ª classe/g,"").replace(/12ª classe/g,"").replace(/Universidade/g,"");
+  }
+}
+// corrige a função antiga que mostrava classe
+try{
+  window.fcmMostraVol=function(){
+    try{ db.ref("volunteers").on("value",function(s){
+      var v=s.val()||{}; var h="";
+      Object.keys(v).forEach(function(k){
+        var x=v[k]; if(!x.approved && x.status!=="aprovado") return;
+        var on=x.online?"🟢 Online":x.ocupado?"🟡 Ocupado":"⚫ Offline";
+        // SÓ NOME + ONLINE - sem classe
+        h+='<div style="background:#fff;color:#111;padding:12px;border-radius:12px;margin:8px 0"><b>'+(x.name||x.nome)+'</b><br>'+on+'<br><button onclick="fcmLigarVol(\''+k+'\')">📞 Ligar</button> <button onclick="fcmDenVol(\''+k+'\')">🚩 Denunciar</button></div>';
+      });
+      var el=document.getElementById("volSpaceList"); if(el) el.innerHTML=h;
+    }); }catch(e){}
+  };
+  fcmMostraVol();
+}catch(e){}
+setInterval(fcm2SemClasse, 800);
 </script></body>
 </html>
