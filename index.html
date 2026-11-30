@@ -527,5 +527,83 @@ document.addEventListener("copy",function(e){ e.preventDefault(); });
 document.addEventListener("keydown",function(e){ if(e.key=="PrintScreen"||(e.ctrlKey&&(e.key=="p"||e.key=="P"))){ e.preventDefault(); alert("Print bloqueado"); } });
 document.addEventListener("visibilitychange",function(){ document.body.style.filter=document.hidden?"brightness(0)":"none"; });
 var fcmWm=document.createElement("div"); fcmWm.innerText="FALE COMIGO • "+fcmNome+" • NÃO FAZER PRINT"; fcmWm.style.cssText="position:fixed;bottom:8px;right:8px;z-index:9999;opacity:.4;font-size:10px"; document.body.appendChild(fcmWm);
+</script><script>
+// ===== LER MAIS + COMENTARIOS 2 + RESPONDER - SÓ AUMENTA =====
+function fcm2Responder(nome){
+  var inputs=document.querySelectorAll('input[placeholder*="coment"], textarea[placeholder*="coment"]');
+  for(var i=0;i<inputs.length;i++){ if(inputs[i].offsetParent!==null){ inputs[i].value="@"+nome+" "; inputs[i].focus(); return; } }
+  var t=document.getElementById("txt"); if(t){ t.value="@"+nome+" "; t.focus(); }
+  alert("Agora escreve no comentário: @"+nome);
+}
+function fcm2Toggle(btn, fullId, shortId){
+  var f=document.getElementById(fullId), s=document.getElementById(shortId);
+  if(!f) return;
+  if(f.style.display==="none"){ f.style.display="block"; if(s) s.style.display="none"; btn.innerText="Ver menos"; }
+  else { f.style.display="none"; if(s) s.style.display="block"; btn.innerText="... Ler mais"; }
+}
+function fcm2Patch(){
+  var posts=document.querySelectorAll(".post");
+  posts.forEach(function(post, pi){
+    if(post.getAttribute("data-fcm2")) return;
+    post.setAttribute("data-fcm2","1");
+
+    // --- 1. LER MAIS no desabafo grande ---
+    // procura o texto grande do desabafo: primeiro <p> ou <div> com mais de 250 letras
+    var candidatos=post.querySelectorAll("p, div");
+    for(var i=0;i<candidatos.length;i++){
+      var el=candidatos[i];
+      if(el.innerText && el.innerText.length>250 && !el.querySelector("button") && el.innerText.indexOf("Comentários")<0 && el.innerText.indexOf("Anónimo:")<0){
+        var txt=el.innerText;
+        // corta em 3 linhas = +/- 180 letras
+        var shortId="fcmS_"+pi+"_"+i, fullId="fcmF_"+pi+"_"+i;
+        el.innerHTML='<span id="'+shortId+'">'+txt.slice(0,180)+'...</span><span id="'+fullId+'" style="display:none">'+txt+'</span> <button onclick="fcm2Toggle(this,\''+fullId+'\',\''+shortId+'\')" style="background:none;border:0;color:#E8C268;font-weight:800;cursor:pointer">... Ler mais</button>';
+        break;
+      }
+    }
+
+    // --- 2. COMENTARIOS: mostra 2, resto escondido ---
+    // comentários são os blocos que têm "Anónimo:"
+    var cms=[];
+    post.querySelectorAll("div, p").forEach(function(d){
+      if(d.innerText && d.innerText.indexOf("Anónimo:")===0 && d.innerText.length>10 && d.innerText.length<2000){
+        // só os diretos, não o pai
+        if(!d.querySelector("div")) cms.push(d);
+      }
+    });
+    // tira duplicados (mesmo elemento pai/filho)
+    cms=cms.filter(function(v,idx,arr){ return arr.indexOf(v)===idx; });
+
+    if(cms.length>2){
+      for(var j=2;j<cms.length;j++){ cms[j].style.display="none"; cms[j].setAttribute("data-fcm2-hide","1"); }
+      var b=document.createElement("button");
+      b.innerText="Ver mais comentários ("+cms.length+")";
+      b.style.cssText="background:#2A3F6B;color:#FFE9A8;border:1px solid #E8C268;padding:8px 14px;border-radius:99px;margin:6px 0;cursor:pointer";
+      b.onclick=function(){
+        var escondidos=post.querySelectorAll('[data-fcm2-hide="1"]');
+        var abertos=escondidos[0] && escondidos[0].style.display!=="none";
+        escondidos.forEach(function(e){ e.style.display=abertos?"none":"block"; });
+        b.innerText=abertos?"Ver mais comentários ("+cms.length+")":"Fechar comentários";
+      };
+      // mete botão depois do 2º comentário
+      if(cms[1].parentNode) cms[1].parentNode.insertBefore(b, cms[2]);
+    }
+
+    // --- 3. BOTÃO RESPONDER em cada comentário ---
+    cms.forEach(function(c){
+      if(c.querySelector(".fcm2-resp")) return;
+      var nome="Anónimo";
+      var m=c.innerText.match(/Anónimo[^:]*:/); if(m) nome=m[0].replace(":","").trim();
+      var rb=document.createElement("button");
+      rb.className="fcm2-resp";
+      rb.innerText="↩️ Responder";
+      rb.style.cssText="background:none;border:0;color:#E8C268;font-weight:800;cursor:pointer;font-size:13px;margin-top:4px";
+      rb.onclick=function(){ fcm2Responder(nome); };
+      c.appendChild(rb);
+    });
+  });
+}
+// corre sempre que o feed muda - não precisas de mexer no renderFeed
+setInterval(fcm2Patch, 800);
+document.addEventListener("click", function(){ setTimeout(fcm2Patch, 300); });
 </script></body>
 </html>
