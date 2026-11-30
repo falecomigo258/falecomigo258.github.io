@@ -172,5 +172,19 @@ renderFeed(); renderSup();
 <script>
 function entrarSite(){document.getElementById("splash").style.display="none";localStorage.setItem("entrou","1");mostraBanner();verNovidade();}
 if(localStorage.getItem("entrou")=="1")document.getElementById("splash").style.display="none";
+</script><div id="meuBanner" style="margin:12px;background:#E8C268;padding:12px;border-radius:14px;text-align:center;font-weight:800"></div>
+<script>
+if(!localStorage.getItem("fcm_nome")){
+localStorage.setItem("fcm_nome","Anonimo"+(100+Math.floor(Math.random()*900)));
+localStorage.setItem("fcm_codigo",String(1000+Math.floor(Math.random()*9000)));
+}
+var myName=localStorage.getItem("fcm_nome");
+var myCode=localStorage.getItem("fcm_codigo");
+var myId="id_"+myName+"_"+myCode;
+function mostraBanner(){document.getElementById("meuBanner").innerHTML="👋 "+myName+" • Código: <b>"+myCode+"</b> • Link convite: "+location.origin+location.pathname+"?convite="+myName;}
+mostraBanner();
+// Convite conta cliques
+var cv=new URLSearchParams(location.search).get("convite");
+if(cv){try{db.ref("convites/"+cv).transaction(function(v){return (v||0)+1})}catch(e){}}
 </script>
 </body></html>
