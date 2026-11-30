@@ -1406,14 +1406,50 @@ window.abrirChatVoluntario = function(nome){
     }
   }, 500);
 };
+<style>
+#liveBox{background-color:#0b141a!important;background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800')!important;background-size:cover!important;min-height:75vh!important;height:75vh!important;padding:12px!important;overflow-y:auto!important;}
+#chatBox2{background-color:#0b141a!important;min-height:75vh!important;height:75vh!important;padding:12px!important;}
+#liveBox div{background-color:#dcf8c6!important;color:#000!important;border-radius:12px!important;padding:8px 12px!important;margin-bottom:8px!important;max-width:85%!important;}
+#chatInput,#liveInput,#msgInput{border-radius:25px!important;padding:14px!important;font-size:16px!important;border:none!important;flex:1!important;}
+</style>
 <script>
-function tiraChat(){
-  document.querySelectorAll('button,a').forEach(b=>{
-    if(b.textContent.includes('Falar no Chat')) b.remove();
-  });
-  var m = document.getElementById('volChatModal');
-  if(m) m.remove();
+function deixaWhats(){
+  let botoes = document.querySelectorAll('button,a');
+  for(let i=0;i<botoes.length;i++){
+    let b = botoes[i];
+    let t = b.textContent.trim();
+    if(t.includes('Minhas Conversas')) b.remove();
+    if(t.includes('Falar no Chat')) b.remove();
+    if(t.includes('Ver Voluntários')) b.remove();
+    if(t.includes('Privado')) b.remove();
+  }
+  let m = document.getElementById('volChatModal');
+  if(m) m.style.display='none';
+  let caixa = document.querySelector('#liveBox') || document.querySelector('#chatBox2');
+  if(caixa){
+    caixa.style.backgroundColor='#1a1a1a';
+  }
+  let input = document.querySelector('#chatInput') || document.querySelector('#liveInput') || document.querySelector('input[placeholder="Escreve aqui"]');
+  if(input && !document.getElementById('barraWhats')){
+    let barra = document.createElement('div');
+    barra.id='barraWhats';
+    barra.style.cssText='display:flex;align-items:center;gap:8px;background:#0b141a;padding:10px;position:fixed;bottom:70px;left:0;right:0;z-index:999;';
+    barra.innerHTML='<span style="font-size:26px;">😊</span>';
+    let pai = input.parentNode;
+    pai.style.cssText='display:flex;align-items:center;gap:8px;background:#fff;border-radius:30px;padding:6px 12px;flex:1;';
+    input.placeholder='Mensagem';
+    input.style.cssText='border:none;outline:none;flex:1;font-size:16px;';
+    let icons = document.createElement('span');
+    icons.innerHTML='<span style="font-size:22px;margin-right:8px;">📎</span><span style="font-size:22px;">📷</span>';
+    pai.appendChild(icons);
+    let mic = document.createElement('button');
+    mic.textContent='🎤';
+    mic.style.cssText='width:52px;height:52px;border-radius:50%;background:#25D366;border:none;font-size:22px;flex-shrink:0;';
+    barra.appendChild(pai);
+    barra.appendChild(mic);
+    document.body.appendChild(barra);
+  }
 }
-setInterval(tiraChat, 300);
+setInterval(deixaWhats, 500);
 </script></script></body>
 </script>
