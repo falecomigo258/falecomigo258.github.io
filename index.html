@@ -1407,16 +1407,13 @@ window.abrirChatVoluntario = function(nome){
   }, 500);
 };
 <script>
-setInterval(()=>{
-  // Esconde o botão Falar no Chat
+function tiraChat(){
   document.querySelectorAll('button,a').forEach(b=>{
-    if(b.textContent.includes('Falar no Chat')) b.style.display='none';
-    // Mostra o Ligar de novo
-    if(b.textContent.includes('Ligar')) b.style.display='';
+    if(b.textContent.includes('Falar no Chat')) b.remove();
   });
-  // Esconde o chat todo
   var m = document.getElementById('volChatModal');
-  if(m) m.style.display='none';
-},500);
+  if(m) m.remove();
+}
+setInterval(tiraChat, 300);
 </script></script></body>
 </script>
