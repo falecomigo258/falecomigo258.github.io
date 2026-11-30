@@ -705,5 +705,168 @@ function fcm3PatchEditar(){
   });
 }
 setInterval(fcm3PatchEditar, 800);
+</script><script>
+// ===== RESPONDER COMENTÁRIO - CAIXINHA DIRETA - CORRIGE =====
+function fcmRespEnviar(btn, postEl, nomeAlvo){
+  var box=btn.parentElement;
+  var inp=box.querySelector("input");
+  var txt=inp.value.trim(); if(!txt) return alert("Escreve a resposta.");
+  if(!fcmPodeEscrever || fcmPodeEscrever(txt)){
+    // 1. Mostra logo na tela
+    var r=document.createElement("div");
+    r.style.cssText="margin-left:16px;border-left:3px solid #E8C268;padding-left:8px;font-size:13px;margin-top:6px";
+    r.innerHTML="<b>"+(window.fcmNome||"Tu")+" respondeu @"+nomeAlvo+":</b> "+txt;
+    postEl.appendChild(r);
+    // 2. Tenta guardar no Firebase
+    try{
+      var postId=postEl.getAttribute("data-id")||"";
+      if(!postId){
+        var m=postEl.innerHTML.match(/comments\/([A-Za-z0-9_-]+)/);
+        if(m) postId=m[1];
+      }
+      if(postId && window.db){
+        db.ref("comments/"+postId).push({from:window.fcmNome||"Anónimo", text:"@"+nomeAlvo+" "+txt, respostaPara:nomeAlvo, time:Date.now()});
+      }
+    }catch(e){}
+    box.remove();
+    alert("Resposta enviada ✅");
+  }
+}
+function fcm2Responder(nome, el){
+  // fecha outras caixas
+  document.querySelectorAll(".fcm-resp-box").forEach(function(b){ b.remove(); });
+  // acha o comentário clicado
+  var comentario=null;
+  if(el) comentario=el.closest("div, p");
+  if(!comentario) return alert("Carrega de novo em Responder");
+  var postEl=comentario.closest(".post") || document;
+  // cria caixinha por baixo do comentário
+  var box=document.createElement("div");
+  box.className="fcm-resp-box";
+  box.style.cssText="margin-left:16px;margin-top:6px;display:flex;gap:6px";
+  box.innerHTML='<input placeholder="Responder @'+nome+'..." style="flex:1;padding:10px;border-radius:10px;border:1px solid #ccc">'
+  +'<button style="padding:10px 14px;background:#E8C268;border:0;border-radius:10px;font-weight:900">➤</button>';
+  box.querySelector("button").onclick=function(){ fcmRespEnviar(this, postEl, nome); };
+  box.querySelector("input").onkeydown=function(e){ if(e.key==="Enter") fcmRespEnviar(box.querySelector("button"), postEl, nome); };
+  comentario.after(box);
+  box.querySelector("input").focus();
+}
+// corrige todos os botões Responder antigos para passarem o botão
+function fcmFixResp(){
+  document.querySelectorAll("button").forEach(function(b){
+    var t=(b.innerText||"").toLowerCase();
+    if(t.indexOf("responder")>-1 && !b.getAttribute("data-fcm-fix")){
+      b.setAttribute("data-fcm-fix","1");
+      // guarda nome do comentário
+      var pai=b.closest("div, p");
+      var nome="Anónimo";
+      if(pai){
+        var mm=pai.innerText.match(/Anónimo[^:\n]*/);
+        if(mm) nome=mm[0].trim();
+      }
+      b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); fcm2Responder(nome, b); };
+    }
+  });
+}
+setInterval(fcmFixResp, 700);
+</script><script>
+// ===== ÁUDIO QUE GRAVA MESMO - CORRIGE =====
+let fcmRec=null, fcmChunks=[], fcmStream=null, fcmAudioTimer=null, fcmGravando=false, fcmAudioBlob=null;
+let fcmBtnAudio=null;
+
+function fcmMostrarAudio(blob){
+  // mostra logo para tu ouvires antes de enviar
+  var old=document.getElementById("fcmAudioPrev"); if(old) old.remove();
+  var d=document.createElement("div"); d.id="fcmAudioPrev";
+  d.style.cssText="background:#fff;color:#111;padding:10px;border-radius:12px;margin:8px 0";
+  var url=URL.createObjectURL(blob);
+  d.innerHTML='<b>🎤 Ouve antes de enviar:</b><br><audio controls src="'+url+'" style="width:100%"></audio><br>'
+  +'<button onclick="fcmEnviarAudio()" style="padding:12px;background:#E8C268;border:0;border-radius:10px;font-weight:900;width:100%">📤 Enviar Áudio</button> '
+  +'<button onclick="document.getElementById(\'fcmAudioPrev\').remove()" style="padding:10px;width:100%;margin-top:6px">❌ Apagar</button>';
+  document.body.appendChild(d);
+  // guarda para enviar
+  window._fcmBlobAudio=blob;
+}
+async function fcmToggleAudio(){
+  if(fcmGravando){
+    // PARAR
+    fcmGravando=false;
+    clearInterval(fcmAudioTimer);
+    try{ fcmRec.stop(); }catch(e){}
+    try{ fcmStream.getTracks().forEach(t=>t.stop()); }catch(e){}
+    if(fcmBtnAudio) fcmBtnAudio.innerText="🎤 Gravar Áudio";
+    return;
+  }
+  // COMEÇAR - pede microfone
+  try{
+    fcmStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    return alert("Tens de permitir o Microfone. Carrega em Permitir / Allow quando o telefone perguntar. Se já negaste, vai a Definições do Chrome > Permissões > Microfone.");
+  }
+  fcmChunks=[];
+  let mime="audio/webm";
+  if(!MediaRecorder.isTypeSupported(mime)) mime="";
+  fcmRec=new MediaRecorder(fcmStream, mime?{mimeType:mime}:undefined);
+  fcmRec.ondataavailable=function(e){ if(e.data.size>0) fcmChunks.push(e.data); };
+  fcmRec.onstop=function(){
+    fcmAudioBlob=new Blob(fcmChunks, {type:"audio/webm"});
+    if(fcmAudioBlob.size<1000) return alert("Não gravou som. Fala mais perto e tenta de novo. Tamanho: "+fcmAudioBlob.size);
+    fcmMostrarAudio(fcmAudioBlob);
+  };
+  fcmRec.start();
+  fcmGravando=true;
+  let seg=0;
+  if(fcmBtnAudio) fcmBtnAudio.innerText="⏹️ Parar - 0s";
+  fcmAudioTimer=setInterval(function(){ seg++; if(fcmBtnAudio) fcmBtnAudio.innerText="⏹️ Parar - "+seg+"s"; },1000);
+  alert("A gravar... Fala agora. Depois carrega de novo para Parar.");
+}
+function fcmEnviarAudio(){
+  var blob=window._fcmBlobAudio; if(!blob) return alert("Grava primeiro.");
+  var r=new FileReader();
+  r.onload=function(){
+    var base64=r.result; // data:audio/webm;base64,...
+    // 1. Mostra no chat / feed para todos ouvirem
+    var old=document.getElementById("fcmAudioPrev"); if(old) old.remove();
+    var d=document.createElement("div");
+    d.style.cssText="background:#E8C268;color:#111;padding:10px;border-radius:12px;margin:8px 0";
+    d.innerHTML="<b>🎤 Áudio de "+(window.fcmNome||"Tu")+":</b><br><audio controls src='"+base64+"' style='width:100%'></audio>";
+    document.body.appendChild(d);
+    // 2. Guarda no Firebase para a outra pessoa ouvir
+    try{
+      if(window.db){
+        var para=prompt("Para quem é? Escreve o nome / número ou deixa vazio para publicar no Feed:");
+        db.ref("audios").push({from:window.fcmNome||"Anónimo", para:para||"", audio:base64, time:Date.now()});
+        alert("Áudio enviado ✅ A outra pessoa já pode ouvir.");
+      }
+    }catch(e){ alert("Enviado na tela, mas não guardou: "+e.message); }
+  };
+  r.readAsDataURL(blob);
+}
+// Liga o botão antigo de áudio ao gravador novo
+function fcmFixAudio(){
+  document.querySelectorAll("button").forEach(function(b){
+    var t=(b.innerText||"").toLowerCase();
+    if((t.indexOf("áudio")>-1 || t.indexOf("audio")>-1 || t.indexOf("🎤")>-1 || t.indexOf("gravar")>-1) && !b.getAttribute("data-fcm-audio")){
+      b.setAttribute("data-fcm-audio","1");
+      fcmBtnAudio=b;
+      b.onclick=function(e){ e.preventDefault(); fcmToggleAudio(); };
+    }
+  });
+  // Mostra áudios que chegam do Firebase
+  if(window.db && !window._fcmAudioListen){
+    window._fcmAudioListen=true;
+    try{
+      db.ref("audios").limitToLast(10).on("child_added", function(s){
+        var x=s.val(); if(!x || !x.audio) return;
+        if(document.getElementById("fcmAud_"+s.key)) return;
+        var d=document.createElement("div"); d.id="fcmAud_"+s.key;
+        d.style.cssText="background:#fff;color:#111;padding:10px;border-radius:12px;margin:8px 0";
+        d.innerHTML="<b>🎤 Áudio de "+(x.from||"Anónimo")+":</b><br><audio controls src='"+x.audio+"' style='width:100%'></audio>";
+        document.body.appendChild(d);
+      });
+    }catch(e){}
+  }
+}
+setInterval(fcmFixAudio, 800);
 </script></body>
 </html>
