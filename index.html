@@ -448,22 +448,6 @@ async function fcmDiarioPDesabafo(d){ var loc=JSON.parse(localStorage.getItem("f
 // botão para abrir diário no topo - não tira o teu botão antigo
 setTimeout(function(){ var b=document.getElementById("fcmBanner"); if(b){ var btn=document.createElement("button"); btn.innerText="📓 Abrir Meu Diário"; btn.style.cssText="margin-top:8px;padding:8px 14px;border-radius:99px;border:0;background:#fff;font-weight:800"; btn.onclick=fcmMostrarDiario; b.appendChild(btn); } },500);
 
-// ===== 7. LIVE AUDIO 30s + RESPONDER =====
-async function fcmGravarLive(){
-  if(!fcmLiveAberto()){ alert("LIVE só 20h às 01h"); return; }
-  try{
-    var s=await navigator.mediaDevices.getUserMedia({audio:true}); var r=new MediaRecorder(s); var ch=[];
-    r.ondataavailable=function(e){ ch.push(e.data); };
-    r.onstop=function(){ var b=new Blob(ch); var fr=new FileReader(); fr.onload=function(){ try{ db.ref("liveChat").push({from:fcmNome,audio:fr.result,time:Date.now()}); }catch(e){} }; fr.readAsDataURL(b); };
-    r.start(); setTimeout(function(){ r.stop(); s.getTracks().forEach(function(t){t.stop();}); },30000); alert("A gravar 30s...");
-  }catch(e){ alert("Permite o microfone."); }
-}
-setTimeout(function(){
-  var box=document.getElementById("liveBox"); if(box && !document.getElementById("fcmBtnAudio")){
-    var btn=document.createElement("button"); btn.id="fcmBtnAudio"; btn.innerText="🎤 Áudio 30s"; btn.onclick=fcmGravarLive; box.parentElement.appendChild(btn);
-  }
-},1000);
-
 // ===== 8. VOLUNTARIO - lista sem número + denunciar 6 + tu aprovas =====
 function fcmMostraVol(){
   try{ db.ref("volunteers").on("value",function(s){
