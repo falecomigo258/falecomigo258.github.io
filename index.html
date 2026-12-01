@@ -1172,53 +1172,5 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 });
 }catch(e){}
 })();
-</script><script>
-// ===== FCMX - TELA DE ENTRADA - SÓ AUMENTA =====
-(function(){
-try{
-  if(document.getElementById("FCMX_SPLASH")) return;
-  var s=document.createElement("div");
-  s.id="FCMX_SPLASH";
-  s.style.cssText="position:fixed;inset:0;z-index:99999;background:#0B3D2E;display:flex;align-items:center;justify-content:center;padding:0;font-family:system-ui";
-  s.innerHTML='<div style="width:100%;max-width:430px;height:100%;max-height:900px;position:relative;overflow:hidden;background:linear-gradient(to bottom,#FF9A7A 0%,#FFC48A 25%,#2E7D5B 55%,#0B3D2E 100%);display:flex;flex-direction:column">'
-  // FOTO - pôr-do-sol com caminho
-  +'<div style="flex:1;position:relative;background-image:url(\'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=80\');background-size:cover;background-position:center">'
-  +'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 40%,rgba(11,61,46,.2) 70%,#0B3D2E 100%)"></div>'
-  +'<div style="position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;padding:0 20px">'
-  +'<div style="font-size:30px;font-weight:900;letter-spacing:-.5px">💬 Fale Comigo</div>'
-  +'<p style="font-size:14px;line-height:1.5;margin:8px 0 0;opacity:.95">Um lugar seguro para <b>desabafar</b>, ser ouvido sem julgamento, falar com <b>voluntários</b>, guardar coisas no teu <b>calendário</b> e conversar no <b>privado</b> com criptografia.<br>Tu não estás sozinho.</p>'
-  +'</div></div>'
-  // BOTÕES
-  +'<div style="padding:18px 20px 22px;background:#0B3D2E">'
-  +'<label style="color:#fff;font-size:13px">Teu e-mail</label>'
-  +'<input id="FCMX_SPLASH_EMAIL" type="email" placeholder="ex: junior@gmail.com" style="width:100%;padding:14px;border-radius:12px;border:0;margin:8px 0 12px;font-size:15px;box-sizing:border-box">'
-  +'<button id="FCMX_SPLASH_ENTRAR" style="width:100%;padding:15px;background:#fff;color:#111;border:0;border-radius:12px;font-weight:900;font-size:16px">Entrar no Fale Comigo →</button>'
-  +'<button id="FCMX_SPLASH_GOOGLE" style="width:100%;padding:13px;margin-top:10px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:12px;font-weight:700">G &nbsp; Continuar com Google</button>'
-  +'<div style="text-align:center;margin-top:14px;font-size:12px;color:rgba(255,255,255,.7)"><span id="FCMX_SPLASH_PRIV" style="text-decoration:underline;cursor:pointer">Política de Privacidade</span> · <span id="FCMX_SPLASH_TERMOS" style="text-decoration:underline;cursor:pointer">Termos de Uso</span></div>'
-  +'</div></div>';
-  document.body.appendChild(s);
-
-  function entrar(){
-    var em=document.getElementById("FCMX_SPLASH_EMAIL").value.trim();
-    if(!em || em.indexOf("@")<0) return alert("Escreve o teu e-mail para entrar.");
-    try{ localStorage.setItem("FCMX_EMAIL", em); }catch(e){}
-    try{ if(window.db) window.db.ref("entradas").push({email:em, time:Date.now()}); }catch(e){}
-    document.getElementById("FCMX_SPLASH").style.display="none";
-  }
-  document.getElementById("FCMX_SPLASH_ENTRAR").onclick=entrar;
-  document.getElementById("FCMX_SPLASH_GOOGLE").onclick=function(){
-    var em=prompt("Escreve o teu e-mail do Google:"); if(!em) return;
-    document.getElementById("FCMX_SPLASH_EMAIL").value=em; entrar();
-  };
-  document.getElementById("FCMX_SPLASH_PRIV").onclick=function(){
-    alert("POLÍTICA DE PRIVACIDADE - FALE COMIGO\n\n1. O teu desabafo é anónimo. Só tu vês o teu código.\n2. A foto do BI só o Admin vê, nunca aparece para o público.\n3. O teu e-mail serve só para entrar, não é partilhado.\n4. As conversas privadas são criptografadas ponto-a-ponto.\n5. Podes apagar o teu desabafo quando quiseres.\n6. Se estiveres em perigo, fala com um voluntário ou liga 112 / 119.");
-  };
-  document.getElementById("FCMX_SPLASH_TERMOS").onclick=function(){
-    alert("TERMOS DE USO - FALE COMIGO\n\n1. Não publiques nomes, fotos ou números de outras pessoas.\n2. Não uses o site para ofender, ameaçar ou assediar.\n3. Voluntários não são médicos, são pessoas que ouvem e apoiam.\n4. Se alguém te fizer mal aqui, denuncia e bloqueia.\n5. Ao entrar, aceitas estas regras.");
-  };
-  // se já entrou, preenche o e-mail
-  try{ var e=localStorage.getItem("FCMX_EMAIL"); if(e) document.getElementById("FCMX_SPLASH_EMAIL").value=e; }catch(e){}
-}catch(e){}
-})();
 </script></body>
 </html>
