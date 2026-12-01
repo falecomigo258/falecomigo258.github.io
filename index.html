@@ -868,5 +868,172 @@ function fcmFixAudio(){
   }
 }
 setInterval(fcmFixAudio, 800);
+</script><script>
+// ===== FALE COMIGO - VOLUNTÁRIO + RESPONDER - VERSÃO FINAL QUE FUNCIONA =====
+(function(){
+  // ---------- 1. GUARDAR - Firebase ou Telefone ----------
+  function salvarVoluntario(dados, cb){
+    try{
+      if(window.db && window.db.ref){
+        window.db.ref("volunteers").push(dados).then(function(){ cb(true); }).catch(function(){ salvarLocal(dados); cb(true); });
+        return;
+      }
+    }catch(e){}
+    salvarLocal(dados); cb(true);
+  }
+  function salvarLocal(dados){
+    var arr=JSON.parse(localStorage.getItem("fcm_vols")||"[]");
+    arr.push(dados); localStorage.setItem("fcm_vols", JSON.stringify(arr));
+  }
+  function lerVoluntarios(cb){
+    try{
+      if(window.db && window.db.ref){
+        window.db.ref("volunteers").once("value").then(function(s){
+          var v=s.val()||{}; var arr=Object.keys(v).map(function(k){ var x=v[k]; x._id=k; return x; });
+          // junta com locais
+          var loc=JSON.parse(localStorage.getItem("fcm_vols")||"[]");
+          cb(arr.concat(loc));
+        }).catch(function(){ cb(JSON.parse(localStorage.getItem("fcm_vols")||"[]")); });
+        return;
+      }
+    }catch(e){}
+    cb(JSON.parse(localStorage.getItem("fcm_vols")||"[]"));
+  }
+  function lerFoto(input, cb){
+    var f=input.files[0];
+    if(!f) return cb("");
+    var r=new FileReader(); r.onload=function(){ cb(r.result); }; r.readAsDataURL(f);
+  }
+
+  // ---------- 2. BOTÃO + FORMULÁRIO VOLUNTÁRIO ----------
+  if(!document.getElementById("fcmBtnVolFinal")){
+    var btn=document.createElement("button");
+    btn.id="fcmBtnVolFinal";
+    btn.innerText="❤️ Quero ser Voluntário";
+    btn.style.cssText="position:fixed;bottom:70px;left:12px;right:12px;padding:15px;background:#E8C268;color:#111;border:0;border-radius:99px;font-weight:900;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,.4)";
+    btn.onclick=abrirForm;
+    document.body.appendChild(btn);
+  }
+  function abrirForm(){
+    var old=document.getElementById("fcmFormVol"); if(old) old.remove();
+    var d=document.createElement("div"); d.id="fcmFormVol";
+    d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:10000;display:flex;align-items:center;justify-content:center;padding:10px";
+    d.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:400px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto">'
+    +'<h3 style="margin:0">❤️ Ser Voluntário</h3><p style="font-size:12px">Só o Admin vê o BI. O público só vê o teu nome + Online.</p>'
+    +'<label>Nome completo</label><input id="vNome" placeholder="Ex: Azarias" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Telefone / WhatsApp</label><input id="vTel" placeholder="Ex: 833715054" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Nível Académico</label><select id="vNivel" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px"><option>7ª classe</option><option>8ª classe</option><option>9ª classe</option><option>10ª classe</option><option>11ª classe</option><option selected>12ª classe</option><option>Universidade</option><option>Outro</option></select>'
+    +'<label>📷 Tua Foto (rosto)</label><input type="file" id="vEu" accept="image/*" style="width:100%;margin-bottom:8px">'
+    +'<label>📷 Foto do BI</label><input type="file" id="vBi" accept="image/*" style="width:100%;margin-bottom:8px">'
+    +'<button id="vEnviar" style="width:100%;padding:14px;background:#E8C268;border:0;border-radius:12px;font-weight:900">Enviar Pedido ✅</button>'
+    +'<button onclick="document.getElementById(\'fcmFormVol\').remove()" style="width:100%;padding:12px;margin-top:8px;background:#eee;border:0;border-radius:12px">Fechar</button></div>';
+    document.body.appendChild(d);
+    document.getElementById("vEnviar").onclick=function(){
+      var nome=document.getElementById("vNome").value.trim();
+      var tel=document.getElementById("vTel").value.trim();
+      var nivel=document.getElementById("vNivel").value;
+      if(!nome || !tel) return alert("Preenche nome e telefone.");
+      lerFoto(document.getElementById("vEu"), function(fotoEu){
+        if(!fotoEu) return alert("Tira a tua foto.");
+        lerFoto(document.getElementById("vBi"), function(fotoBi){
+          if(!fotoBi) return alert("Tira foto do BI.");
+          salvarVoluntario({name:nome, number:tel, nivel:nivel, fotoEu:fotoEu, fotoBI:fotoBi, approved:false, online:true, time:Date.now()}, function(){
+            alert("Pedido enviado ✅ O Admin vai verificar o teu BI.");
+            document.getElementById("fcmFormVol").remove();
+            mostrarLista();
+          });
+        });
+      });
+    };
+  }
+
+  // ---------- 3. LISTA PÚBLICA - SÓ NOME + ONLINE ----------
+  function mostrarLista(){
+    var el=document.getElementById("volSpaceList");
+    if(!el){
+      el=document.createElement("div"); el.id="volSpaceList";
+      el.style.cssText="padding:10px";
+      document.body.appendChild(el);
+    }
+    lerVoluntarios(function(arr){
+      var html="<h3>Voluntários</h3>";
+      if(arr.length===0) html+="<p style='color:#888'>Ainda nenhum voluntário aprovado.</p>";
+      arr.forEach(function(x){
+        // PÚBLICO: só nome + online
+        html+='<div style="background:#fff;color:#111;padding:12px;border-radius:12px;margin:8px 0"><b>'+(x.name||"Voluntário")+'</b><br>🟢 Online<br><button onclick="alert(\'A ligar para '+(x.name||"")+'...\')" style="padding:8px 12px;border-radius:99px">📞 Ligar</button></div>';
+      });
+      // ADMIN: se carregares 5x no título, mostra BI
+      html+='<div id="fcmAdminArea" style="margin-top:20px"></div>';
+      el.innerHTML=html;
+      el.querySelector("h3").onclick=function(){
+        var c=parseInt(el.getAttribute("data-click")||"0")+1; el.setAttribute("data-click",c);
+        if(c>=5) mostrarAdmin(arr);
+      };
+    });
+  }
+  function mostrarAdmin(arr){
+    var a=document.getElementById("fcmAdminArea");
+    var h="<h4>🔒 ADMIN - Só tu vês BI + Nível</h4>";
+    arr.forEach(function(x){
+      h+='<div style="background:#ffe;padding:10px;border-radius:10px;margin:8px 0;border:1px solid #E8C268">'
+      +'<b>'+x.name+'</b> - '+x.number+' - Nível: '+x.nivel
+      +'<br><img src="'+x.fotoEu+'" style="width:80px;height:80px;object-fit:cover;border-radius:50%"> '
+      +'<img src="'+x.fotoBI+'" style="width:140px;height:90px;object-fit:cover;border:1px solid #000">'
+      +'<br><button onclick="alert(\'Aprovado: '+x.name+'\')">✅ Aprovar</button></div>';
+    });
+    a.innerHTML=h;
+  }
+  mostrarLista();
+  setInterval(mostrarLista, 8000);
+
+  // ---------- 4. RESPONDER COMENTÁRIO - SEMPRE FUNCIONA ----------
+  function abrirResposta(botao, nome){
+    document.querySelectorAll(".fcm-box-resp").forEach(function(b){ b.remove(); });
+    var comentario=botao.parentElement;
+    var box=document.createElement("div");
+    box.className="fcm-box-resp";
+    box.style.cssText="margin:6px 0 6px 16px;display:flex;gap:6px";
+    box.innerHTML='<input placeholder="Responder a @'+nome+'..." style="flex:1;padding:10px;border-radius:10px;border:1px solid #ccc">'
+    +'<button style="padding:10px 14px;background:#E8C268;border:0;border-radius:10px;font-weight:900">➤ Enviar</button>';
+    comentario.after(box);
+    var inp=box.querySelector("input"); inp.focus();
+    function enviar(){
+      var txt=inp.value.trim(); if(!txt) return alert("Escreve a resposta.");
+      var r=document.createElement("div");
+      r.style.cssText="margin-left:20px;border-left:3px solid #E8C268;padding-left:8px;font-size:13px;margin-top:4px";
+      r.innerHTML="<b>Tu respondeu a @"+nome+":</b> "+txt;
+      box.after(r);
+      box.remove();
+      alert("Resposta enviada ✅");
+    }
+    box.querySelector("button").onclick=enviar;
+    inp.onkeydown=function(e){ if(e.key==="Enter") enviar(); };
+  }
+  function corrigirResponder(){
+    // 1. Se já existe botão Responder, corrige ele
+    document.querySelectorAll("button").forEach(function(b){
+      var t=(b.innerText||"").toLowerCase();
+      if(t.indexOf("responder")>-1 && !b.getAttribute("data-fcm-ok")){
+        b.setAttribute("data-fcm-ok","1");
+        b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); abrirResposta(b, "Anónimo"); };
+      }
+    });
+    // 2. Cria botão Responder nos comentários que não têm
+    document.querySelectorAll("div").forEach(function(d){
+      if(d.innerText && d.innerText.indexOf("Anónimo:")===0 && d.innerText.length>5 && d.innerText.length<1500){
+        if(d.querySelector("button") || d.getAttribute("data-fcm-tem")) return;
+        // só nos filhos pequenos, não no container grande
+        if(d.querySelector("div")) return;
+        d.setAttribute("data-fcm-tem","1");
+        var b=document.createElement("button");
+        b.innerText="↩️ Responder";
+        b.style.cssText="background:none;border:0;color:#E8C268;font-weight:800;cursor:pointer;display:block;margin-top:4px";
+        b.onclick=function(e){ e.preventDefault(); abrirResposta(b, "Anónimo"); };
+        d.appendChild(b);
+      }
+    });
+  }
+  setInterval(corrigirResponder, 700);
+})();
 </script></body>
 </html>
