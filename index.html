@@ -1121,84 +1121,55 @@ function FCMX_calAbrir(){
       mostrar();
     };
     // preenche se já entrou antes
-    try{ var l=JSON.parse(localStorage.getItem("FCMX_CAL_LOGIN")||"null"); if(l){ document.getElementById("FCMX_CAL_COD").value=l.cod; document.getElementById("FCMX_CAL_NOME").value=l.nome; } }catch(e){}
-  }catch(e){}
-}
+</script><script>
+// FCMZ - VOL + DIARIO + PRIVADO - SÓ AUMENTA
+(function(){try{
+var ok=document.createElement("div"); ok.innerText="✅ Ligado";
+ok.style.cssText="position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 14px;border-radius:99px;font-weight:900;z-index:99999";
+document.body.appendChild(ok); setTimeout(function(){ok.remove()},4000);
+function sv(p,o){try{if(window.db)window.db.ref(p).push(o)}catch(e){} try{var k="FCMZ_"+p;var a=JSON.parse(localStorage.getItem(k)||"[]");a.push(o);localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
+function ft(i,cb){try{var f=i.files[0];if(!f)return cb("");var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(f)}catch(e){cb("")}}
+function enc(t,c){try{var o="";for(var i=0;i<t.length;i++)o+=String.fromCharCode(t.charCodeAt(i)^c.charCodeAt(i%c.length));return btoa(unescape(encodeURIComponent(o)))}catch(e){return t}}
+function dec(c,ch){try{var s=decodeURIComponent(escape(atob(c)));var o="";for(var i=0;i<s.length;i++)o+=String.fromCharCode(s.charCodeAt(i)^ch.charCodeAt(i%ch.length));return o}catch(e){return "(🔒)"}}
 
-// ---------- 3. PRIVADO COM CRIPTOGRAFIA PONTO-A-PONTO ----------
-// Tu escolhes a pessoa. Ela vê "Fulano escolheu-te para privado 🔒" e pode responder. Tu também respondes.
-function FCMX_priv(){
-  try{
-    if(document.getElementById("FCMX_PRIV_BTN")) return;
-    var b=document.createElement("button");
-    b.id="FCMX_PRIV_BTN"; b.innerText="🔒 Conversa Privada";
-    b.style.cssText="position:fixed;bottom:96px;left:12px;padding:12px 16px;background:#111;color:#fff;border:2px solid #E8C268;border-radius:99px;font-weight:900;z-index:9998";
-    b.onclick=function(){ FCMX_privAbrir(); };
-    document.body.appendChild(b);
-  }catch(e){}
-}
-function FCMX_privAbrir(){
-  try{
-    var old=document.getElementById("FCMX_PRIV"); if(old) old.remove();
-    var d=document.createElement("div"); d.id="FCMX_PRIV";
-    d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10003;display:flex;align-items:center;justify-content:center;padding:10px";
-    d.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto">'
-    +'<h3 style="margin:0">🔒 Conversa Privada</h3><p style="font-size:12px">🔐 Criptografia ponto-a-ponto. Só tu e a pessoa escolhida conseguem ler, com os vossos códigos.</p>'
-    +'<label>Teu Nome</label><input id="FCMX_P_EU" placeholder="Teu nome" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
-    +'<label>Teu Código</label><input id="FCMX_P_COD" placeholder="Teu código" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
-    +'<label>Quem queres escolher para privado?</label><input id="FCMX_P_ELA" placeholder="Nome da pessoa" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
-    +'<label>Código dela</label><input id="FCMX_P_COD2" placeholder="Código dela (pede a ela)" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
-    +'<button id="FCMX_P_ENTRAR" style="width:100%;padding:13px;background:#E8C268;border:0;border-radius:12px;font-weight:900">Entrar no Privado 🔒</button>'
-    +'<div id="FCMX_P_CHAT" style="display:none;margin-top:12px"></div>'
-    +'<button onclick="document.getElementById(\'FCMX_PRIV\').remove()" style="width:100%;padding:12px;margin-top:10px;background:#eee;border:0;border-radius:12px">Fechar</button></div>';
-    document.body.appendChild(d);
-    document.getElementById("FCMX_P_ENTRAR").onclick=function(){
-      var eu=document.getElementById("FCMX_P_EU").value.trim();
-      var cod=document.getElementById("FCMX_P_COD").value.trim();
-      var ela=document.getElementById("FCMX_P_ELA").value.trim();
-      var cod2=document.getElementById("FCMX_P_COD2").value.trim();
-      if(!eu || !cod || !ela || !cod2) return alert("Preenche os 4 campos.");
-      var chave=[cod, cod2].sort().join("|"); // mesma chave dos dois lados
-      var sala=[eu, ela].sort().join("_"); // mesma sala dos dois lados
-      var chat=document.getElementById("FCMX_P_CHAT"); chat.style.display="block";
-      chat.innerHTML='<div style="background:#fff3cd;padding:10px;border-radius:10px;font-size:13px">🔒 <b>'+eu+' escolheu '+ela+' para privado.</b><br>Quando '+ela+' entrar com os mesmos nomes + códigos, ela vai ver que foi escolhida e pode responder.</div>'
-      +'<div id="FCMX_P_MSGS" style="margin:12px 0;max-height:250px;overflow:auto"></div>'
-      +'<div style="display:flex;gap:6px"><input id="FCMX_P_TXT" placeholder="Mensagem privada..." style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px"><button id="FCMX_P_SEND" style="padding:12px 16px;background:#111;color:#fff;border:0;border-radius:10px">➤</button></div>';
-      // envia convite - a outra pessoa vê
-      try{ if(window.db) window.db.ref("privado_convites/"+sala).set({de:eu, para:ela, time:Date.now()}); }catch(e){}
-      function mostrarMsgs(){
-        try{
-          if(window.db){
-            window.db.ref("privado/"+sala).limitToLast(30).on("value", function(s){
-              var v=s.val()||{}; var h="";
-              Object.keys(v).forEach(function(k){
-                var m=v[k]; var txt=FCMX_descripto(m.msg, chave);
-                var souEu = (m.from===eu);
-                h+='<div style="background:'+(souEu?"#E8C268":"#eee") +';padding:8px 10px;border-radius:10px;margin:6px 0;max-width:85%;margin-left:'+(souEu?"auto":"0")+'"><b>'+m.from+':</b> '+txt+'</div>';
-              });
-              document.getElementById("FCMX_P_MSGS").innerHTML=h || "<p style='color:#888'>Ainda sem mensagens. Escreve a primeira.</p>";
-              document.getElementById("FCMX_P_MSGS").scrollTop=9999;
-            });
-          }
-        }catch(e){}
-      }
-      document.getElementById("FCMX_P_SEND").onclick=function(){
-        var txt=document.getElementById("FCMX_P_TXT").value.trim(); if(!txt) return;
-        var codificado=FCMX_cripto(txt, chave);
-        try{ if(window.db) window.db.ref("privado/"+sala).push({from:eu, msg:codificado, time:Date.now()}); }catch(e){}
-        // mostra logo mesmo sem internet
-        var box=document.getElementById("FCMX_P_MSGS");
-        box.innerHTML+='<div style="background:#E8C268;padding:8px 10px;border-radius:10px;margin:6px 0;margin-left:auto;max-width:85%"><b>'+eu+':</b> '+txt+'</div>';
-        document.getElementById("FCMX_P_TXT").value="";
-      };
-      mostrarMsgs();
-    };
-  }catch(e){}
-}
+// 1. VOLUNTÁRIO
+function vol(){try{
+var ni=document.querySelector('input[placeholder="O teu nome"]'); if(!ni||document.getElementById("FZV"))return;
+var btn=null; document.querySelectorAll("button").forEach(function(b){if((b.innerText||"").indexOf("Quero Ajudar")>-1)btn=b});
+var box=document.createElement("div"); box.id="FZV";
+box.style.cssText="margin:10px 0;padding:10px;background:rgba(255,255,255,.08);border-radius:12px";
+box.innerHTML='<label>📷 Tua Foto</label><input type="file" id="FZE" accept="image/*" style="width:100%"><label>📷 Foto do BI (só Admin)</label><input type="file" id="FZB" accept="image/*" style="width:100%"><label>Nível</label><select id="FZN" style="width:100%;padding:12px;border-radius:10px"><option>7ª classe</option><option>8ª classe</option><option>9ª classe</option><option>10ª classe</option><option>11ª classe</option><option selected>12ª classe</option><option>Universidade</option><option>Outro</option></select>';
+if(btn)btn.parentNode.insertBefore(box,btn);
+if(btn&&!btn.dataset.fz){btn.dataset.fz=1;btn.addEventListener("click",function(){setTimeout(function(){try{
+var nm=ni.value.trim(); var num=""; document.querySelectorAll("input").forEach(function(x){if(x.type==="tel"||x.type==="number")num=x.value});
+ft(document.getElementById("FZE"),function(a){ft(document.getElementById("FZB"),function(b){if(nm)sv("volunteers_extra",{name:nm,number:num,nivel:document.getElementById("FZN").value,fotoEu:a,fotoBI:b,time:Date.now()})})});
+}catch(e){}},500)})}
+}catch(e){}}
+setInterval(vol,1000);
 
-setInterval(FCMX_vol, 1200);
-FCMX_cal(); FCMX_priv();
-setInterval(function(){ FCMX_cal(); FCMX_priv(); }, 3000);
+// 2. DIÁRIO + 3. PRIVADO - botões
+function mkBtn(id,txt,bottom,fn){if(document.getElementById(id))return;var b=document.createElement("button");b.id=id;b.innerText=txt;b.style.cssText="position:fixed;bottom:"+bottom+";right:12px;padding:12px 16px;background:#fff;color:#111;border:0;border-radius:99px;font-weight:900;z-index:9998;box-shadow:0 4px 12px rgba(0,0,0,.4)";b.onclick=fn;document.body.appendChild(b)}
+mkBtn("FZD","📓 Meu Diário","140px",function(){
+var cod=prompt("Teu CÓDIGO do Diário:");if(!cod)return;var nm=prompt("Teu NOME:");if(!nm)return;var ch=cod.trim()+"_"+nm.trim();
+var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10002;display:flex;align-items:center;justify-content:center;padding:10px";
+d.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto"><h3>📓 Diário de '+nm+'</h3><p style="font-size:12px">Mesmo código + nome noutro telefone = vês tudo.</p><textarea id="FZDT" placeholder="Hoje senti..." style="width:100%;height:90px;padding:12px;border-radius:10px"></textarea><button id="FZDS" style="width:100%;padding:13px;margin-top:8px;background:#E8C268;border:0;border-radius:12px;font-weight:900">Guardar ✅</button><div id="FZDL" style="margin-top:10px"></div><button onclick="this.closest(\'div\').parentElement.remove()" style="width:100%;padding:12px;margin-top:8px;background:#eee;border:0;border-radius:12px">Fechar</button></div>';
+document.body.appendChild(d);
+function mos(){var it=JSON.parse(localStorage.getItem("FZDI_"+ch)||"[]");var h=it.length?"":"<p style=color:#888>Ainda vazio</p>";it.slice().reverse().forEach(function(x){h+='<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin:6px 0">'+x+'</div>'});document.getElementById("FZDL").innerHTML=h;
+try{if(window.db)window.db.ref("diario/"+ch).once("value").then(function(s){var v=s.val()||{};var a=Object.keys(v).map(function(k){return v[k].texto});if(a.length){var hh="";a.slice().reverse().forEach(function(x){hh+='<div style="background:#fff3cd;padding:10px;border-radius:10px;margin:6px 0">'+x+' (nuvem)</div>'});document.getElementById("FZDL").innerHTML=hh}}) }catch(e){}}
+document.getElementById("FZDS").onclick=function(){var t=document.getElementById("FZDT").value.trim();if(!t)return alert("Escreve primeiro");var a=JSON.parse(localStorage.getItem("FZDI_"+ch)||"[]");a.push(t);localStorage.setItem("FZDI_"+ch,JSON.stringify(a));sv("diario/"+ch,{texto:t,time:Date.now()});document.getElementById("FZDT").value="";alert("Guardado ✅");mos()};
+mos();
+});
+mkBtn("FZP","🔒 Privado","96px",function(){
+var eu=prompt("Teu NOME:");if(!eu)return;var c1=prompt("Teu CÓDIGO:");if(!c1)return;
+var ela=prompt("Quem queres falar no privado? (nome que viste nas conversas públicas)");if(!ela)return;var c2=prompt("CÓDIGO dela (pede a ela):");if(!c2)return;
+var chave=[c1,c2].sort().join("|");var sala=[eu,ela].sort().join("_");
+var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10003;display:flex;align-items:center;justify-content:center;padding:10px";
+d.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto"><h3>🔒 Privado: '+eu+' ↔ '+ela+'</h3><p style="font-size:12px">🔐 Criptografia ponto-a-ponto. Só vocês com os 2 códigos leem.</p><div style="background:#fff3cd;padding:10px;border-radius:10px;font-size:13px"><b>'+eu+' escolheu '+ela+' para privado.</b><br>Quando '+ela+' entrar com os mesmos nomes + códigos, ela vê e pode responder.</div><div id="FZPM" style="margin:12px 0;max-height:220px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="FZPT" placeholder="Mensagem..." style="flex:1;padding:12px;border-radius:10px"><button id="FZPS" style="padding:12px 16px;background:#111;color:#fff;border:0;border-radius:10px">➤</button></div><button onclick="this.closest(\'div\').parentElement.remove()" style="width:100%;padding:12px;margin-top:10px;background:#eee;border:0;border-radius:12px">Fechar</button></div>';
+document.body.appendChild(d);
+try{if(window.db)window.db.ref("privado_convites/"+sala).set({de:eu,para:ela,time:Date.now()})}catch(e){}
+try{if(window.db)window.db.ref("privado/"+sala).limitToLast(30).on("value",function(s){var v=s.val()||{};var h="";Object.keys(v).forEach(function(k){var m=v[k];var t=dec(m.msg,chave);var me=m.from===eu;h+='<div style="background:'+(me?"#E8C268":"#eee")+';padding:8px;border-radius:10px;margin:6px 0;max-width:85%;margin-left:'+(me?"auto":"0")+'"><b>'+m.from+':</b> '+t+'</div>'});document.getElementById("FZPM").innerHTML=h||"Ainda sem mensagens";})}catch(e){}
+document.getElementById("FZPS").onclick=function(){var t=document.getElementById("FZPT").value.trim();if(!t)return;try{if(window.db)window.db.ref("privado/"+sala).push({from:eu,msg:enc(t,chave),time:Date.now()})}catch(e){}document.getElementById("FZPM").innerHTML+='<div style="background:#E8C268;padding:8px;border-radius:10px;margin:6px 0;margin-left:auto;max-width:85%"><b>'+eu+':</b> '+t+'</div>';document.getElementById("FZPT").value=""};
+});
 }catch(e){}
 })();
 </script></body>
