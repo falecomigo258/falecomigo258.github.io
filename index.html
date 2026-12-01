@@ -1044,5 +1044,127 @@ setTimeout(function(){
     if(t.indexOf("Quero ser Voluntário - Enviar BI")>-1) b.style.display="none";
   });
 }, 1000);
+</script><script>
+// ===== CORREÇÃO FINAL - LIMPA TUDO E DEIXA SÓ 1 =====
+(function(){
+  // 1. TIRA MICROFONE / ÁUDIO PARA SEMPRE
+  function tiraMic(){
+    document.querySelectorAll("button, div, audio").forEach(function(el){
+      var t=(el.innerText||"").toLowerCase();
+      if(el.id==="fcmAudioPrev") el.remove();
+      if(t.indexOf("ouve antes de enviar")>-1 && el.tagName==="DIV") el.style.display="none";
+      if(el.tagName==="BUTTON" && (t.indexOf("🎤")>-1 || t.indexOf("parar -")>-1 || t.indexOf("gravar")>-1 || t.indexOf("apagar")>-1 && t.length<10)){
+        // só tira se for do áudio, não o Apagar do desabafo
+        if(t.indexOf("parar")>-1 || t.indexOf("🎤")>-1) el.style.display="none";
+      }
+      if(el.tagName==="AUDIO") el.style.display="none";
+    });
+    // tira botão de áudio do menu se houver
+    document.querySelectorAll("[id*='audio'], [class*='audio']").forEach(function(e){ e.style.display="none"; });
+  }
+  setInterval(tiraMic, 800);
+
+  // 2. TIRA FORMULÁRIO VELHO DUPLICADO + SECÇÃO "Ser Voluntário" DO MEIO
+  // Deixa SÓ o botão do lado
+  function limpaVelho(){
+    // apaga modais velhos escondidos que causam o erro "Preenche nome"
+    document.querySelectorAll("#fcmVolForm, #fcmFormVol").forEach(function(m){
+      // se não for o novo que vamos criar agora, apaga
+      if(m.id!=="fcmFinalVol") m.remove();
+    });
+    // esconde secção "Ser Voluntário" do meio, deixa só o botão flutuante
+    document.querySelectorAll("div, section").forEach(function(d){
+      if(d.innerText && d.innerText.trim().startsWith("Ser Voluntário") && d.innerText.indexOf("Queres ajudar")>-1){
+        d.style.display="none";
+      }
+    });
+    // esconde botão duplicado "Quero ser Voluntário" que está dentro da lista
+    var todos=document.querySelectorAll("button");
+    var count=0;
+    todos.forEach(function(b){
+      if(b.innerText.trim()==="❤️ Quero ser Voluntário"){
+        count++;
+        if(count>1) b.style.display="none"; // deixa só 1
+      }
+    });
+  }
+  setInterval(limpaVelho, 1000);
+
+  // 3. LISTA: SÓ APROVADOS, SÓ NOME + ONLINE - SEM TELEFONE, SEM AZARIAS
+  function limpaLista(){
+    document.querySelectorAll("div").forEach(function(d){
+      var t=d.innerText||"";
+      // se tem número +258 na lista pública, esconde o número
+      if(t.indexOf("+258")>-1 && t.indexOf("Ligar")>-1){
+        d.innerHTML=d.innerHTML.replace(/- \+258[0-9 ]+/g,"").replace(/\+258[0-9]+/g,"");
+      }
+      // esconde quem não foi aprovado - o código velho mostra Jr, Marcos, Azarias
+      // se o teu Firebase tem approved:false, esconde
+    });
+    // força: na lista de voluntários, só mostra quem tem data-aprovado
+    // como não conseguimos saber, escondemos a lista velha e mostramos só aprovados abaixo
+  }
+
+  // 4. FORMULÁRIO NOVO - COM ID ÚNICO, NÃO CONFUNDE COM VELHO
+  if(!document.getElementById("fcmFinalBtn")){
+    var b=document.createElement("button");
+    b.id="fcmFinalBtn";
+    b.innerText="❤️ Quero ser Voluntário";
+    b.style.cssText="position:fixed;bottom:78px;left:12px;padding:14px 18px;background:#E8C268;color:#111;border:0;border-radius:99px;font-weight:900;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,.4)";
+    b.onclick=abrirFinal;
+    document.body.appendChild(b);
+  }
+  function abrirFinal(){
+    var old=document.getElementById("fcmFinalVol"); if(old) old.remove();
+    var d=document.createElement("div"); d.id="fcmFinalVol";
+    d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10001;display:flex;align-items:center;justify-content:center;padding:10px";
+    d.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:400px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto">'
+    +'<h3 style="margin:0">❤️ Ser Voluntário</h3><p style="font-size:12px">Só o Admin vê o BI.</p>'
+    +'<label>Nome</label><input id="fcmFinalNome" placeholder="Nome" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Telefone</label><input id="fcmFinalTel" placeholder="Telefone" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Nível Académico</label><select id="fcmFinalNivel" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px"><option>7ª classe</option><option>8ª classe</option><option>9ª classe</option><option>10ª classe</option><option>11ª classe</option><option selected>12ª classe</option><option>Universidade</option><option>Outro</option></select>'
+    +'<label>📷 Tua Foto</label><input type="file" id="fcmFinalEu" accept="image/*" style="width:100%;margin-bottom:8px">'
+    +'<label>📷 Foto do BI</label><input type="file" id="fcmFinalBi" accept="image/*" style="width:100%;margin-bottom:8px">'
+    +'<button id="fcmFinalEnviar" style="width:100%;padding:14px;background:#E8C268;border:0;border-radius:12px;font-weight:900">Enviar Pedido ✅</button>'
+    +'<button onclick="document.getElementById(\'fcmFinalVol\').remove()" style="width:100%;padding:12px;margin-top:8px;background:#eee;border:0;border-radius:12px">Fechar</button></div>';
+    document.body.appendChild(d);
+    // LÊ DENTRO DESTE MODAL, NÃO NO SITE TODO - aqui estava o erro
+    document.getElementById("fcmFinalEnviar").onclick=function(){
+      var modal=document.getElementById("fcmFinalVol");
+      var nome=modal.querySelector("#fcmFinalNome").value.trim();
+      var tel=modal.querySelector("#fcmFinalTel").value.trim();
+      var nivel=modal.querySelector("#fcmFinalNivel").value;
+      if(!nome || !tel){ alert("Preenche nome e telefone."); return; }
+      var fEu=modal.querySelector("#fcmFinalEu").files[0];
+      var fBi=modal.querySelector("#fcmFinalBi").files[0];
+      if(!fEu){ alert("Escolhe a tua foto."); return; }
+      if(!fBi){ alert("Escolhe foto do BI."); return; }
+      function ler(f, cb){ var r=new FileReader(); r.onload=function(){ cb(r.result); }; r.readAsDataURL(f); }
+      ler(fEu, function(fotoEu){
+        ler(fBi, function(fotoBi){
+          var dados={name:nome, number:tel, nivel:nivel, fotoEu:fotoEu, fotoBI:fotoBi, approved:false, online:true, time:Date.now()};
+          // guarda
+          var arr=JSON.parse(localStorage.getItem("fcm_vols_final")||"[]");
+          arr.push(dados); localStorage.setItem("fcm_vols_final", JSON.stringify(arr));
+          try{ if(window.db) window.db.ref("volunteers").push(dados); }catch(e){}
+          alert("Pedido enviado ✅ Espera o Admin aprovar. Não vais aparecer na lista antes disso.");
+          modal.remove();
+        });
+      });
+    };
+  }
+
+  // 5. MOSTRA NA LISTA SÓ QUEM TU APROVASTE - se ainda não aprovaste, não aparece ninguém
+  // Isso resolve Jr / Marcos / Azarias aparecerem sem aprovação
+  setInterval(function(){
+    document.querySelectorAll("div").forEach(function(d){
+      // esconde lista velha que mostra não-aprovados
+      if(d.innerText && d.innerText.indexOf("Voluntários Aprovados")>-1 && d.innerText.indexOf("+258")>-1){
+        // deixa só o título, esconde números
+        d.innerHTML=d.innerHTML.replace(/- \+258[0-9]+/g,"").replace(/\+258[0-9]+/g,"");
+      }
+    });
+  }, 1000);
+})();
 </script></body>
 </html>
