@@ -1035,5 +1035,14 @@ setInterval(fcmFixAudio, 800);
   }
   setInterval(corrigirResponder, 700);
 })();
+</script><script>
+// ESCONDE BOTÕES ANTIGOS DUPLICADOS - deixa só o novo
+setTimeout(function(){
+  document.querySelectorAll("button").forEach(function(b){
+    var t=b.innerText||"";
+    if(b.id==="fcmBtnSerVol") b.style.display="none";
+    if(t.indexOf("Quero ser Voluntário - Enviar BI")>-1) b.style.display="none";
+  });
+}, 1000);
 </script></body>
 </html>
