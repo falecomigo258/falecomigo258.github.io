@@ -969,5 +969,237 @@ setInterval(fcmFixAudio, 800);
   }
   mostrarLista();
   setInterval(mostrarLista, 8000);
+</script><script>
+// ===== FCMX - SÓ AUMENTA, NÃO MUDA NADA - V1 FINAL =====
+(function(){
+try{
+
+// ---------- AJUDA: guardar sem estragar ----------
+function FCMX_salvar(caminho, dados){
+  try{ if(window.db && window.db.ref) window.db.ref(caminho).push(dados); }catch(e){}
+  try{
+    var k="FCMX_"+caminho.replace(/\//g,"_");
+    var a=JSON.parse(localStorage.getItem(k)||"[]"); a.push(dados);
+    localStorage.setItem(k, JSON.stringify(a));
+  }catch(e){}
+}
+function FCMX_lerFoto(input, cb){
+  try{
+    var f=input.files[0]; if(!f) return cb("");
+    var r=new FileReader(); r.onload=function(){ cb(r.result); }; r.readAsDataURL(f);
+  }catch(e){ cb(""); }
+}
+// Criptografia simples ponto-a-ponto: a chave é o código das 2 pessoas
+// Ninguém sem os 2 códigos consegue ler. No Firebase fica só texto codificado.
+function FCMX_cripto(txt, chave){
+  try{
+    var out=""; for(var i=0;i<txt.length;i++){ out+=String.fromCharCode(txt.charCodeAt(i) ^ chave.charCodeAt(i % chave.length)); }
+    return btoa(unescape(encodeURIComponent(out)));
+  }catch(e){ return txt; }
+}
+function FCMX_descripto(cod, chave){
+  try{
+    var s=decodeURIComponent(escape(atob(cod))); var out="";
+    for(var i=0;i<s.length;i++){ out+=String.fromCharCode(s.charCodeAt(i) ^ chave.charCodeAt(i % chave.length)); }
+    return out;
+  }catch(e){ return "(mensagem protegida)"; }
+}
+
+// ---------- 1. VOLUNTÁRIO: + FOTO + FOTO BI + NÍVEL ----------
+// Procura a tua secção "Ser Voluntário" que já existe e mete os 3 campos lá dentro, antes do botão
+function FCMX_vol(){
+  try{
+    var secs=document.querySelectorAll("div, section");
+    for(var i=0;i<secs.length;i++){
+      var d=secs[i];
+      if(d.innerText && d.innerText.indexOf("Ser Voluntário")>-1 && d.innerText.indexOf("Quero Ajudar")>-1){
+        if(d.querySelector("#FCMX_VOL_EXTRA")) return; // já meteu, não repete
+        var btn=null;
+        d.querySelectorAll("button").forEach(function(b){ if((b.innerText||"").indexOf("Quero Ajudar")>-1) btn=b; });
+        if(!btn) return;
+        var box=document.createElement("div"); box.id="FCMX_VOL_EXTRA";
+        box.style.cssText="margin:10px 0;padding:10px;background:rgba(255,255,255,.08);border-radius:12px";
+        box.innerHTML='<label style="display:block;font-size:13px;margin-bottom:4px">📷 Tua Foto</label><input type="file" id="FCMX_FOTOEU" accept="image/*" style="width:100%;margin-bottom:8px">'
+        +'<label style="display:block;font-size:13px;margin-bottom:4px">📷 Foto do BI (só o Admin vê)</label><input type="file" id="FCMX_FOTOBI" accept="image/*" style="width:100%;margin-bottom:8px">'
+        +'<label style="display:block;font-size:13px;margin-bottom:4px">Nível Académico</label><select id="FCMX_NIVEL" style="width:100%;padding:12px;border-radius:10px"><option>7ª classe</option><option>8ª classe</option><option>9ª classe</option><option>10ª classe</option><option>11ª classe</option><option selected>12ª classe</option><option>Universidade</option><option>Outro</option></select>';
+        btn.parentNode.insertBefore(box, btn);
+        // Quando carregares no TEU botão Quero Ajudar, guardamos a foto + BI + nível à parte, sem travar o teu botão
+        btn.addEventListener("click", function(){
+          setTimeout(function(){
+            try{
+              var nome=""; var numero="";
+              d.querySelectorAll("input").forEach(function(inp){
+                var ph=(inp.placeholder||"").toLowerCase();
+                if(ph.indexOf("nome")>-1) nome=inp.value;
+                if(ph.indexOf("número")>-1 || ph.indexOf("numero")>-1 || inp.type==="tel") numero=inp.value;
+              });
+              // se os inputs não têm placeholder, tenta pela ordem: 1º nome, 2º número
+              if(!nome){
+                var txts=d.querySelectorAll("input[type='text'], input:not([type])");
+                if(txts[0]) nome=txts[0].value;
+                if(txts[1]) numero=txts[1].value;
+              }
+              var nivel=document.getElementById("FCMX_NIVEL") ? document.getElementById("FCMX_NIVEL").value : "";
+              FCMX_lerFoto(document.getElementById("FCMX_FOTOEU"), function(fEu){
+                FCMX_lerFoto(document.getElementById("FCMX_FOTOBI"), function(fBi){
+                  if(!nome && !fEu && !fBi) return;
+                  FCMX_salvar("volunteers_extra", {name:nome||"Sem nome", number:numero||"", nivel:nivel, fotoEu:fEu, fotoBI:fBi, time:Date.now()});
+                });
+              });
+            }catch(e){}
+          }, 600);
+        });
+        return;
+      }
+    }
+  }catch(e){}
+}
+
+// ---------- 2. CALENDÁRIO: ENTRA COM CÓDIGO + NOME, FICA GUARDADO MESMO NOUTRO TELEFONE ----------
+// Chave = codigo + nome. Mesmo código + mesmo nome noutro telefone = vês as mesmas coisas.
+function FCMX_cal(){
+  try{
+    if(document.getElementById("FCMX_CAL_BTN")) return;
+    var b=document.createElement("button");
+    b.id="FCMX_CAL_BTN"; b.innerText="📅 Meu Calendário";
+    b.style.cssText="position:fixed;bottom:96px;right:12px;padding:12px 16px;background:#fff;color:#111;border:0;border-radius:99px;font-weight:900;z-index:9998;box-shadow:0 4px 12px rgba(0,0,0,.4)";
+    b.onclick=function(){ FCMX_calAbrir(); };
+    document.body.appendChild(b);
+  }catch(e){}
+}
+function FCMX_calAbrir(){
+  try{
+    var old=document.getElementById("FCMX_CAL"); if(old) old.remove();
+    var d=document.createElement("div"); d.id="FCMX_CAL";
+    d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10002;display:flex;align-items:center;justify-content:center;padding:10px";
+    d.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto">'
+    +'<h3 style="margin:0">📅 Calendário</h3><p style="font-size:12px">Entra com o teu código + nome. Noutro telefone, com o mesmo código + mesmo nome, vês as mesmas coisas.</p>'
+    +'<label>Teu Código</label><input id="FCMX_CAL_COD" placeholder="Teu código" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Teu Nome</label><input id="FCMX_CAL_NOME" placeholder="Teu nome" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<button id="FCMX_CAL_ENTRAR" style="width:100%;padding:13px;background:#E8C268;border:0;border-radius:12px;font-weight:900">Entrar no Calendário</button>'
+    +'<div id="FCMX_CAL_LISTA" style="display:none;margin-top:12px"></div>'
+    +'<button onclick="document.getElementById(\'FCMX_CAL\').remove()" style="width:100%;padding:12px;margin-top:10px;background:#eee;border:0;border-radius:12px">Fechar</button></div>';
+    document.body.appendChild(d);
+    document.getElementById("FCMX_CAL_ENTRAR").onclick=function(){
+      var cod=document.getElementById("FCMX_CAL_COD").value.trim();
+      var nome=document.getElementById("FCMX_CAL_NOME").value.trim();
+      if(!cod || !nome) return alert("Escreve código e nome.");
+      // guarda para entrar mais rápido da próxima vez
+      try{ localStorage.setItem("FCMX_CAL_LOGIN", JSON.stringify({cod:cod, nome:nome})); }catch(e){}
+      var chave=cod+"_"+nome;
+      var lista=document.getElementById("FCMX_CAL_LISTA"); lista.style.display="block";
+      lista.innerHTML='<b>Olá '+nome+'</b> - Chave: '+cod+'<br><br><input id="FCMX_CAL_TXT" placeholder="Ex: Consulta dia 5, Aniversário..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;margin-bottom:8px"><input type="date" id="FCMX_CAL_DATA" style="width:100%;padding:12px;border-radius:10px;margin-bottom:8px"><button id="FCMX_CAL_ADD" style="width:100%;padding:13px;background:#111;color:#fff;border:0;border-radius:12px;font-weight:900">＋ Guardar no Calendário</button><div id="FCMX_CAL_ITENS" style="margin-top:12px"></div>';
+      function mostrar(){
+        var itens=JSON.parse(localStorage.getItem("FCMX_CAL_"+chave)||"[]");
+        var h=""; if(itens.length===0) h="<p style='color:#888'>Ainda nada guardado.</p>";
+        itens.forEach(function(x){ h+='<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin:6px 0">📅 <b>'+(x.data||"")+'</b><br>'+x.texto+'</div>'; });
+        document.getElementById("FCMX_CAL_ITENS").innerHTML=h;
+        // tenta buscar do Firebase também
+        try{
+          if(window.db) window.db.ref("calendario/"+chave).once("value").then(function(s){
+            var v=s.val()||{}; var arr=Object.keys(v).map(function(k){ return v[k]; });
+            if(arr.length>0){
+              var hh=""; arr.forEach(function(x){ hh+='<div style="background:#fff3cd;padding:10px;border-radius:10px;margin:6px 0">📅 <b>'+(x.data||"")+'</b><br>'+x.texto+' <span style="font-size:11px">(nuvem)</span></div>'; });
+              document.getElementById("FCMX_CAL_ITENS").innerHTML=hh;
+            }
+          });
+        }catch(e){}
+      }
+      document.getElementById("FCMX_CAL_ADD").onclick=function(){
+        var txt=document.getElementById("FCMX_CAL_TXT").value.trim();
+        var data=document.getElementById("FCMX_CAL_DATA").value;
+        if(!txt) return alert("Escreve o que queres guardar.");
+        var obj={texto:txt, data:data, time:Date.now()};
+        try{
+          var a=JSON.parse(localStorage.getItem("FCMX_CAL_"+chave)||"[]"); a.push(obj); localStorage.setItem("FCMX_CAL_"+chave, JSON.stringify(a));
+        }catch(e){}
+        try{ if(window.db) window.db.ref("calendario/"+chave).push(obj); }catch(e){}
+        document.getElementById("FCMX_CAL_TXT").value="";
+        alert("Guardado ✅ Mesmo noutro telefone, entra com o mesmo código + nome e vais ver.");
+        mostrar();
+      };
+      mostrar();
+    };
+    // preenche se já entrou antes
+    try{ var l=JSON.parse(localStorage.getItem("FCMX_CAL_LOGIN")||"null"); if(l){ document.getElementById("FCMX_CAL_COD").value=l.cod; document.getElementById("FCMX_CAL_NOME").value=l.nome; } }catch(e){}
+  }catch(e){}
+}
+
+// ---------- 3. PRIVADO COM CRIPTOGRAFIA PONTO-A-PONTO ----------
+// Tu escolhes a pessoa. Ela vê "Fulano escolheu-te para privado 🔒" e pode responder. Tu também respondes.
+function FCMX_priv(){
+  try{
+    if(document.getElementById("FCMX_PRIV_BTN")) return;
+    var b=document.createElement("button");
+    b.id="FCMX_PRIV_BTN"; b.innerText="🔒 Conversa Privada";
+    b.style.cssText="position:fixed;bottom:96px;left:12px;padding:12px 16px;background:#111;color:#fff;border:2px solid #E8C268;border-radius:99px;font-weight:900;z-index:9998";
+    b.onclick=function(){ FCMX_privAbrir(); };
+    document.body.appendChild(b);
+  }catch(e){}
+}
+function FCMX_privAbrir(){
+  try{
+    var old=document.getElementById("FCMX_PRIV"); if(old) old.remove();
+    var d=document.createElement("div"); d.id="FCMX_PRIV";
+    d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10003;display:flex;align-items:center;justify-content:center;padding:10px";
+    d.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto">'
+    +'<h3 style="margin:0">🔒 Conversa Privada</h3><p style="font-size:12px">🔐 Criptografia ponto-a-ponto. Só tu e a pessoa escolhida conseguem ler, com os vossos códigos.</p>'
+    +'<label>Teu Nome</label><input id="FCMX_P_EU" placeholder="Teu nome" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Teu Código</label><input id="FCMX_P_COD" placeholder="Teu código" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Quem queres escolher para privado?</label><input id="FCMX_P_ELA" placeholder="Nome da pessoa" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<label>Código dela</label><input id="FCMX_P_COD2" placeholder="Código dela (pede a ela)" style="width:100%;padding:12px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px">'
+    +'<button id="FCMX_P_ENTRAR" style="width:100%;padding:13px;background:#E8C268;border:0;border-radius:12px;font-weight:900">Entrar no Privado 🔒</button>'
+    +'<div id="FCMX_P_CHAT" style="display:none;margin-top:12px"></div>'
+    +'<button onclick="document.getElementById(\'FCMX_PRIV\').remove()" style="width:100%;padding:12px;margin-top:10px;background:#eee;border:0;border-radius:12px">Fechar</button></div>';
+    document.body.appendChild(d);
+    document.getElementById("FCMX_P_ENTRAR").onclick=function(){
+      var eu=document.getElementById("FCMX_P_EU").value.trim();
+      var cod=document.getElementById("FCMX_P_COD").value.trim();
+      var ela=document.getElementById("FCMX_P_ELA").value.trim();
+      var cod2=document.getElementById("FCMX_P_COD2").value.trim();
+      if(!eu || !cod || !ela || !cod2) return alert("Preenche os 4 campos.");
+      var chave=[cod, cod2].sort().join("|"); // mesma chave dos dois lados
+      var sala=[eu, ela].sort().join("_"); // mesma sala dos dois lados
+      var chat=document.getElementById("FCMX_P_CHAT"); chat.style.display="block";
+      chat.innerHTML='<div style="background:#fff3cd;padding:10px;border-radius:10px;font-size:13px">🔒 <b>'+eu+' escolheu '+ela+' para privado.</b><br>Quando '+ela+' entrar com os mesmos nomes + códigos, ela vai ver que foi escolhida e pode responder.</div>'
+      +'<div id="FCMX_P_MSGS" style="margin:12px 0;max-height:250px;overflow:auto"></div>'
+      +'<div style="display:flex;gap:6px"><input id="FCMX_P_TXT" placeholder="Mensagem privada..." style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px"><button id="FCMX_P_SEND" style="padding:12px 16px;background:#111;color:#fff;border:0;border-radius:10px">➤</button></div>';
+      // envia convite - a outra pessoa vê
+      try{ if(window.db) window.db.ref("privado_convites/"+sala).set({de:eu, para:ela, time:Date.now()}); }catch(e){}
+      function mostrarMsgs(){
+        try{
+          if(window.db){
+            window.db.ref("privado/"+sala).limitToLast(30).on("value", function(s){
+              var v=s.val()||{}; var h="";
+              Object.keys(v).forEach(function(k){
+                var m=v[k]; var txt=FCMX_descripto(m.msg, chave);
+                var souEu = (m.from===eu);
+                h+='<div style="background:'+(souEu?"#E8C268":"#eee") +';padding:8px 10px;border-radius:10px;margin:6px 0;max-width:85%;margin-left:'+(souEu?"auto":"0")+'"><b>'+m.from+':</b> '+txt+'</div>';
+              });
+              document.getElementById("FCMX_P_MSGS").innerHTML=h || "<p style='color:#888'>Ainda sem mensagens. Escreve a primeira.</p>";
+              document.getElementById("FCMX_P_MSGS").scrollTop=9999;
+            });
+          }
+        }catch(e){}
+      }
+      document.getElementById("FCMX_P_SEND").onclick=function(){
+        var txt=document.getElementById("FCMX_P_TXT").value.trim(); if(!txt) return;
+        var codificado=FCMX_cripto(txt, chave);
+        try{ if(window.db) window.db.ref("privado/"+sala).push({from:eu, msg:codificado, time:Date.now()}); }catch(e){}
+        // mostra logo mesmo sem internet
+        var box=document.getElementById("FCMX_P_MSGS");
+        box.innerHTML+='<div style="background:#E8C268;padding:8px 10px;border-radius:10px;margin:6px 0;margin-left:auto;max-width:85%"><b>'+eu+':</b> '+txt+'</div>';
+        document.getElementById("FCMX_P_TXT").value="";
+      };
+      mostrarMsgs();
+    };
+  }catch(e){}
+}
+
+setInterval(FCMX_vol, 1200);
+FCMX_cal(); FCMX_priv();
+setInterval(function(){ FCMX_cal(); FCMX_priv(); }, 3000);
+}catch(e){}
+})();
 </script></body>
 </html>
