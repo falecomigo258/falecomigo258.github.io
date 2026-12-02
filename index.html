@@ -1172,5 +1172,81 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 });
 }catch(e){}
 })();
-</script></body>
+</script><!-- INICIO - MOSTRAR NIVEL + FOTOS DOS VOLUNTARIOS EXTRA -->
+<div id="volExtraBox" style="margin-top:14px"></div>
+<script>
+function mostrarVolExtra(){
+  var box = document.getElementById("volExtraBox");
+  if(!box) return;
+
+  function desenhar(extra){
+    if(!extra) return;
+    var chaves = Object.keys(extra);
+    if(chaves.length === 0) return;
+    var h = '<h4 style="margin:12px 0 6px">📋 Candidaturas Completas - Nível + Fotos</h4>';
+    chaves.forEach(function(k){
+      var c = extra[k] || {};
+      var nome = c.name || c.nome || '';
+      var num = c.number || c.numero || '';
+      var nivel = c.nivel || c.Nivel || c.nivel_academico || 'Não disse';
+      var fotoEu = c.fotoEu || c.foto || '';
+      var fotoBI = c.fotoBI || c.bi || '';
+      h += '<div style="background:#fff;border:1px solid #ddd;padding:12px;border-radius:12px;margin:8px 0">';
+      h += '<b>' + nome + '</b><br>';
+      h += 'Número: ' + num + '<br>';
+      h += 'Nível académico: <b>' + nivel + '</b><br>';
+      if(fotoEu){
+        h += '<br><b>Tua Foto:</b><br><img src="' + fotoEu + '" style="width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #ccc">';
+      } else {
+        h += '<br><i>Sem foto</i>';
+      }
+      if(fotoBI){
+        h += '<br><br><b>Foto BI (só Admin):</b><br><img src="' + fotoBI + '" style="width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #ccc">';
+      } else {
+        h += '<br><i>Sem BI</i>';
+      }
+      h += '</div>';
+    });
+    box.innerHTML = h;
+  }
+
+  // 1) Tenta com a tua função gt() - a mesma que usas no site
+  try{
+    if(typeof gt === 'function'){
+      gt("volunteers_extra", function(v){ desenhar(v); });
+      return;
+    }
+  }catch(e){}
+
+  // 2) Tenta com Firebase Realtime Database
+  try{
+    if(typeof firebase !== 'undefined' && firebase.database){
+      firebase.database().ref("volunteers_extra").on("value", function(s){
+        desenhar(s.val());
+      });
+      return;
+    }
+  }catch(e){}
+
+  // 3) Tenta com Firestore
+  try{
+    if(typeof firebase !== 'undefined' && firebase.firestore){
+      firebase.firestore().collection("volunteers_extra").onSnapshot(function(snap){
+        var obj = {};
+        snap.forEach(function(doc){ obj[doc.id] = doc.data(); });
+        desenhar(obj);
+      });
+      return;
+    }
+  }catch(e){}
+
+  box.innerHTML = "<p>Não consegui ler volunteers_extra. Vê se o nome está certo.</p>";
+}
+
+// correr quando a página abrir e de 3 em 3 segundos para apanhar o painel
+document.addEventListener("DOMContentLoaded", mostrarVolExtra);
+setTimeout(mostrarVolExtra, 2000);
+setTimeout(mostrarVolExtra, 5000);
+</script>
+<!-- FIM - MOSTRAR NIVEL + FOTOS --></body>
 </html>
