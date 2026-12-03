@@ -1355,8 +1355,9 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
   document.addEventListener("DOMContentLoaded", function(){ atualizarPainel(); soDentro(); });
   setTimeout(atualizarPainel, 1000); setTimeout(soDentro, 1000); setTimeout(soDentro, 3000);
 })();
-</script><style>#FZP{display:none !important;}</style><!-- NOTIFICAÇÃO PRIVADO - USA O FIREBASE QUE JÁ TENS -->
-<div id="privNotif" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:10000;background:#ff2d55;color:#fff;padding:14px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,0.4);">
+</script><style>#FZP{display:none !important;}</style>
+</script><!-- NOTIFICAÇÃO PRIVADO - CORRIGIDO PARA O TEU BOTÃO "FALAR" -->
+<div id="privNotif" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:10000;background:#ff2d55;color:#fff;padding:14px;border-radius:14px;">
   <b id="privNotifTexto">🔔 Alguém quer falar contigo</b>
   <p id="privNotifMsg" style="font-size:13px;margin:6px 0 10px;"></p>
   <button id="privNotifEntrar" style="width:100%;padding:11px;background:#fff;color:#ff2d55;border:0;border-radius:10px;font-weight:800;">Entrar no Privado 💬</button>
@@ -1365,14 +1366,14 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 
 <script>
 (function(){
-  // Usa o firebase que já está no site, não cria outro
-  if(typeof firebase === "undefined"){ alert("Firebase não encontrado"); return; }
+  if(typeof firebase === "undefined"){ console.log("sem firebase"); return; }
   var db = firebase.database();
 
   function meuNome(){
     var t = document.body.innerText || "";
-    var m = t.match(/Tu és:\s*(Anonimo\d+)/);
-    if(m) return m[1];
+    // aceita Anonimo e Anónimo, com ou sem espaço
+    var m = t.match(/Tu és:\s*An[oó]nimo\s*(\d+)/);
+    if(m) return "Anonimo" + m[1];
     var s = localStorage.getItem("meuAnonimo");
     if(s) return s;
     var novo = "Anonimo" + Math.floor(100 + Math.random()*900);
@@ -1380,8 +1381,9 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
     return novo;
   }
   var EU = meuNome();
+  console.log("Eu sou:", EU);
 
-  // OUVE convites para mim - chega de outro telemóvel
+  // OUVE convites para mim
   db.ref("privConvites/" + EU).on("child_added", function(snap){
     var c = snap.val(); if(!c) return;
     document.getElementById("privNotifTexto").textContent = "🔔 " + c.de + " quer falar contigo no privado";
@@ -1392,10 +1394,12 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
     document.getElementById("privNotifEntrar").onclick = function(){
       n.style.display = "none";
       localStorage.setItem("privSalaAtual", c.sala);
+      // clica no botão Privado do teu site
       document.querySelectorAll("button, a").forEach(function(b){
-        if((b.textContent||"").indexOf("Privado") !== -1 && (b.textContent||"").indexOf("Falar") === -1) b.click();
+        var tx = (b.textContent||"").trim();
+        if(tx === "🔒 Privado" || tx === "Privado") b.click();
       });
-      setTimeout(function(){ alert("Estás no privado com " + c.de); }, 500);
+      setTimeout(function(){ alert("Estás no privado com " + c.de); }, 600);
       db.ref("privConvites/" + EU + "/" + snap.key).remove();
     };
   });
@@ -1403,18 +1407,24 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
     document.getElementById("privNotif").style.display = "none";
   };
 
-  // Quando carregar em Falar no privado, envia pelo Firebase
+  // QUANDO CARREGAR NO BOTÃO "Anónimo XXX - Falar"
   document.addEventListener("click", function(e){
     var btn = e.target.closest("button, a");
     if(!btn) return;
-    if((btn.textContent||"").indexOf("Falar no privado") === -1) return;
-    var caixa = btn.parentElement;
-    for(var i=0;i<4 && caixa;i++){ if((caixa.textContent||"").indexOf("Anonimo")!==-1) break; caixa = caixa.parentElement; }
-    var para = caixa ? (caixa.textContent.match(/Anonimo\d+/) || [])[0] : null;
-    if(!para || para === EU) return;
+    var txt = (btn.textContent||"");
+    // O TEU botão é assim: "Anónimo 485 - Falar"
+    if(txt.indexOf("- Falar") === -1) return;
+
+    // Tira o número: 485 de "Anónimo 485 - Falar"
+    var num = (txt.match(/(\d+)/) || [])[1];
+    if(!num) return;
+    var para = "Anonimo" + num;
+    if(para === EU) { alert("És tu próprio 😅"); return; }
+
     var msg = prompt("Escreve a tua primeira mensagem para " + para + ":");
     if(!msg) return;
     var sala = "priv_" + [EU, para].sort().join("_");
+    console.log("A enviar para", para, "sala", sala);
     db.ref("privConvites/" + para).push({ de: EU, para: para, msg: msg, sala: sala, hora: Date.now() });
     db.ref("privSalas/" + sala).push({ de: EU, msg: msg, hora: Date.now() });
     localStorage.setItem("privSalaAtual", sala);
