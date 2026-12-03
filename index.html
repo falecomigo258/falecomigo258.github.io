@@ -72,7 +72,53 @@ textarea,input{width:100% !important;padding:14px;border-radius:12px;border:0;fo
 <h4>💬 Todos Comentários - Apagar 1 só</h4><p style="font-size:12px">Apaga só 1 comentário sem apagar o desabafo.</p><div id="adminCommentList">A carregar comentários...</div>
 <h4>🌙 Mensagens LIVE - Apagar</h4><p style="font-size:12px">Apagar mensagem do LIVE da noite.</p><div id="adminLiveList">A carregar LIVE...</div>
 <h4>🏆 Superações - Apagar</h4><div id="adminSupList">A carregar...</div>
-<h4>🚫 Banidos</h4><div id="banList"></div><h4>🚩 Denúncias</h4><div id="reportList"></div><h4>Voluntários</h4><div id="volList"></div><button class="btn" style="background:#ddd" onclick="closeAdmin()">Fechar Painel</button></div></div></div>
+<h4>🚫 Banidos</h4><div id="banList"></div><h4>🚩 Denúncias</h4><div id="reportList"></div><h4>Voluntários</h4><div id="volList"></div><div id="volExtraBox" style="margin-top:14px"></div>
+<script>
+function mostrarVolExtra2(){
+  var box = document.getElementById("volExtraBox");
+  if(!box) return;
+
+  function desenhar(extra){
+    // se vier como snapshot do Firebase, tira o .val()
+    if(extra && typeof extra.val === 'function'){ extra = extra.val(); }
+    if(!extra) { box.innerHTML = "<p style='color:red'>volunteers_extra está vazio. Ninguém se candidatou com foto ainda.</p>"; return; }
+    var chaves = Object.keys(extra);
+    if(chaves.length === 0) return;
+    var h = '<h4>📋 Candidaturas Completas - Nível + Fotos</h4>';
+    chaves.forEach(function(k){
+      var c = extra[k] || {};
+      var nome = c.name || '';
+      var num = c.number || '';
+      var nivel = c.nivel || 'Não disse';
+      var fotoEu = c.fotoEu || '';
+      var fotoBI = c.fotoBI || '';
+      h += '<div style="background:#fff;border:1px solid #ddd;padding:12px;border-radius:12px;margin:8px 0">';
+      h += '<b>' + nome + '</b><br>Número: ' + num + '<br>Nível: <b>' + nivel + '</b><br>';
+      if(fotoEu){ h += '<br><b>Tua Foto:</b><br><img src="'+fotoEu+'" style="width:110px;height:110px;object-fit:cover;border-radius:10px">'; }
+      else { h += '<br><i>Sem foto</i>'; }
+      if(fotoBI){ h += '<br><br><b>BI (só Admin):</b><br><img src="'+fotoBI+'" style="width:110px;height:110px;object-fit:cover;border-radius:10px">'; }
+      else { h += '<br><i>Sem BI</i>'; }
+      h += '</div>';
+    });
+    box.innerHTML = h;
+  }
+
+  // usa a MESMA função que o teu site usa para ler
+  // no teu código tu tens sv() para guardar, então para ler é gt() ou s.val()
+  // vamos tentar as 2
+  try{
+    if(typeof gt === 'function'){ gt("volunteers_extra", desenhar); return; }
+  }catch(e){}
+  try{
+    if(typeof firebase !== 'undefined' && firebase.database){
+      firebase.database().ref("volunteers_extra").on("value", desenhar);
+      return;
+    }
+  }catch(e){}
+}
+setTimeout(mostrarVolExtra2, 1500);
+setTimeout(mostrarVolExtra2, 4000);
+</script><button class="btn" style="background:#ddd" onclick="closeAdmin()">Fechar Painel</button></div></div></div>
 <div class="footer" id="rodape">
 <div class="disclaimer"><b>⚠️ AVISO IMPORTANTE</b><br>Este é um espaço de apoio entre pessoas, não substitui um psicólogo. Se estiveres em crise aconselhamos a pedir ajuda profissional.<br><br>📞 Precisas falar agora? 258833715054 / 258874193775</div>
 <b>📜 REGRAS DO FALE COMIGO</b><br>1. Aqui é anónimo. Respeita todos.<br>2. ❌ Não insultes, não julgues, não faças prints.<br>3. ❌ Não partilhes dados pessoais nos desabafos.<br>4. 🙏 Conversas e LIVE só das 20h às 06h, privado 60 minutos.<br>5. Quem não respeitar é banido 24h, depois para sempre.<br><br><b>📞 CONTACTO DO CRIADOR</b><br>WhatsApp: 258833715054 / 258874193775<br>Email: falecomigo258@gmail.com<br><br><span style="color:#999">© 2026 FALE COMIGO - Deus é contigo ✨</span><br><button class="pill" style="margin-top:10px" onclick="irTopo()">⬆️ Voltar ao Topo</button></div>
