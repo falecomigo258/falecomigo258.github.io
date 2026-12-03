@@ -1218,59 +1218,86 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 });
 }catch(e){}
 })();
+</script>
 </script><script>
 (function(){
-  function esconder(){
+  function esconderResto(){
     try{
-      // Esconde só o título, não a caixa toda
-      var els = document.querySelectorAll("h4,h3,p,b,div");
-      els.forEach(function(el){
-        if(el.textContent && el.textContent.trim() === "Queres ser voluntário?"){
-          el.style.display = "none";
-        }
-        if(el.textContent && el.textContent.trim() === "Quero Ajudar ❤️"){
-          el.style.display = "none";
-        }
-      });
-      // Esconde os campos pelo ID
-      ["volName","volNumber","volFotoEu","volFotoBI","volNivel","volBtn","volFoto","volNum"].forEach(function(id){
-        var c = document.getElementById(id);
-        if(c) c.style.display = "none";
-        // esconde também o label em cima do campo
-        if(c && c.parentElement) {
-          // só esconde o input, não o modal
-        }
-      });
-      // Esconde todos os inputs que estão dentro do modal de voluntários
-      var modal = document.getElementById("volModal");
-      if(modal){
-        modal.querySelectorAll("input, select, textarea, button").forEach(function(inp){
-          var t = (inp.textContent || inp.placeholder || "").toLowerCase();
-          if(t.includes("quero ajudar") || inp.placeholder && inp.placeholder.toLowerCase().includes("teu nome")){
-            inp.style.display = "none";
+      var alvos = [
+        "Escreve o teu número",
+        "Escolher ficheiro",
+        "Nenhum fic",
+        "O teu nome",
+        "Tua Foto",
+        "Foto do BI",
+        "Quero Ajudar",
+        "Queres ser voluntário"
+      ];
+
+      // 1. Esconde qualquer texto que seja do formulário
+      document.querySelectorAll("label, p, span, small, h4, h3, div, b").forEach(function(el){
+        var t = (el.textContent || "").trim();
+        // Só se o texto for CURTO, para não esconder o modal todo
+        if(t.length < 60){
+          for(var i=0; i<alvos.length; i++){
+            if(t.indexOf(alvos[i]) !== -1){
+              // NÃO esconde se for a lista de voluntários (Jr, Azarias)
+              var paiTexto = el.parentElement ? el.parentElement.textContent : "";
+              if(paiTexto.indexOf("Disponível para ouvir-te") !== -1) return;
+              el.style.display = "none";
+            }
           }
-          if(inp.id && inp.id.toLowerCase().includes("vol")){
-            // não esconde os botões de falar com voluntário
-            if(!t.includes("falar") && !t.includes("whatsapp")){
-              if(inp.tagName === "INPUT" || inp.tagName === "SELECT" || inp.tagName === "TEXTAREA"){
-                inp.style.display = "none";
+        }
+      });
+
+      // 2. Esconde os campos: input, select, textarea que são do formulário
+      document.querySelectorAll("input, select, textarea").forEach(function(inp){
+        var ph = (inp.placeholder || "").toLowerCase();
+        var id = (inp.id || "").toLowerCase();
+        // Se for campo de voluntário, esconde
+        if(id.indexOf("vol") !== -1 || ph.indexOf("nome") !== -1 || ph.indexOf("número") !== -1 || ph.indexOf("numero") !== -1){
+          // Não esconde o botão de WhatsApp / Ligar dos voluntários
+          if(inp.tagName === "BUTTON") return;
+          inp.style.display = "none";
+          // esconde também a caixinha à volta dele
+          if(inp.parentElement) {
+            var pt = inp.parentElement.textContent || "";
+            if(pt.indexOf("Disponível para ouvir-te") === -1){
+              // só esconde o pai se ele só tiver o input
+              if(inp.parentElement.querySelectorAll("input, select").length <= 2){
+                // não esconde, deixa só o input escondido para não partir
               }
             }
           }
-        });
-        // Esconde os textos "O teu nome", "Escreve o teu número", etc, só dentro do modal
-        modal.querySelectorAll("label, p, span, small").forEach(function(l){
-          var tx = (l.textContent || "").trim();
-          if(tx === "O teu nome" || tx === "Escreve o teu número" || tx === "Tua Foto" || tx === "Foto do BI" || tx === "Nível" || tx.includes("Tua Foto") || tx.includes("Foto do BI")){
-            l.style.display = "none";
-          }
-        });
-      }
+        }
+        // Esconde o "Escolher ficheiro" - é um input type=file
+        if(inp.type === "file"){
+          inp.style.display = "none";
+          if(inp.parentElement) inp.parentElement.style.display = "none";
+        }
+      });
+
+      // 3. Esconde o select "Outro" que ficou em baixo
+      document.querySelectorAll("select").forEach(function(s){
+        var txt = s.textContent || "";
+        if(txt.indexOf("Outro") !== -1 && txt.indexOf("Disponível") === -1){
+          s.style.display = "none";
+        }
+      });
+
+      // 4. Esconde a caixinha "+258"
+      document.querySelectorAll("div, span").forEach(function(el){
+        if((el.textContent || "").trim() === "+258"){
+          el.style.display = "none";
+        }
+      });
+
     }catch(e){}
   }
-  document.addEventListener("DOMContentLoaded", esconder);
-  setTimeout(esconder, 1000);
-  setTimeout(esconder, 3000);
+  document.addEventListener("DOMContentLoaded", esconderResto);
+  setTimeout(esconderResto, 800);
+  setTimeout(esconderResto, 2500);
+  setTimeout(esconderResto, 5000);
 })();
 </script></body>
 </html>
