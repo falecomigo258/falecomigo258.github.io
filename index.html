@@ -1218,5 +1218,16 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 });
 }catch(e){}
 })();
+</script><script>
+document.addEventListener("DOMContentLoaded", function(){
+  var tudo = document.querySelectorAll("div, h4, p");
+  tudo.forEach(function(el){
+    if(el.textContent.includes("Queres ser voluntário?")){
+      // sobe até achar a caixa grande do formulário e esconde ela
+      var pai = el.parentElement;
+      if(pai) pai.style.display = "none";
+    }
+  });
+});
 </script></body>
 </html>
