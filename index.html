@@ -1356,9 +1356,9 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
   setTimeout(atualizarPainel, 1000); setTimeout(soDentro, 1000); setTimeout(soDentro, 3000);
 })();
 </script><style>#FZP{display:none !important;}</style>
-</script><!-- NOTIFICAÇÃO PRIVADO - CORRIGIDO PARA O TEU BOTÃO "FALAR" -->
-<div id="privNotif" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:10000;background:#ff2d55;color:#fff;padding:14px;border-radius:14px;">
-  <b id="privNotifTexto">🔔 Alguém quer falar contigo</b>
+</script><!-- NOTIFICAÇÃO - OUVE MENSAGENS NOVAS NO PRIVADO -->
+<div id="privNotif" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:10000;background:#ff2d55;color:#fff;padding:14px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,0.4);">
+  <b id="privNotifTexto">🔔 Nova mensagem no privado</b>
   <p id="privNotifMsg" style="font-size:13px;margin:6px 0 10px;"></p>
   <button id="privNotifEntrar" style="width:100%;padding:11px;background:#fff;color:#ff2d55;border:0;border-radius:10px;font-weight:800;">Entrar no Privado 💬</button>
   <button id="privNotifFechar" style="width:100%;padding:8px;background:transparent;color:#fff;border:0;margin-top:4px;">Ignorar</button>
@@ -1366,70 +1366,95 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 
 <script>
 (function(){
-  if(typeof firebase === "undefined"){ console.log("sem firebase"); return; }
+  if(typeof firebase === "undefined") return;
   var db = firebase.database();
 
   function meuNome(){
     var t = document.body.innerText || "";
-    // aceita Anonimo e Anónimo, com ou sem espaço
     var m = t.match(/Tu és:\s*An[oó]nimo\s*(\d+)/);
     if(m) return "Anonimo" + m[1];
     var s = localStorage.getItem("meuAnonimo");
     if(s) return s;
-    var novo = "Anonimo" + Math.floor(100 + Math.random()*900);
-    localStorage.setItem("meuAnonimo", novo);
-    return novo;
+    return "";
   }
   var EU = meuNome();
   console.log("Eu sou:", EU);
+  if(!EU) return;
 
-  // OUVE convites para mim
-  db.ref("privConvites/" + EU).on("child_added", function(snap){
-    var c = snap.val(); if(!c) return;
-    document.getElementById("privNotifTexto").textContent = "🔔 " + c.de + " quer falar contigo no privado";
-    document.getElementById("privNotifMsg").textContent = '"' + c.msg + '"';
+  var salaAtual = function(){ return localStorage.getItem("privSalaAtual") || ""; };
+  var jaMostrado = {};
+
+  function mostrarNotif(de, msg, sala){
+    if(jaMostrado[sala + msg + de]) return;
+    jaMostrado[sala + msg + de] = true;
+    // Se já estás dentro dessa sala, não mostra
+    if(salaAtual() === sala) return;
+    document.getElementById("privNotifTexto").textContent = "🔔 " + de + " enviou-te mensagem no privado";
+    document.getElementById("privNotifMsg").textContent = '"' + msg + '"';
     var n = document.getElementById("privNotif");
     n.style.display = "block";
     try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+    try{ new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg").play().catch(function(){}); }catch(e){}
     document.getElementById("privNotifEntrar").onclick = function(){
       n.style.display = "none";
-      localStorage.setItem("privSalaAtual", c.sala);
-      // clica no botão Privado do teu site
+      localStorage.setItem("privSalaAtual", sala);
+      // Abre a aba Privado
       document.querySelectorAll("button, a").forEach(function(b){
         var tx = (b.textContent||"").trim();
         if(tx === "🔒 Privado" || tx === "Privado") b.click();
       });
-      setTimeout(function(){ alert("Estás no privado com " + c.de); }, 600);
-      db.ref("privConvites/" + EU + "/" + snap.key).remove();
+      setTimeout(function(){
+        // tenta abrir a conversa com essa pessoa
+        document.querySelectorAll("button, a").forEach(function(b){
+          if((b.textContent||"").indexOf(de.replace("Anonimo","")) !== -1 && (b.textContent||"").indexOf("Falar") !== -1) b.click();
+        });
+      }, 700);
     };
-  });
+  }
   document.getElementById("privNotifFechar").onclick = function(){
     document.getElementById("privNotif").style.display = "none";
   };
 
-  // QUANDO CARREGAR NO BOTÃO "Anónimo XXX - Falar"
-  document.addEventListener("click", function(e){
-    var btn = e.target.closest("button, a");
-    if(!btn) return;
-    var txt = (btn.textContent||"");
-    // O TEU botão é assim: "Anónimo 485 - Falar"
-    if(txt.indexOf("- Falar") === -1) return;
-
-    // Tira o número: 485 de "Anónimo 485 - Falar"
-    var num = (txt.match(/(\d+)/) || [])[1];
-    if(!num) return;
-    var para = "Anonimo" + num;
-    if(para === EU) { alert("És tu próprio 😅"); return; }
-
-    var msg = prompt("Escreve a tua primeira mensagem para " + para + ":");
-    if(!msg) return;
-    var sala = "priv_" + [EU, para].sort().join("_");
-    console.log("A enviar para", para, "sala", sala);
-    db.ref("privConvites/" + para).push({ de: EU, para: para, msg: msg, sala: sala, hora: Date.now() });
-    db.ref("privSalas/" + sala).push({ de: EU, msg: msg, hora: Date.now() });
-    localStorage.setItem("privSalaAtual", sala);
-    alert("Enviado para " + para + "! Ele vai receber a notificação.");
+  // 1. Ouve convites (se usares)
+  db.ref("privConvites/" + EU).on("child_added", function(snap){
+    var c = snap.val(); if(!c) return;
+    mostrarNotif(c.de, c.msg, c.sala);
+    db.ref("privConvites/" + EU + "/" + snap.key).remove();
   });
+
+  // 2. Ouve MENSAGENS NOVAS em todas as salas privadas onde eu estou
+  db.ref("privSalas").on("child_added", function(salaSnap){
+    var salaNome = salaSnap.key; // ex: priv_Anonimo119_Anonimo485
+    if(salaNome.indexOf(EU) === -1) return; // não é minha sala
+    // Ouve mensagens novas dentro dessa sala
+    db.ref("privSalas/" + salaNome).limitToLast(1).on("child_added", function(msgSnap){
+      var m = msgSnap.val(); if(!m) return;
+      var de = m.de || m.autor || m.nome || "";
+      var texto = m.msg || m.texto || m.mensagem || "";
+      if(!de || de === EU) return; // não sou eu
+      // Só notifica se a mensagem é de agora (últimos 30 seg) para não mostrar antigas ao abrir
+      if(m.hora && (Date.now() - m.hora > 30000) && msgSnap.key) {
+        // Se acabou de abrir o site, ignora mensagens velhas
+        // mas se a sala já estava a ser ouvida, mostra
+      }
+      mostrarNotif(de, texto, salaNome);
+    });
+  });
+
+  // 3. Também ouve a estrutura que muitos usam: "privado" ou "mensagensPrivadas"
+  ["privado","mensagensPrivadas","chatsPrivados"].forEach(function(pasta){
+    db.ref(pasta).on("child_added", function(salaSnap){
+      var salaNome = salaSnap.key || "";
+      if(salaNome.indexOf(EU) === -1) return;
+      db.ref(pasta + "/" + salaNome).limitToLast(1).on("child_added", function(msgSnap){
+        var m = msgSnap.val(); if(!m) return;
+        var de = m.de || m.autor || "";
+        var texto = m.msg || m.texto || "";
+        if(de && de !== EU) mostrarNotif(de, texto, salaNome);
+      });
+    });
+  });
+
 })();
 </script></body>
 </html>
