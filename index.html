@@ -1218,5 +1218,52 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 });
 }catch(e){}
 })();
+</script><style>
+  /* ESCONDER FORMULÁRIO DE VOLUNTÁRIO - SÓ MOSTRAR LISTA */
+  #esconderVolForm { display: none !important; }
+</style>
+<script>
+(function(){
+  function esconderFormVol(){
+    try{
+      // 1. Tenta pelo texto "Queres ser voluntário?"
+      var todos = document.querySelectorAll("h4, h3, p, div, b, strong");
+      for(var i=0; i<todos.length; i++){
+        var el = todos[i];
+        if(el.textContent && el.textContent.trim().indexOf("Queres ser voluntário?") === 0){
+          // sobe até achar a caixa que tem o botão Quero Ajudar
+          var caixa = el;
+          for(var j=0; j<5; j++){
+            if(!caixa.parentElement) break;
+            caixa = caixa.parentElement;
+            if(caixa.querySelector && caixa.querySelector("button")){
+              var txt = caixa.textContent || "";
+              if(txt.indexOf("Quero Ajudar") !== -1){
+                caixa.style.display = "none";
+                caixa.id = "esconderVolForm";
+                return;
+              }
+            }
+          }
+          // se não achou botão, esconde só o pai direto
+          if(el.parentElement) el.parentElement.style.display = "none";
+          return;
+        }
+      }
+      // 2. Se não achou por texto, tenta pelos IDs do formulário
+      var ids = ["volName","volNumber","volFotoEu","volFotoBI","volNivel","volBtn"];
+      for(var k=0; k<ids.length; k++){
+        var campo = document.getElementById(ids[k]);
+        if(campo){
+          var form = campo.closest("div");
+          if(form) form.style.display = "none";
+        }
+      }
+    }catch(e){}
+  }
+  document.addEventListener("DOMContentLoaded", esconderFormVol);
+  setTimeout(esconderFormVol, 1000);
+  setTimeout(esconderFormVol, 3000);
+})();
 </script></body>
 </html>
