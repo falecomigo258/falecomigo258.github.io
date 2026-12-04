@@ -1683,69 +1683,62 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
         div.innerHTML="<b>"+d.denunciado+"</b> denunciado por "+d.denunciadoPor+"<br>Motivo: "+d.motivo+"<br>Estado: "+d.estado+"<br><br>";
         var b1=document.createElement("button"); b1.textContent="🚫 Bloquear Anónimo"; b1.onclick=function(){ db.ref("volBloqueados/"+d.denunciado).set({hora:Date.now(), motivo:d.motivo}); db.ref("volDenuncias/"+k+"/estado").set("bloqueado"); alert("Bloqueado. Ele já não pode mandar mensagens."); carregarPainelVol(); };
         var b2=document.createElement("button"); b2.textContent="🗑️ Apagar conversa"; b2.onclick=function(){ db.ref("volSalas/"+d.sala.replace(/\//g,"_")).remove(); db.ref("volDenuncias/"+k+"/estado").set("apagada"); alert("Conversa apagada."); carregarPainelVol(); };
-        var b3=document.createElement("button"); b3.textContent="✅ Ignorar"; b3.onclick=function(){ db.ref("volDenuncias/"+k+"/estado").set("ignorado"); alert("Ignorada."); carregarPainelVol(); };
-        [b1,b2,b3].forEach(function(b){ b.style.cssText="margin-right:6px;padding:8px;border:0;border-radius:8px;background:#1a2340;color:#fff;"; div.appendChild(b); });
-        lista.appendChild(div);
-      });
-    });
-    // Conversas - tu escolhes ler
-    db.ref("volSalas").once("value", function(snap){
-      var lista=document.getElementById("listaConversasAdmin"); lista.innerHTML="";
-      snap.forEach(function(sala){
-        var div=document.createElement("div");
-        div.style.cssText="background:#eee;padding:10px;border-radius:10px;margin-bottom:8px;";
-        div.innerHTML="<b>"+sala.key+"</b> - "+Object.keys(sala.val()||{}).length+" mensagens <button style='padding:6px 10px;border:0;border-radius:8px;background:#ff2d55;color:#fff;'>Ler mensagens</button><div class='msgsAdmin' style='display:none;margin-top:8px;'></div>";
-        var btn=div.querySelector("button");
-        btn.onclick=function(){
-          var box=div.querySelector(".msgsAdmin"); box.style.display=box.style.display==="none"?"block":"none";
-          if(box.style.display==="block"){
-            box.innerHTML="";
-            sala.forEach(function(m){ var v=m.val(); var p=document.createElement("p"); p.textContent=v.de+": "+dec(v.msgEnc||v.msg||""); box.appendChild(p); });
-          }
-        };
-        lista.appendChild(div);
-      });
-    });
-  };
+<scriptt>!-- TUDO JUNTO V2 - DENÚNCIA + 24H + TRAVA 100% + ENCRIPTADO + PAINEL + SESSÃO -->
+<style>
+  #btnVolTop{position:fixed;right:12px;bottom:245px;z-index:9000;background:#1a2340;color:#fff;border:1px solid rgba(255,255,255,.5);padding:13px 18px;border-radius:50px;font-size:14px;font-weight:800;box-shadow:0 5px 15px rgba(0,0,0,.4);white-space:nowrap;}
+  #btnVolTop.logado{background:#ff2d55;border-color:#ff2d55;}
+  #btnPendentesTop{display:none;position:fixed;right:12px;bottom:295px;z-index:9001;background:#ff2d55;color:#fff;border:0;padding:9px 13px;border-radius:50px;font-weight:800;font-size:12px;}
+</style>
+<button id="btnVolTop">🔒 Área Voluntário</button>
+<button id="btnPendentesTop">📩 Pendentes (<span id="numPendentes">0</span>)</button>
 
-  function carregarPendentes(){
-    if(SOU_VOL!=="equipa") return;
-    db.ref("volPendentes/equipa").once("value", function(snap){
-      var dados=snap.val()||{}; var chaves=Object.keys(dados);
-      document.getElementById("numPendentes").textContent=chaves.length;
-      var lista=document.getElementById("volInboxLista"); lista.innerHTML="";
-      if(chaves.length===0){ lista.innerHTML="<p style='color:#333;font-size:13px;'>Nenhuma pendente.</p>"; return; }
-      chaves.forEach(function(k){
-        var p=dados[k]; var d=document.createElement("div");
-        d.style.cssText="background:#f2f2f2;padding:10px;border-radius:10px;margin-bottom:8px;cursor:pointer;";
-        d.innerHTML="<b style='color:#000;'>"+p.de+"</b><br><span style='color:#333;font-size:13px;'>"+dec(p.ultimaMsg||"")+"</span><br><span style='color:#999;font-size:12px;'>A verificar...</span>";
-        lista.appendChild(d);
-        db.ref("volAssumidas/"+p.sala.replace(/\//g,"_")).once("value", function(s2){
-          var ja=s2.val();
-          if(ja && ja.por!==VOL_ID){
-            d.innerHTML="<b style='color:#000;'>"+p.de+"</b><br><span style='color:#333;font-size:13px;'>"+dec(p.ultimaMsg||"")+"</span><br><span style='color:#888;font-size:12px;font-weight:800;'>🔒 Já assumida por outro voluntário</span>";
-            d.style.opacity="0.6"; d.onclick=function(){ alert("Já assumida por outro voluntário."); };
-          } else {
-            d.innerHTML="<b style='color:#000;'>"+p.de+"</b><br><span style='color:#333;font-size:13px;'>"+dec(p.ultimaMsg||"")+"</span><br><span style='color:#ff2d55;font-size:12px;font-weight:800;'>Carregar para responder →</span>";
-            d.onclick=function(){ document.getElementById("volInbox").style.display="none"; abrirChat(p.de,p.sala,false); };
-          }
-        });
-      });
-    });
-  }
+<div id="volNotif" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:20000;background:#ff2d55;color:#fff;padding:14px;border-radius:14px;">
+  <b id="volNotifTitulo">🔔 Nova conversa</b><p id="volNotifMsg" style="font-size:13px;margin:6px 0 10px;"></p>
+  <button id="volNotifEntrar" style="width:100%;padding:12px;background:#fff;color:#ff2d55;border:0;border-radius:10px;font-weight:800;">Entrar para conversar 💬</button>
+</div>
+<div id="volInbox" style="display:none;position:fixed;top:60px;left:10px;right:10px;z-index:19998;background:#fff;border-radius:14px;padding:12px;max-height:60vh;overflow-y:auto;">
+  <b style="color:#000;">📩 Conversas pendentes - só voluntários</b><div id="volInboxLista"></div>
+  <button onclick="document.getElementById('volInbox').style.display='none'" style="width:100%;margin-top:10px;padding:10px;background:#eee;border:0;border-radius:10px;">Fechar</button>
+</div>
+<div id="volChat" style="display:none;position:fixed;inset:0;z-index:19999;background:#1a2340;">
+  <div style="max-width:500px;margin:0 auto;height:100%;display:flex;flex-direction:column;">
+    <div style="padding:14px;background:#0f1730;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+      <div><b id="volChatTitulo">💬 Conversa</b><br><span style="font-size:12px;color:#8aff9a;">● Anónimo • Sem número, sem nome</span></div>
+      <div style="display:flex;gap:6px;">
+        <button id="volChatDenunciar" style="background:#ffb300;color:#000;border:0;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:800;">⚠️ Denunciar</button>
+        <button id="volChatLibertar" style="display:none;background:#fff;color:#000;border:0;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:800;">🔓 Libertar</button>
+        <button id="volChatFechar" style="background:#ff2d55;color:#fff;border:0;padding:8px 14px;border-radius:10px;">✕</button>
+      </div>
+    </div>
+    <div id="volChatMsgs" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="padding:10px;display:flex;gap:8px;background:#0f1730;"><input id="volChatInput" placeholder="Escreve aqui..." style="flex:1;padding:12px;border-radius:12px;border:0;"><button id="volChatEnviar" style="background:#ff2d55;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-weight:800;">Enviar</button></div>
+  </div>
+</div>
 
-  function ouvirVoluntario(){
-    if(SOU_VOL!=="equipa") return;
-    db.ref("volPedidos/equipa").on("child_added", function(snap){
-      var p=snap.val(); if(!p) return;
-      document.getElementById("volNotifTitulo").textContent="🔔 "+p.de+" quer falar contigo em anónimo";
-      document.getElementById("volNotifMsg").textContent='"'+dec(p.msg||p.msgEnc||"")+'"';
-      document.getElementById("volNotif").style.display="block";
-      try{ if(navigator.vibrate) navigator.vibrate([300,100,300]); }catch(e){}
-      document.getElementById("volNotifEntrar").onclick=function(){ document.getElementById("volNotif").style.display="none"; abrirChat(p.de,p.sala,false); db.ref("volPedidos/equipa/"+snap.key).remove(); };
-    });
-    db.ref("volPendentes/equipa").on("value", carregarPendentes);
+<!-- PAINEL DO DONO - cola dentro do teu painel onde quiseres -->
+<div id="painelVolAdmin" style="display:none;background:#fff;color:#000;border-radius:14px;padding:12px;margin:10px;">
+  <b>🛡️ Denúncias - só tu decides</b>
+  <div id="listaDenuncias"></div>
+  <hr>
+  <b>💬 Conversas (encriptadas - tu escolhes ler)</b>
+  <div id="listaConversasAdmin"></div>
+</div>
+
+<script>
+(function(){
+  if(typeof firebase==="undefined") return;
+  var db=firebase.database();
+  // Código escondido em números
+  var CODIGO_CORRETO = String.fromCharCode(55,104,56,83,56,112,112,49,55,118);
+  // Chave de encriptação - também em números, não aparece em texto
+  var CHAVE = String.fromCharCode(55,104,56,83,56,112,112,49,55,118) + "_chave_vol";
+
+  function enc(txt){
+    var out=""; for(var i=0;i<txt.length;i++){ out+=String.fromCharCode(txt.charCodeAt(i) ^ CHAVE.charCodeAt(i % CHAVE.length)); }
+    return btoa(unescape(encodeURIComponent(out)));
   }
-})();
-</script></body>
+  function dec(b64){
+    try{ var s=decodeURIComponent(escape(atob(b64))); var out=""; for(var i=0;i<s.length;i++){ out+=String.fromCharCode(s.charCodeAt(i) ^ CHAVE.charCodeAt(i % CHAVE.length)); } return out; }catch(e){ return "[encriptado]"; }
+  }
+</body>
 </html>
