@@ -1717,20 +1717,72 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
   }
   setTimeout(function(){ if(document.getElementById("listaDenuncias")) carregarPainelVol(); }, 2000);
 })();
-</script><!-- TIRA CONVERSA VOLUNTÁRIO DO RODAPÉ -->
-<script>
-(function(){
-  function limpar(){
-    var rodape = document.querySelector("footer");
-    if(!rodape) return;
-    rodape.querySelectorAll("div, p, span").forEach(function(el){
-      var t = (el.textContent||"");
-      if(el.children.length===0 && (t.indexOf("Anonimo")!==-1 || t.indexOf("Tu:")!==-1 || t.indexOf("Jr")!==-1)){
-        el.remove();
+</script>
+</script><script>
+// === CORREÇÃO RÁPIDA - COLA NO FIM E NÃO APAGA NADA ===
+
+// 1. ESCONDER A LISTA DE CONVERSAS DE VOLUNTÁRIOS
+function esconderListaVoluntarios() {
+  // Procura qualquer coisa com esse texto e esconde
+  document.querySelectorAll('*').forEach(el => {
+    if(el.textContent && el.textContent.includes('Conversas Voluntários')) {
+      // Sobe até achar o bloco grande e esconde
+      let bloco = el.closest('div');
+      if(bloco) bloco.style.display = 'none';
+      el.style.display = 'none';
+    }
+    if(el.id && el.id.toLowerCase().includes('voluntario')) {
+      // Não esconde o botão de ser voluntário, só a lista
+      if(el.id.includes('lista') || el.id.includes('conversa')) {
+        el.style.display = 'none';
       }
+    }
+  });
+  // Esconde a div da lista se existir
+  let listas = document.querySelectorAll('[id*="lista"], [id*="conversas"]');
+  listas.forEach(l => {
+    if(l.id.toLowerCase().includes('voluntario') || l.id.toLowerCase().includes('conversa')) {
+      l.style.display = 'none';
+    }
+  });
+}
+setInterval(esconderListaVoluntarios, 500);
+esconderListaVoluntarios();
+
+// 2. APAGAR TUDO DEPOIS DE 24H AUTOMATICAMENTE
+function limparDepois24h() {
+  let agora = Date.now();
+  // Verifica todos os chats guardados
+  for(let i = 0; i < localStorage.length; i++) {
+    let chave = localStorage.key(i);
+    if(chave && chave.startsWith('chat_')) {
+      try {
+        let dados = JSON.parse(localStorage.getItem(chave));
+        if(dados && dados.criadoEm && (agora - dados.criadoEm > 86400000)) {
+          localStorage.removeItem(chave);
+        }
+      } catch(e) {}
+    }
+    // Apaga também conversas de voluntários antigas
+    if(chave && chave.includes('voluntario') && chave.includes('conversa')) {
+      localStorage.removeItem(chave);
+    }
+  }
+}
+limparDepois24h();
+setInterval(limparDepois24h, 60000);
+
+// 3. BLOQUEAR QUEM NÃO É DA CONVERSA
+// Se estiver na página de chat e o ID não for meu, não mostra
+let params = new URLSearchParams(window.location.search);
+let chatIdAtual = params.get('id');
+if(chatIdAtual && chatIdAtual.startsWith('chat_')) {
+  let meuId = localStorage.getItem('meu_anonimo') || localStorage.getItem('meu_id_voluntario') || localStorage.getItem('meu_id');
+  if(meuId && !chatIdAtual.includes(meuId)) {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.innerHTML = "<h2 style='text-align:center;margin-top:80px;'>Esta conversa não é tua.</h2>";
     });
   }
-  setInterval(limpar, 1000);
-})();
+}
 </script></body>
 </html>
