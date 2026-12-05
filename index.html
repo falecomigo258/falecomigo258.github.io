@@ -1764,5 +1764,84 @@ localStorage.removeItem('conversasVoluntarios');
 localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
+</script><!-- NOTIFICAÇÃO PRIVADO - SÓ QUEM RECEBEU VÊ -->
+<script>
+(function(){
+  let eu = localStorage.getItem('meuId') || localStorage.getItem('meuAnonimo') || '';
+  // acha teu nome no ecrã: "Tu és: Anonimo871"
+  if(!eu){ let m = document.body.innerText.match(/Tu és:\s*(Anonimo\d+)/); if(m) eu = m[1]; }
+
+  // Cria a caixinha de pendentes se não existir
+  if(!document.getElementById('FCM_PEND')){
+    let d = document.createElement('div');
+    d.id = 'FCM_PEND';
+    d.style.cssText = 'position:fixed;top:70px;right:10px;z-index:99999;display:none;background:#fff;color:#000;border-radius:14px;padding:12px;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-family:Arial';
+    document.body.appendChild(d);
+  }
+
+  function acharPendentes(){
+    let lista = [];
+    // procura todas as conversas privadas guardadas
+    for(let i=0;i<localStorage.length;i++){
+      let chave = localStorage.key(i);
+      if(!chave.includes('privado') && !chave.includes('conversa') && !chave.includes('fcm')) continue;
+      try{
+        let dados = JSON.parse(localStorage.getItem(chave));
+        let msgs = dados.msgs || dados.mensagens || dados || [];
+        if(!Array.isArray(msgs)) continue;
+        // se a última mensagem não é tua, é pendente para ti
+        let ultima = msgs[msgs.length-1];
+        if(!ultima) continue;
+        let quem = ultima.quem || ultima.de || ultima.autor || '';
+        let para = dados.para || dados.destinatario || '';
+        // só conta se foi para ti e não foste tu que mandaste
+        if(quem !== eu && (para === eu || chave.includes(eu) || dados.participantes?.includes(eu))){
+          lista.push({chave, quem, texto: ultima.texto || ultima.msg || '', qtd: msgs.filter(m=>(m.quem||m.de)!==eu && !m.lida).length || 1});
+        }
+      }catch(e){}
+    }
+    return lista;
+  }
+
+  function atualizar(){
+    let pend = acharPendentes();
+    let box = document.getElementById('FCM_PEND');
+    // Atualiza o botão Pendentes (2) que já tens
+    document.querySelectorAll('button').forEach(b=>{
+      if((b.innerText||'').includes('Pendentes')){
+        b.innerText = '📩 Pendentes ('+pend.length+')';
+        b.style.display = pend.length ? 'block' : 'block';
+        b.onclick = ()=>{ box.style.display = box.style.display==='none' ? 'block' : 'none'; mostrar(); };
+      }
+    });
+    // Se tem pendente, mostra aviso pequeno
+    if(pend.length){
+      box.style.display = 'block';
+      mostrar();
+    }
+  }
+
+  function mostrar(){
+    let pend = acharPendentes();
+    let box = document.getElementById('FCM_PEND');
+    if(!pend.length){ box.innerHTML = 'Nenhuma mensagem nova.'; return; }
+    box.innerHTML = '<b>📩 Mensagens novas</b><div style="font-size:12px;opacity:.7">Escolhe um de cada vez:</div>' + pend.map(p=>{
+      return '<div style="border-top:1px solid #eee;padding:8px 0"><b>'+p.quem+' te mandou mensagem</b><div style="font-size:12px">'+p.qtd+' nova(s)</div><button onclick="FCM_entrarPrivado(\''+p.chave+'\')" style="background:#2f7bff;color:#fff;border:0;padding:8px 12px;border-radius:999px;margin-top:6px">Entrar e responder</button></div>';
+    }).join('');
+  }
+
+  window.FCM_entrarPrivado = function(chave){
+    // marca como lida e abre o chat que já tens
+    localStorage.setItem('fcm_abrir_'+chave, '1');
+    document.getElementById('FCM_PEND').style.display='none';
+    // tenta chamar a tua função de abrir privado que já existe
+    if(window.abrirPrivado) window.abrirPrivado(chave);
+    else if(window.entrarPrivado) window.entrarPrivado(chave);
+    else alert('A abrir chat com '+chave+'. Se não abrir, me diz o nome da tua função abrirPrivado que eu ajusto.');
+  };
+
+  setInterval(atualizar, 2000);
+  atualizar();
+})();
 </script></body>
 </html>
