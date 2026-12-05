@@ -1717,5 +1717,45 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
   }
   setTimeout(function(){ if(document.getElementById("listaDenuncias")) carregarPainelVol(); }, 2000);
 })();
+</script><!-- TIRAR LISTA DE CONVERSAS E DENÚNCIAS - SÓ CHAT PRIVADO -->
+<script>
+(function(){
+  // 1. Apaga as conversas guardadas que estavam a aparecer para todos
+  // NÃO apaga o chat atual, só a lista que ficava visível
+  function limparListas(){
+    document.querySelectorAll('div, section, article').forEach(el=>{
+      let t = el.innerText || '';
+      // Tira a secção toda de Denúncias
+      if(t.startsWith('🛡️ Denúncias Voluntários') || t.includes('Denúncias Voluntários - só tu decides')){
+        el.style.display = 'none';
+        el.remove();
+      }
+      // Tira a secção toda de Conversas Voluntários
+      if(t.includes('Conversas Voluntários')){
+        el.style.display = 'none';
+        el.remove();
+      }
+      // Tira qualquer botão "Ler mensagens" que mostra conversa de outro
+      if(t.trim() === 'Ler mensagens'){
+        el.style.display = 'none';
+        el.remove();
+      }
+      // Tira linhas tipo "vol_jr_Anonimo130 - 10 mensagens"
+      if(t.includes('vol_') && t.includes('mensagens')){
+        el.style.display = 'none';
+      }
+    });
+  }
+  // Corre sempre, porque essa lista volta a aparecer quando atualizas
+  setInterval(limparListas, 1000);
+  limparListas();
+
+  // 2. Esconde o botão Atualizar que fazia a lista voltar
+  setInterval(()=>{
+    document.querySelectorAll('button').forEach(b=>{
+      if((b.innerText||'').includes('Atualizar')) b.style.display='none';
+    });
+  }, 1000);
+})();
 </script></body>
 </html>
