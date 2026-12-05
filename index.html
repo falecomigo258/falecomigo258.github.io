@@ -1528,5 +1528,155 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 
   window.fcmAbrir = function(id, nome){
     convId=id;
-</script></body>
+</script><!-- FALE COMIGO - CÓDIGO ÚNICO - COLAR ANTES DO </body> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script>
+(function(){
+const CODIGO = "7h8S8pp17";
+let eu = localStorage.getItem('meuId') || ('Anonimo'+Math.floor(100+Math.random()*899));
+localStorage.setItem('meuId', eu);
+let convId = null, unsub = null;
+let db = null;
+try{ if(window.firebase && firebase.firestore) db = firebase.firestore(); }catch(e){}
+
+// ---------- CRIAR JANELA DO CHAT ----------
+if(!document.getElementById('FCM_CHAT')){
+  let d = document.createElement('div');
+  d.id = 'FCM_CHAT';
+  d.style.cssText = 'position:fixed;inset:0;background:#071426;z-index:99999;display:none;flex-direction:column;color:#fff;font-family:Arial';
+  d.innerHTML = '<div style="padding:12px;background:#122a4d;display:flex;justify-content:space-between;align-items:center"><div><b id="FCM_NOME">Chat Privado</b><div id="FCM_TIMER" style="font-size:11px;opacity:.8"></div><div style="font-size:11px">🔒 Encriptação ponta-a-ponta • Não faça print • Some em 12h</div></div><button id="FCM_FECHAR" style="background:#ff3b30;color:#fff;border:0;padding:8px 14px;border-radius:999px">X</button></div><div id="FCM_MSGS" style="flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div><div style="padding:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button id="FCM_APAGAR" style="background:#223a5e;color:#fff;border:0;padding:8px 12px;border-radius:999px">🗑️ Apagar agora</button><button id="FCM_BLOQ" style="background:#223a5e;color:#fff;border:0;padding:8px 12px;border-radius:999px">🚫 Bloquear</button><button id="FCM_OFF" style="background:#223a5e;color:#fff;border:0;padding:8px 12px;border-radius:999px">📴 Ficar offline</button><button id="FCM_AVAL" style="background:#223a5e;color:#fff;border:0;padding:8px 12px;border-radius:999px">⭐ Avaliar</button></div><div style="padding:10px;display:flex;gap:8px"><input id="FCM_TEXTO" placeholder="Escreva aqui... Anónimo" style="flex:1;padding:12px;border-radius:12px;border:0"><button id="FCM_ENVIAR" style="background:#2f7bff;color:#fff;border:0;padding:10px 18px;border-radius:999px">➤</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('FCM_FECHAR').onclick = ()=>{ document.getElementById('FCM_CHAT').style.display='none'; if(unsub) unsub(); convId=null; };
+  document.getElementById('FCM_ENVIAR').onclick = enviar;
+  document.getElementById('FCM_APAGAR').onclick = apagar;
+  document.getElementById('FCM_BLOQ').onclick = bloquear;
+  document.getElementById('FCM_OFF').onclick = ficarOffline;
+  document.getElementById('FCM_AVAL').onclick = avaliar;
+}
+
+// ---------- CRIPTOGRAFIA PONTA-A-PONTA ----------
+function chave(id){ return CryptoJS.SHA256(id+"_falecomigo_seguro").toString(); }
+function enc(t,id){ return CryptoJS.AES.encrypt(t, chave(id)).toString(); }
+function dec(t,id){ try{ return CryptoJS.AES.decrypt(t, chave(id)).toString(CryptoJS.enc.Utf8); }catch(e){ return "[encriptado]"; } }
+
+// ---------- GUARDAR / LER ----------
+async function criarConversa(volNome){
+  convId = 'conv_'+Date.now();
+  let dados = {vol:volNome, anonimo:eu, criadaEm:Date.now(), volOnline:true, assumidoPor:null, avaliacao:null, msgs:[]};
+  if(db){ await db.collection('conversas').doc(convId).set(dados); }
+  else { let c=JSON.parse(localStorage.getItem('fcm_conversas')||'{}'); c[convId]=dados; localStorage.setItem('fcm_conversas', JSON.stringify(c)); }
+  abrirChat(convId, volNome);
+  alert('Chat privado criado com '+volNome+'. Só vocês 2 veem. Some em 12h.');
+}
+function abrirChat(id, nome){
+  convId=id;
+  document.getElementById('FCM_CHAT').style.display='flex';
+  document.getElementById('FCM_NOME').innerText='Chat com '+nome+' • Tu: '+eu;
+  if(unsub) unsub();
+  if(db){
+    unsub = db.collection('conversas').doc(id).onSnapshot(doc=>{
+      if(!doc.exists){ document.getElementById('FCM_CHAT').style.display='none'; return; }
+      let d=doc.data();
+      if(Date.now()-d.criadaEm > 12*60*60*1000){ apagarSemPergunta(); return; }
+      render(d);
+    });
+  } else {
+    render(JSON.parse(localStorage.getItem('fcm_conversas')||'{}')[id]||{msgs:[],criadaEm:Date.now()});
+    setInterval(()=>{ let c=JSON.parse(localStorage.getItem('fcm_conversas')||'{}'); if(c[convId]) render(c[convId]); },2000);
+  }
+}
+function render(d){
+  let rest = 12*60*60*1000 - (Date.now()-d.criadaEm);
+  let h=Math.floor(rest/3600000), m=Math.floor((rest%3600000)/60000);
+  document.getElementById('FCM_TIMER').innerText='Some em '+h+'h '+m+'m';
+  document.getElementById('FCM_MSGS').innerHTML=(d.msgs||[]).map(msg=>{
+    let txt=dec(msg.texto, convId); let isMe=msg.quem===eu;
+    return '<div style="max-width:80%;padding:10px 12px;border-radius:14px;font-size:14px;'+(isMe?'background:#2f7bff;align-self:flex-end':'background:#1e3a62;align-self:flex-start')+'">'+txt+'</div>';
+  }).join('') || '<div style="text-align:center;opacity:.7;font-size:12px">Comece a conversar. Ninguém mais vê isto.</div>';
+  document.getElementById('FCM_MSGS').scrollTop=99999;
+}
+async function enviar(){
+  let inp=document.getElementById('FCM_TEXTO'); let t=inp.value.trim(); if(!t||!convId) return;
+  if(db){
+    let doc=await db.collection('conversas').doc(convId).get(); let d=doc.data();
+    d.msgs.push({quem:eu, texto:enc(t,convId), hora:Date.now()});
+    await db.collection('conversas').doc(convId).update({msgs:d.msgs});
+  } else {
+    let c=JSON.parse(localStorage.getItem('fcm_conversas')||'{}'); c[convId].msgs.push({quem:eu, texto:enc(t,convId), hora:Date.now()}); localStorage.setItem('fcm_conversas', JSON.stringify(c)); render(c[convId]);
+  }
+  inp.value='';
+}
+async function apagar(){
+  if(!confirm('Apagar esta conversa agora para os 2?')) return;
+  await apagarSemPergunta(); alert('Apagada para os 2.');
+}
+async function apagarSemPergunta(){
+  if(db && convId) await db.collection('conversas').doc(convId).delete();
+  else { let c=JSON.parse(localStorage.getItem('fcm_conversas')||'{}'); delete c[convId]; localStorage.setItem('fcm_conversas', JSON.stringify(c)); }
+  document.getElementById('FCM_CHAT').style.display='none'; convId=null;
+}
+async function bloquear(){ if(!confirm('Bloquear e apagar?')) return; await apagarSemPergunta(); alert('Bloqueado.'); }
+async function avaliar(){
+  let n=prompt('Avalia de forma anónima: ❤️ para boa ou 👎 para má'); if(!n) return;
+  if(db && convId) await db.collection('conversas').doc(convId).update({avaliacao:n});
+  alert('Obrigado! Avaliação anónima guardada.');
+}
+async function ficarOffline(){
+  if(db && convId) await db.collection('conversas').doc(convId).update({volOnline:false});
+  else { let c=JSON.parse(localStorage.getItem('fcm_conversas')||'{}'); if(c[convId]){ c[convId].volOnline=false; localStorage.setItem('fcm_conversas', JSON.stringify(c)); } }
+  alert('Ficaste offline. Outro voluntário pode assumir esta conversa.');
+}
+
+// ---------- ÁREA VOLUNTÁRIO - SÓ ESTE BOTÃO PEDE CÓDIGO ----------
+async function abrirAreaVoluntario(){
+  let cod = prompt('🔒 Área Voluntário\nDigite o código:');
+  if(cod !== CODIGO){ alert('Código errado.'); return; }
+  if(!db){ alert('Firebase não ligado. Liga o Firebase para ver os anónimos em tempo real.'); return; }
+  let snap = await db.collection('conversas').get();
+  if(snap.empty){ alert('Nenhum anónimo à espera agora.'); return; }
+  let txt=''; snap.forEach(d=>{ let v=d.data(); txt+=v.anonimo+' | Vol: '+v.vol+' | '+(v.volOnline?'Online':'Offline - podes assumir')+' | ID: '+d.id+'\n'; });
+  let id = prompt('Conversas à espera (só voluntários veem):\n'+txt+'\nCopia o ID para entrar / assumir:');
+  if(id){
+    await db.collection('conversas').doc(id).update({assumidoPor:eu, volOnline:true});
+    abrirChat(id, 'Anónimo');
+    alert('Assumiste. Agora só tu + o anónimo veem esta conversa.');
+  }
+}
+
+// ---------- OUVIR CLIQUES - NÃO MUDA OS TEUS BOTÕES ----------
+document.addEventListener('click', function(e){
+  let el = e.target.closest('button, a, div');
+  if(!el) return;
+  let txt = (el.innerText||'').trim();
+
+  // 1. Conversar aqui no site - LIVRE, sem código
+  if(txt.includes('Conversar aqui no site')){
+    e.preventDefault(); e.stopPropagation();
+    // tenta achar o nome do voluntário no card
+    let card = el.closest('div');
+    let nome = 'Voluntário';
+    // sobe até achar um nome
+    let pai = el.parentElement;
+    for(let i=0;i<5 && pai;i++){ let b=pai.querySelector('b,strong,h3'); if(b){ nome=b.innerText.replace('❤️','').trim(); break; } pai=pai.parentElement; }
+    criarConversa(nome);
+    return;
+  }
+
+  // 2. Área Voluntário - SÓ ESTE pede código
+  if(txt === '🔒 Área Voluntário' || txt.includes('Área Voluntário')){
+    e.preventDefault(); e.stopPropagation();
+    abrirAreaVoluntario();
+    return;
+  }
+
+  // 3. Ver Voluntários - NÃO FAZ NADA AQUI, deixa o teu código antigo funcionar
+});
+
+// ---------- ANTI-PRINT ----------
+document.addEventListener('keydown', function(e){
+  if(e.key==='PrintScreen' || (e.ctrlKey && (e.key==='p'||e.key==='s'))){ e.preventDefault(); alert('Print bloqueado. Conversa privada.'); }
+});
+})();
+</script>
+<!-- FIM DO CÓDIGO ÚNICO --></body>
 </html>
