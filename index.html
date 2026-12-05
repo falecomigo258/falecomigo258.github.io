@@ -1717,5 +1717,20 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
   }
   setTimeout(function(){ if(document.getElementById("listaDenuncias")) carregarPainelVol(); }, 2000);
 })();
+</script><!-- TIRA CONVERSA VOLUNTÁRIO DO RODAPÉ -->
+<script>
+(function(){
+  function limpar(){
+    var rodape = document.querySelector("footer");
+    if(!rodape) return;
+    rodape.querySelectorAll("div, p, span").forEach(function(el){
+      var t = (el.textContent||"");
+      if(el.children.length===0 && (t.indexOf("Anonimo")!==-1 || t.indexOf("Tu:")!==-1 || t.indexOf("Jr")!==-1)){
+        el.remove();
+      }
+    });
+  }
+  setInterval(limpar, 1000);
+})();
 </script></body>
 </html>
