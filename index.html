@@ -1741,46 +1741,5 @@ if(chatId && chatId.startsWith('chat_')) {
     document.body.innerHTML = "<h2 style='text-align:center;margin-top:80px;'>Esta conversa não é tua.</h2>";
   }
 }
-
-// 3. APAGAR DEPOIS DE 24H
-let agora = Date.now();
-for(let i = localStorage.length - 1; i >= 0; i--) {
-  let chave = localStorage.key(i);
-  if(chave && chave.startsWith('chat_')) {
-    try {
-      let dados = JSON.parse(localStorage.getItem(chave));
-      if(dados && dados.criadoEm && (agora - dados.criadoEm > 86400000)) {
-        localStorage.removeItem(chave);
-      }
-    } catch(e){}
-  }
-}
-
-// 4. FUNÇÃO PARA ENVIAR - O ANÓNIMO VÊ O VOLUNTÁRIO E VICE-VERSA
-function enviarMensagemUnica(texto) {
-  if(!chatId) return;
-  let chats = JSON.parse(localStorage.getItem('chats') || '{}');
-  if(!chats[chatId]) chats[chatId] = { criadoEm: Date.now(), mensagens: [] };
-  let eu = localStorage.getItem('meu_anonimo') || localStorage.getItem('meu_id_voluntario');
-  chats[chatId].mensagens.push({ quem: eu, texto: texto });
-  localStorage.setItem('chats', JSON.stringify(chats));
-  // Guarda também com a chave do chat para o 24h funcionar
-  localStorage.setItem(chatId, JSON.stringify(chats[chatId]));
-  mostrarMensagensUnica();
-}
-
-function mostrarMensagensUnica() {
-  if(!chatId) return;
-  let area = document.getElementById('area-mensagens') || document.getElementById('mensagens') || document.getElementById('chat-box');
-  if(!area) return;
-  let chats = JSON.parse(localStorage.getItem('chats') || '{}');
-  let msgs = chats[chatId]?.mensagens || [];
-  let eu = localStorage.getItem('meu_anonimo') || localStorage.getItem('meu_id_voluntario');
-  area.innerHTML = msgs.map(m => `<div><b>${m.quem === eu ? 'Tu' : 'Ele'}:</b> ${m.texto}</div>`).join('');
-}
-if(chatId) {
-  mostrarMensagensUnica();
-  setInterval(mostrarMensagensUnica, 2000);
-}
 </script></body>
 </html>
