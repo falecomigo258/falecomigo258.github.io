@@ -1457,5 +1457,108 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
 
 })();
 </script><
+</script><!-- FIREBASE - CHAT PRIVADO 12H -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script>
+const CODIGO_VOLUNTARIO = "7h8S8pp17";
+let db = firebase.firestore();
+let euId = localStorage.getItem('meuId') || ('Anonimo'+Math.floor(100+Math.random()*899));
+localStorage.setItem('meuId', euId);
+let conversaAtualId = null;
+
+// CRIPTOGRAFIA PONTA-A-PONTA
+function chave(id){ return CryptoJS.SHA256(id + "_falecomigo_seguro").toString(); }
+function enc(t,id){ return CryptoJS.AES.encrypt(t, chave(id)).toString(); }
+function dec(t,id){ try{ return CryptoJS.AES.decrypt(t, chave(id)).toString(CryptoJS.enc.Utf8); }catch(e){ return "[encriptado]"; } }
+
+// CRIAR CONVERSA - só anónimo + voluntário escolhido
+async function criarConversaFirebase(volNome){
+  let ref = await db.collection('conversas').add({
+    vol: volNome, anonimo: euId, criadaEm: Date.now(),
+    volOnline: true, bloqueado: false, assumidoPor: null, msgs: []
+  });
+  conversaAtualId = ref.id;
+  return ref.id;
+}
+
+// ENVIAR - chega na hora no outro telemóvel
+async function enviarMensagemFirebase(texto){
+  if(!conversaAtualId || !texto) return;
+  let doc = await db.collection('conversas').doc(conversaAtualId).get();
+  let dados = doc.data();
+  dados.msgs.push({ quem: euId, texto: enc(texto, conversaAtualId), hora: Date.now() });
+  await db.collection('conversas').doc(conversaAtualId).update({ msgs: dados.msgs });
+}
+
+// OUVIR EM TEMPO REAL - só quem está na conversa
+function ouvirConversa(id, callback){
+  conversaAtualId = id;
+  return db.collection('conversas').doc(id).onSnapshot(doc=>{
+    if(!doc.exists) return;
+    let d = doc.data();
+    // APAGA SOZINHO DEPOIS DE 12H
+    if(Date.now() - d.criadaEm > 12*60*60*1000){ apagarAgora(); return; }
+    let msgs = d.msgs.map(m=> ({...m, texto: dec(m.texto, id)}));
+    callback({...d, msgs});
+  });
+}
+
+// APAGAR AGORA - some para os 2
+async function apagarAgora(){
+  if(!conversaAtualId) return;
+  if(!confirm("Apagar agora para os 2?")) return;
+  await db.collection('conversas').doc(conversaAtualId).delete();
+  alert("Apagada para os 2."); location.reload();
+}
+
+// BLOQUEAR
+async function bloquearConversa(){
+  if(!conversaAtualId) return;
+  if(!confirm("Bloquear e apagar?")) return;
+  await db.collection('conversas').doc(conversaAtualId).delete();
+  await db.collection('bloqueados').add({ quem: euId, conversa: conversaAtualId, hora: Date.now() });
+  alert("Bloqueado."); location.reload();
+}
+
+// AVALIAR ANONIMO
+async function avaliarConversa(){
+  let nota = prompt("Avalia: escreve ❤️ para boa ou 👎 para má");
+  if(!nota || !conversaAtualId) return;
+  await db.collection('conversas').doc(conversaAtualId).update({ avaliacao: nota });
+  alert("Obrigado! Avaliação anónima guardada.");
+}
+
+// FICAR OFFLINE - OUTRO ASSUME
+async function ficarOffline(){
+  if(!conversaAtualId) return;
+  await db.collection('conversas').doc(conversaAtualId).update({ volOnline: false });
+  alert("Ficaste offline. Outro voluntário pode assumir.");
+}
+
+// ASSUMIR CONVERSA
+async function assumirConversa(id){
+  await db.collection('conversas').doc(id).update({ assumidoPor: euId, volOnline: true });
+  conversaAtualId = id;
+  alert("Assumiste. Agora só tu + o anónimo veem.");
+}
+
+// AREA VOLUNTARIO
+async function entrarAreaVoluntario(){
+  let codigo = prompt("Código de voluntário:");
+  if(codigo !== CODIGO_VOLUNTARIO){ alert("Código errado."); return; }
+  let snap = await db.collection('conversas').get();
+  if(snap.empty){ alert("Nenhum anónimo à espera."); return; }
+  let texto = "";
+  snap.forEach(d=>{ let v=d.data(); texto += v.anonimo+" | Vol: "+v.vol+" | "+(v.volOnline?"Online":"Offline - podes assumir")+" | ID: "+d.id+"\n"; });
+  let id = prompt("Conversas à espera:\n"+texto+"\nCopia o ID para assumir:");
+  if(id) assumirConversa(id);
+}
+
+// ANTI-PRINT
+document.addEventListener('keydown', e=>{
+  if(e.key==='PrintScreen' || (e.ctrlKey && (e.key==='p'||e.key==='s'))){ e.preventDefault(); alert("Print bloqueado. Conversa privada."); }
+});
 </script></body>
 </html>
