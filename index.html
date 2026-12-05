@@ -1717,5 +1717,33 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
   }
   setTimeout(function(){ if(document.getElementById("listaDenuncias")) carregarPainelVol(); }, 2000);
 })();
+</script><!-- TIRAR FILTRO PALAVRÃO - cola em baixo -->
+<script>
+(function(){
+  // 1. Bloqueia só esses avisos, os outros alerts continuam a funcionar
+  var alertOriginal = window.alert;
+  window.alert = function(msg){
+    var t = String(msg||"");
+    if(t.indexOf("Palavra proibida")!==-1 || t.indexOf("palavrão")!==-1 || t.indexOf("silenciado")!==-1 || t.indexOf("Aviso 1/3")!==-1 || t.indexOf("Aviso 2/3")!==-1 || t.indexOf("Aviso 3/3")!==-1){
+      console.log("Aviso palavrão bloqueado:", t);
+      return;
+    }
+    return alertOriginal(msg);
+  };
+
+  // 2. Tira o silêncio se já estiveres silenciada
+  try{
+    Object.keys(localStorage).forEach(function(k){
+      if(k.toLowerCase().indexOf("silenc")!==-1 || k.toLowerCase().indexOf("mute")!==-1 || k.toLowerCase().indexOf("palavr")!==-1){
+        localStorage.removeItem(k);
+      }
+    });
+    Object.keys(sessionStorage).forEach(function(k){
+      if(k.toLowerCase().indexOf("silenc")!==-1 || k.toLowerCase().indexOf("mute")!==-1 || k.toLowerCase().indexOf("palavr")!==-1){
+        sessionStorage.removeItem(k);
+      }
+    });
+  }catch(e){}
+})();
 </script></body>
 </html>
