@@ -1718,70 +1718,69 @@ document.getElementById("FZPS").onclick=function(){var t=document.getElementById
   setTimeout(function(){ if(document.getElementById("listaDenuncias")) carregarPainelVol(); }, 2000);
 })();
 </script><script>
-// === CORREÇÃO RÁPIDA - COLA NO FIM E NÃO APAGA NADA ===
+// === CÓDIGO ÚNICO - FALE COMIGO - COLA UMA VEZ SÓ ===
 
-// 1. ESCONDER A LISTA DE CONVERSAS DE VOLUNTÁRIOS
-function esconderListaVoluntarios() {
-  // Procura qualquer coisa com esse texto e esconde
-  document.querySelectorAll('*').forEach(el => {
-    if(el.textContent && el.textContent.includes('Conversas Voluntários')) {
-      // Sobe até achar o bloco grande e esconde
-      let bloco = el.closest('div');
-      if(bloco) bloco.style.display = 'none';
-      el.style.display = 'none';
-    }
-    if(el.id && el.id.toLowerCase().includes('voluntario')) {
-      // Não esconde o botão de ser voluntário, só a lista
-      if(el.id.includes('lista') || el.id.includes('conversa')) {
-        el.style.display = 'none';
+// 1. SE ESTIVER NA PÁGINA PRINCIPAL, ESCONDE A LISTA
+let lista = document.getElementById('lista-conversas-voluntarios');
+if(lista) lista.style.display = 'none';
+let lista2 = document.getElementById('conversas-voluntarios');
+if(lista2) lista2.style.display = 'none';
+
+// Esconde só o título exato, sem esconder a página
+document.querySelectorAll('h2,h3,h4').forEach(t => {
+  if(t.textContent.trim() === 'Conversas Voluntários' || t.textContent.trim() === '💬 Conversas Voluntários') {
+    t.style.display = 'none';
+  }
+});
+
+// 2. SE ESTIVER NO CHAT, SÓ MOSTRA PARA OS 2
+let chatId = new URLSearchParams(window.location.search).get('id');
+if(chatId && chatId.startsWith('chat_')) {
+  let euSou = localStorage.getItem('meu_anonimo') || localStorage.getItem('meu_id_voluntario') || localStorage.getItem('meu_id');
+  if(euSou && !chatId.includes(euSou)) {
+    document.body.innerHTML = "<h2 style='text-align:center;margin-top:80px;'>Esta conversa não é tua.</h2>";
+  }
+}
+
+// 3. APAGAR DEPOIS DE 24H
+let agora = Date.now();
+for(let i = localStorage.length - 1; i >= 0; i--) {
+  let chave = localStorage.key(i);
+  if(chave && chave.startsWith('chat_')) {
+    try {
+      let dados = JSON.parse(localStorage.getItem(chave));
+      if(dados && dados.criadoEm && (agora - dados.criadoEm > 86400000)) {
+        localStorage.removeItem(chave);
       }
-    }
-  });
-  // Esconde a div da lista se existir
-  let listas = document.querySelectorAll('[id*="lista"], [id*="conversas"]');
-  listas.forEach(l => {
-    if(l.id.toLowerCase().includes('voluntario') || l.id.toLowerCase().includes('conversa')) {
-      l.style.display = 'none';
-    }
-  });
-}
-setInterval(esconderListaVoluntarios, 500);
-esconderListaVoluntarios();
-
-// 2. APAGAR TUDO DEPOIS DE 24H AUTOMATICAMENTE
-function limparDepois24h() {
-  let agora = Date.now();
-  // Verifica todos os chats guardados
-  for(let i = 0; i < localStorage.length; i++) {
-    let chave = localStorage.key(i);
-    if(chave && chave.startsWith('chat_')) {
-      try {
-        let dados = JSON.parse(localStorage.getItem(chave));
-        if(dados && dados.criadoEm && (agora - dados.criadoEm > 86400000)) {
-          localStorage.removeItem(chave);
-        }
-      } catch(e) {}
-    }
-    // Apaga também conversas de voluntários antigas
-    if(chave && chave.includes('voluntario') && chave.includes('conversa')) {
-      localStorage.removeItem(chave);
-    }
+    } catch(e){}
   }
 }
-limparDepois24h();
-setInterval(limparDepois24h, 60000);
 
-// 3. BLOQUEAR QUEM NÃO É DA CONVERSA
-// Se estiver na página de chat e o ID não for meu, não mostra
-let params = new URLSearchParams(window.location.search);
-let chatIdAtual = params.get('id');
-if(chatIdAtual && chatIdAtual.startsWith('chat_')) {
-  let meuId = localStorage.getItem('meu_anonimo') || localStorage.getItem('meu_id_voluntario') || localStorage.getItem('meu_id');
-  if(meuId && !chatIdAtual.includes(meuId)) {
-    document.addEventListener('DOMContentLoaded', () => {
-      document.body.innerHTML = "<h2 style='text-align:center;margin-top:80px;'>Esta conversa não é tua.</h2>";
-    });
-  }
+// 4. FUNÇÃO PARA ENVIAR - O ANÓNIMO VÊ O VOLUNTÁRIO E VICE-VERSA
+function enviarMensagemUnica(texto) {
+  if(!chatId) return;
+  let chats = JSON.parse(localStorage.getItem('chats') || '{}');
+  if(!chats[chatId]) chats[chatId] = { criadoEm: Date.now(), mensagens: [] };
+  let eu = localStorage.getItem('meu_anonimo') || localStorage.getItem('meu_id_voluntario');
+  chats[chatId].mensagens.push({ quem: eu, texto: texto });
+  localStorage.setItem('chats', JSON.stringify(chats));
+  // Guarda também com a chave do chat para o 24h funcionar
+  localStorage.setItem(chatId, JSON.stringify(chats[chatId]));
+  mostrarMensagensUnica();
+}
+
+function mostrarMensagensUnica() {
+  if(!chatId) return;
+  let area = document.getElementById('area-mensagens') || document.getElementById('mensagens') || document.getElementById('chat-box');
+  if(!area) return;
+  let chats = JSON.parse(localStorage.getItem('chats') || '{}');
+  let msgs = chats[chatId]?.mensagens || [];
+  let eu = localStorage.getItem('meu_anonimo') || localStorage.getItem('meu_id_voluntario');
+  area.innerHTML = msgs.map(m => `<div><b>${m.quem === eu ? 'Tu' : 'Ele'}:</b> ${m.texto}</div>`).join('');
+}
+if(chatId) {
+  mostrarMensagensUnica();
+  setInterval(mostrarMensagensUnica, 2000);
 }
 </script></body>
 </html>
