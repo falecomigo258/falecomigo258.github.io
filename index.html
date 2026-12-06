@@ -1776,43 +1776,54 @@ localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
 </script>
-</script><!-- TIRAR PALAVRA PROIBIDA + DESBANIR -->
+</script><!-- DESBLOQUEAR ENVIAR DESABAFO -->
 <script>
 (function(){
-  // 1. Apaga TUDO que tem a ver com ban / silenciado / aviso
-  let paraApagar = [];
-  for(let i=0;i<localStorage.length;i++){
-    let k = localStorage.key(i).toLowerCase();
-    if(k.includes('silenc') || k.includes('ban') || k.includes('mute') || k.includes('aviso') || k.includes('warn') || k.includes('palavr') || k.includes('proib') || k.includes('punicao') || k.includes('castigo')){
-      paraApagar.push(localStorage.key(i));
+  // 1. Limpa banimento
+  for(let i=localStorage.length-1;i>=0;i--){
+    let k = localStorage.key(i);
+    if(!k) continue;
+    let kl = k.toLowerCase();
+    if(kl.includes('silenc') || kl.includes('ban') || kl.includes('mute') || kl.includes('aviso') || kl.includes('warn') || kl.includes('palavr') || kl.includes('proib')){
+      localStorage.removeItem(k);
     }
   }
-  paraApagar.forEach(k=>localStorage.removeItem(k));
-  // também limpa os nomes mais comuns
-  ['silenciadoAte','silenciado','banidoAte','banido','muteAte','mutedUntil','banUntil','avisos','avisoCount'].forEach(k=>localStorage.removeItem(k));
 
-  // 2. Zera a lista de palavras proibidas
-  window.PALAVRAS_PROIBIDAS = [];
-  window.palavrasProibidas = [];
-  window.palavras_proibidas = [];
-  window.bannedWords = [];
-  window.BANNED = [];
-  window.PROIBIDAS = [];
+  // 2. Diz para o site que NUNCA estás silenciado
+  window.estaSilenciado = function(){ return false; };
+  window.estaBanido = function(){ return false; };
+  window.podeEnviar = function(){ return true; };
+  window.temPalavraProibida = function(){ return false; };
+  window.contemPalavraProibida = function(){ return false; };
 
-  // 3. Bloqueia TODOS os popups de bloqueio
-  let alertOriginal = window.alert;
-  window.alert = function(msg){
-    if(typeof msg === 'string'){
-      let m = msg.toLowerCase();
-      if(m.includes('palavra proibida') || m.includes('silenciado') || m.includes('banido') || m.includes('palavrão') || m.includes('aviso 1') || m.includes('aviso 2') || m.includes('aviso 3') || m.includes('tenta mais tarde')){
-        return; // não mostra, deixa escrever
+  // 3. Força o botão a ficar ativo a cada 1 segundo
+  function desbloquear(){
+    document.querySelectorAll('button').forEach(b=>{
+      let t = (b.innerText||'').toLowerCase();
+      if(t.includes('enviar desabafo') || t.includes('enviar')){
+        b.disabled = false;
+        b.removeAttribute('disabled');
+        b.style.opacity = '1';
+        b.style.pointerEvents = 'auto';
+        b.style.background = ''; // volta a cor normal
       }
-    }
-    return alertOriginal(msg);
+    });
+    // tira também o aviso de silenciado da tela
+    document.querySelectorAll('div, p, span').forEach(el=>{
+      let txt = el.innerText || '';
+      if(txt.includes('Estás silenciado') || txt.includes('Estás banido')){
+        el.style.display = 'none';
+      }
+    });
+  }
+  setInterval(desbloquear, 1000);
+  desbloquear();
+
+  // 4. Bloqueia o popup
+  window.alert = function(msg){
+    if(typeof msg==='string' && msg.toLowerCase().match(/palavra|silenciado|banido|palavr/)) return;
+    return alert(msg);
   };
-  // deixa sempre passar, nunca bloqueia
-  window.confirm = function(){ return true; };
-  console.log('Desbanido + filtro removido');
 })();
 </script></body>
 </html>
