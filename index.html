@@ -407,7 +407,6 @@ fcmMostrarBanner();
 try{ var cv=new URLSearchParams(location.search).get("convite"); if(cv){ db.ref("convites/"+cv).transaction(function(v){return (v||0)+1}); } }catch(e){}
 
 // ===== 2. PALAVRAO + BAN + EMERGENCIA =====
-var FCM_PAL=["merda","caralho","puta","foda","fdp","bicha","otario","idiota","burro","estupido","estúpido","porra","cabrão","cabrao"];
 var FCM_EMERG=["quero morrer","vou me matar","vou-me matar","não aguento mais","nao aguento mais","vou me cortar","vou-me cortar"];
 function fcmEstaBanido(){
   try{ var b=JSON.parse(localStorage.getItem("fcm_bans")||"{}"); if(b[fcmNome] && Date.now()<b[fcmNome]) return true; }catch(e){}
@@ -420,12 +419,6 @@ function fcmPodeEscrever(t){
     alert("💛 Estamos contigo. Liga agora: 833715054");
     try{ if(typeof abrirVoluntarios==="function") abrirVoluntarios(); }catch(e){}
     // NÃO é banido, pode continuar a escrever
-  }
-  for(var j=0;j<FCM_PAL.length;j++) if(l.indexOf(FCM_PAL[j])>-1){
-    var n=parseInt(localStorage.getItem("fcm_pal")||"0")+1; localStorage.setItem("fcm_pal",n);
-    if(n>=3){ localStorage.setItem("fcm_mute_ate", Date.now()+10*60*1000); localStorage.setItem("fcm_pal","0"); alert("3x palavrão = silenciado 10 min de verdade."); }
-    else alert("Palavra proibida. Aviso "+n+"/3");
-    return false;
   }
   return true;
 }
