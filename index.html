@@ -1776,5 +1776,32 @@ localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
 </script>
+</script><!-- TIRAR PALAVRA PROIBIDA -->
+<script>
+(function(){
+  // 1. Zera a lista de palavras proibidas, seja qual for o nome que usaste
+  window.PALAVRAS_PROIBIDAS = [];
+  window.palavrasProibidas = [];
+  window.palavras_proibidas = [];
+  window.BANNED = [];
+  window.bannedWords = [];
+
+  // 2. Bloqueia o popup "Palavra proibida. Aviso 1/3"
+  let alertOriginal = window.alert;
+  window.alert = function(msg){
+    if(typeof msg === 'string' && (msg.includes('Palavra proibida') || msg.includes('Aviso 1/3') || msg.includes('Aviso 2/3') || msg.includes('Aviso 3/3'))){
+      return; // não mostra nada, deixa escrever
+    }
+    return alertOriginal(msg);
+  };
+
+  // 3. Se o teu código usa confirm para bloquear, também deixa passar
+  window.confirm = function(){ return true; };
+
+  // 4. Tira o contador de avisos que já ficou guardado
+  localStorage.removeItem('avisos');
+  localStorage.removeItem('aviso');
+  localStorage.removeItem('warns');
+})();
 </script></body>
 </html>
