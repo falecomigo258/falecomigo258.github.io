@@ -1776,54 +1776,5 @@ localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
 </script>
-</script><!-- DESBLOQUEAR ENVIAR DESABAFO -->
-<script>
-(function(){
-  // 1. Limpa banimento
-  for(let i=localStorage.length-1;i>=0;i--){
-    let k = localStorage.key(i);
-    if(!k) continue;
-    let kl = k.toLowerCase();
-    if(kl.includes('silenc') || kl.includes('ban') || kl.includes('mute') || kl.includes('aviso') || kl.includes('warn') || kl.includes('palavr') || kl.includes('proib')){
-      localStorage.removeItem(k);
-    }
-  }
-
-  // 2. Diz para o site que NUNCA estás silenciado
-  window.estaSilenciado = function(){ return false; };
-  window.estaBanido = function(){ return false; };
-  window.podeEnviar = function(){ return true; };
-  window.temPalavraProibida = function(){ return false; };
-  window.contemPalavraProibida = function(){ return false; };
-
-  // 3. Força o botão a ficar ativo a cada 1 segundo
-  function desbloquear(){
-    document.querySelectorAll('button').forEach(b=>{
-      let t = (b.innerText||'').toLowerCase();
-      if(t.includes('enviar desabafo') || t.includes('enviar')){
-        b.disabled = false;
-        b.removeAttribute('disabled');
-        b.style.opacity = '1';
-        b.style.pointerEvents = 'auto';
-        b.style.background = ''; // volta a cor normal
-      }
-    });
-    // tira também o aviso de silenciado da tela
-    document.querySelectorAll('div, p, span').forEach(el=>{
-      let txt = el.innerText || '';
-      if(txt.includes('Estás silenciado') || txt.includes('Estás banido')){
-        el.style.display = 'none';
-      }
-    });
-  }
-  setInterval(desbloquear, 1000);
-  desbloquear();
-
-  // 4. Bloqueia o popup
-  window.alert = function(msg){
-    if(typeof msg==='string' && msg.toLowerCase().match(/palavra|silenciado|banido|palavr/)) return;
-    return alert(msg);
-  };
-})();
 </script></body>
 </html>
