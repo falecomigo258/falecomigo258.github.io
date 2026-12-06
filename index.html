@@ -1769,16 +1769,80 @@ localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
 </script>
-</script><!-- TESTE - O QUE ELE ESTA A ACHAR? -->
+</script><!-- VER MAIS + ADORO - AGRUPA PELO PAI DO COMENTARIO -->
 <script>
-setTimeout(()=>{
-  let titulos = 0;
-  let comentarios = 0;
-  document.querySelectorAll('div').forEach(d=>{
-    if((d.innerText||'').includes('Comentários (')) titulos++;
-    if((d.innerText||'').trim().startsWith('Anónimo:')) comentarios++;
-  });
-  alert('Títulos Comentários achados: ' + titulos + '\nDivs Anónimo: achados: ' + comentarios + '\n\nTira print deste alerta e manda-me');
-}, 3000);
+(function(){
+  function arrumar(){
+    // Limpa botões antigos
+    document.querySelectorAll('.btn-vermais').forEach(b=>b.remove());
+    document.querySelectorAll('div').forEach(d=>{
+      if(d.dataset.escondidoComentario==='1'){ d.style.display=''; delete d.dataset.escondidoComentario; }
+    });
+
+    // 1. Acha só os comentários FOLHA - os que não têm outro Anónimo dentro
+    let folhas = Array.from(document.querySelectorAll('div')).filter(d=>{
+      let t = (d.innerText||'').trim();
+      if(!t.startsWith('Anónimo:')) return false;
+      let temFilho = Array.from(d.querySelectorAll('div')).some(f=> f!==d && (f.innerText||'').trim().startsWith('Anónimo:'));
+      return !temFilho;
+    });
+
+    // 2. Agrupa pelo pai direto do comentário - os do mesmo desabafo têm o mesmo pai
+    let grupos = {};
+    folhas.forEach(c=>{
+      let pai = c.parentElement;
+      if(!pai) return;
+      // Usa o pai como chave
+      let key = null;
+      for(let k in grupos){ if(grupos[k].pai === pai){ key = k; break; } }
+      if(key===null){ key = 'g'+Object.keys(grupos).length; grupos[key]={pai:pai, lista:[]}; }
+      if(!grupos[key].lista.includes(c)) grupos[key].lista.push(c);
+    });
+
+    // 3. Para cada grupo
+    Object.values(grupos).forEach(g=>{
+      let lista = g.lista;
+      if(lista.length===0) return;
+
+      // ADORO em cada um
+      lista.forEach(c=>{
+        if(c.querySelector('.btn-adoro')) return;
+        let id = 'adoro_' + btoa((c.innerText||'').slice(0,50)).replace(/[^a-z0-9]/gi,'').slice(0,30);
+        let qtd = parseInt(localStorage.getItem(id) || '0');
+        let b = document.createElement('button');
+        b.className = 'btn-adoro';
+        b.style.cssText = 'margin-top:8px;padding:5px 12px;border-radius:20px;border:1px solid #ff5a7a;background:transparent;color:#ff8fa3;cursor:pointer;font-size:13px;display:block';
+        b.innerHTML = '❤️ Adoro <span>' + qtd + '</span>';
+        b.onclick = function(e){ e.stopPropagation(); qtd++; localStorage.setItem(id,qtd); b.querySelector('span').textContent=qtd; b.style.background='#ff5a7a'; b.style.color='#fff'; };
+        c.appendChild(b);
+      });
+
+      // VER MAIS só se tiver mais de 2
+      if(lista.length <= 2) return;
+      let total = lista.length;
+      let visiveis = 2;
+      let btn = document.createElement('button');
+      btn.className = 'btn-vermais';
+      btn.style.cssText = 'width:100%;padding:10px;margin:8px 0;border-radius:12px;border:1px solid #555;background:#1e2a4a;color:#ffd166;font-weight:bold;cursor:pointer';
+      function atualizar(){
+        lista.forEach((c,i)=>{
+          if(i < visiveis){ c.style.display=''; delete c.dataset.escondidoComentario; }
+          else { c.style.display='none'; c.dataset.escondidoComentario='1'; }
+        });
+        let restantes = total - visiveis;
+        btn.textContent = restantes > 0 ? 'Ver mais comentários (' + restantes + ' restantes)' : 'Ver menos';
+      }
+      btn.onclick = function(){
+        if(total - visiveis > 0){ visiveis += 10; if(visiveis >= total) visiveis = total; }
+        else { visiveis = 2; }
+        atualizar();
+      };
+      lista[1].after(btn);
+      atualizar();
+    });
+  }
+  setInterval(arrumar, 2000);
+  arrumar();
+})();
 </script></body>
 </html>
