@@ -1769,51 +1769,40 @@ localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
 </script>
-</script><!-- COMENTARIOS: VER MAIS + ADORO -->
+</script><!-- 2 COMENTARIOS + VER MAIS 10 EM 10 + ADORO -->
 <script>
 (function(){
   function arrumar(){
-    // Acha todos os blocos de desabafo
-    document.querySelectorAll('div').forEach(bloco=>{
-      if(!bloco.innerText || !bloco.innerText.includes('Comentários (')) return;
-      if(bloco.dataset.jaArrumado) return;
-      bloco.dataset.jaArrumado = '1';
+    // Limpa botões antigos para recontar
+    document.querySelectorAll('.btn-vermais').forEach(b=>b.remove());
+    document.querySelectorAll('div').forEach(d=>{
+      if(d.dataset.escondidoComentario==='1'){ d.style.display=''; delete d.dataset.escondidoComentario; }
+    });
 
-      // Comentários são os divs que começam com "Anónimo:"
+    document.querySelectorAll('div').forEach(titulo=>{
+      let txt = (titulo.innerText||'').trim();
+      if(!txt.startsWith('Comentários (')) return;
+      if(titulo.children.length > 1) return;
+      let total = parseInt(txt.match(/\((\d+)\)/)?.[1] || '0');
+      let bloco = titulo.parentElement;
+      if(!bloco) return;
+
       let comentarios = Array.from(bloco.querySelectorAll('div')).filter(d=>{
         let t = (d.innerText||'').trim();
-        return t.startsWith('Anónimo:') && d.children.length < 3 && t.length > 15;
+        if(!t.startsWith('Anónimo:')) return false;
+        let temFilho = Array.from(d.querySelectorAll('div')).some(f=> f!==d && (f.innerText||'').trim().startsWith('Anónimo:'));
+        return !temFilho;
       });
-      // Evita duplicar: só os diretos
-      comentarios = comentarios.filter((c,i,arr)=> !arr.some(outra=> outra!==c && outra.contains(c)));
+      if(comentarios.length===0) return;
 
-      if(comentarios.length <= 2) {
-        // Mesmo com 2 ou menos, põe Adoro
-      } else {
-        // Esconde a partir do 3º
-        comentarios.slice(2).forEach(c=> c.style.display='none');
-        // Cria botão Ver mais
-        let btn = document.createElement('button');
-        btn.textContent = 'Ver mais comentários (' + (comentarios.length-2) + ' restantes)';
-        btn.style.cssText = 'width:100%;padding:10px;margin:8px 0;border-radius:12px;border:1px solid #555;background:#1e2a4a;color:#ffd166;font-weight:bold;cursor:pointer';
-        let aberto = false;
-        btn.onclick = function(){
-          aberto = !aberto;
-          comentarios.slice(2).forEach(c=> c.style.display = aberto ? '' : 'none');
-          btn.textContent = aberto ? 'Ver menos' : 'Ver mais comentários (' + (comentarios.length-2) + ' restantes)';
-        };
-        // Põe botão depois do 2º comentário
-        comentarios[1].after(btn);
-      }
-
-      // Põe Adoro em cada comentário
-      comentarios.forEach((c, idx)=>{
+      // --- ADORO em cada comentário ---
+      comentarios.forEach(c=>{
         if(c.querySelector('.btn-adoro')) return;
-        let id = 'adoro_' + btoa((c.innerText||'').slice(0,40)).replace(/[^a-z0-9]/gi,'');
+        let id = 'adoro_' + btoa((c.innerText||'').slice(0,50)).replace(/[^a-z0-9]/gi,'').slice(0,30);
         let qtd = parseInt(localStorage.getItem(id) || '0');
         let b = document.createElement('button');
         b.className = 'btn-adoro';
-        b.style.cssText = 'margin-top:8px;padding:5px 12px;border-radius:20px;border:1px solid #ff5a7a;background:transparent;color:#ff8fa3;cursor:pointer;font-size:13px';
+        b.style.cssText = 'margin-top:8px;padding:5px 12px;border-radius:20px;border:1px solid #ff5a7a;background:transparent;color:#ff8fa3;cursor:pointer;font-size:13px;display:block';
         b.innerHTML = '❤️ Adoro <span>' + qtd + '</span>';
         b.onclick = function(e){
           e.stopPropagation();
@@ -1825,9 +1814,37 @@ console.log('Listas limpas');
         };
         c.appendChild(b);
       });
+
+      // --- VER MAIS só se tiver mais de 2 ---
+      if(total <= 2) return;
+      if(comentarios.length <= 2) return;
+
+      let visiveis = 2;
+      let btn = document.createElement('button');
+      btn.className = 'btn-vermais';
+      btn.style.cssText = 'width:100%;padding:10px;margin:8px 0;border-radius:12px;border:1px solid #555;background:#1e2a4a;color:#ffd166;font-weight:bold;cursor:pointer';
+      function atualizar(){
+        comentarios.forEach((c,i)=>{
+          if(i < visiveis){ c.style.display=''; delete c.dataset.escondidoComentario; }
+          else { c.style.display='none'; c.dataset.escondidoComentario='1'; }
+        });
+        let restantes = total - visiveis;
+        btn.textContent = restantes > 0 ? 'Ver mais comentários (' + restantes + ' restantes)' : 'Ver menos';
+      }
+      btn.onclick = function(){
+        if(total - visiveis > 0){
+          visiveis += 10;
+          if(visiveis >= total) visiveis = total;
+        } else {
+          visiveis = 2;
+        }
+        atualizar();
+      };
+      comentarios[1].after(btn);
+      atualizar();
     });
   }
-  setInterval(arrumar, 1500);
+  setInterval(arrumar, 2000);
   arrumar();
 })();
 </script></body>
