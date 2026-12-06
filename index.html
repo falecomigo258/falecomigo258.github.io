@@ -1769,5 +1769,66 @@ localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
 </script>
+</script><!-- COMENTARIOS: VER MAIS + ADORO -->
+<script>
+(function(){
+  function arrumar(){
+    // Acha todos os blocos de desabafo
+    document.querySelectorAll('div').forEach(bloco=>{
+      if(!bloco.innerText || !bloco.innerText.includes('Comentários (')) return;
+      if(bloco.dataset.jaArrumado) return;
+      bloco.dataset.jaArrumado = '1';
+
+      // Comentários são os divs que começam com "Anónimo:"
+      let comentarios = Array.from(bloco.querySelectorAll('div')).filter(d=>{
+        let t = (d.innerText||'').trim();
+        return t.startsWith('Anónimo:') && d.children.length < 3 && t.length > 15;
+      });
+      // Evita duplicar: só os diretos
+      comentarios = comentarios.filter((c,i,arr)=> !arr.some(outra=> outra!==c && outra.contains(c)));
+
+      if(comentarios.length <= 2) {
+        // Mesmo com 2 ou menos, põe Adoro
+      } else {
+        // Esconde a partir do 3º
+        comentarios.slice(2).forEach(c=> c.style.display='none');
+        // Cria botão Ver mais
+        let btn = document.createElement('button');
+        btn.textContent = 'Ver mais comentários (' + (comentarios.length-2) + ' restantes)';
+        btn.style.cssText = 'width:100%;padding:10px;margin:8px 0;border-radius:12px;border:1px solid #555;background:#1e2a4a;color:#ffd166;font-weight:bold;cursor:pointer';
+        let aberto = false;
+        btn.onclick = function(){
+          aberto = !aberto;
+          comentarios.slice(2).forEach(c=> c.style.display = aberto ? '' : 'none');
+          btn.textContent = aberto ? 'Ver menos' : 'Ver mais comentários (' + (comentarios.length-2) + ' restantes)';
+        };
+        // Põe botão depois do 2º comentário
+        comentarios[1].after(btn);
+      }
+
+      // Põe Adoro em cada comentário
+      comentarios.forEach((c, idx)=>{
+        if(c.querySelector('.btn-adoro')) return;
+        let id = 'adoro_' + btoa((c.innerText||'').slice(0,40)).replace(/[^a-z0-9]/gi,'');
+        let qtd = parseInt(localStorage.getItem(id) || '0');
+        let b = document.createElement('button');
+        b.className = 'btn-adoro';
+        b.style.cssText = 'margin-top:8px;padding:5px 12px;border-radius:20px;border:1px solid #ff5a7a;background:transparent;color:#ff8fa3;cursor:pointer;font-size:13px';
+        b.innerHTML = '❤️ Adoro <span>' + qtd + '</span>';
+        b.onclick = function(e){
+          e.stopPropagation();
+          qtd++;
+          localStorage.setItem(id, qtd);
+          b.querySelector('span').textContent = qtd;
+          b.style.background = '#ff5a7a';
+          b.style.color = '#fff';
+        };
+        c.appendChild(b);
+      });
+    });
+  }
+  setInterval(arrumar, 1500);
+  arrumar();
+})();
 </script></body>
 </html>
