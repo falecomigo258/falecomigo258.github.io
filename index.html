@@ -308,13 +308,14 @@ function toggleComentarios(postId, btn){
   btn.dataset.aberto = aberto ? '0' : '1';
   btn.textContent = aberto ? 'Ver mais comentários ('+(extras.length-2)+' restantes)' : 'Ver menos';
 }
-function curtirComentario(b, postId, cId){
-  if(b.dataset.clicado === '1') return;
-  b.dataset.clicado = '1';
-  db.ref("comments/"+postId+"/"+cId+"/adoro").transaction(function(v){
-    return (v||0)+1;
-  });
+function curtirComentario(b, cId){
   var s = b.querySelector('span');
+  var n = parseInt(s.textContent) + 1;
+  s.textContent = n;
+  localStorage.setItem('adoro_cmt_'+cId, n);
+  b.style.background = '#ff5a7a';
+  b.style.color = '#fff';
+vNumvar s = b.querySelector('span');
   s.textContent = parseInt(s.textContent) + 1;
   b.style.background = '#ff5a7a';
   b.style.color = '#fff';
