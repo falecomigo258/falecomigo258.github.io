@@ -290,8 +290,8 @@ function getCommentsHtml(postId){
     var canDel = isAdmin || c.from===myId;
     var btn = canDel ? '<button class="delCmt" onclick="'+(isAdmin?'deleteCommentAdmin':'deleteMyComment')+'(\''+postId+'\',\''+cId+'\')">✕ Apagar</button>' : '';
     var escondido = idx >= 2 ? ' style="display:none" ' : '';
-    var adoroCount = parseInt(localStorage.getItem('adoro_cmt_'+cId)||'0');
-    var adoroBtn = '<button style="margin-top:6px;padding:4px 10px;border-radius:20px;border:1px solid #ff5a7a;background:transparent;color:#ff8fa3;cursor:pointer;font-size:13px;display:block" onclick="curtirComentario(this,\''+cId+'\')">❤️ Adoro <span>'+adoroCount+'</span></button>';
+    var adoroCount = c.adoro || 0;
+var adoroBtn = '<button style="margin-top:6px;padding:4px 10px;border-radius:20px;border:1px solid #ff5a7a;background:transparent;color:#ff8fa3;cursor:pointer;font-size:13px;display:block" onclick="curtirComentario(this,\''+postId+'\',\''+cId+'\')">❤️ Adoro <span>'+adoroCount+'</span></button>';
     h+='<div class="commentBox cmt-'+postId+'"'+escondido+'>'+btn+'<b>Anónimo:</b> '+c.text+adoroBtn+'<div style="clear:both"></div></div>';
   });
   if(ids.length > 2){
