@@ -1807,5 +1807,70 @@ localStorage.removeItem('denuncias');
 localStorage.removeItem('fcm_conversas');
 console.log('Listas limpas');
 </script>
+</script><style>
+#telaEntrada{position:fixed;inset:0;z-index:9999;background:#0a1526;display:flex;flex-direction:column}
+.entrada-topo{height:52%;position:relative;overflow:hidden}
+.entrada-topo img{width:100%;height:100%;object-fit:cover}
+.entrada-fade{position:absolute;inset:0;background:linear-gradient(to bottom, transparent 30%, #0a1526 100%)}
+.entrada-baixo{flex:1;padding:10px 22px 30px;text-align:center}
+.entrada-logo{font-size:32px;font-weight:900;color:#fff;margin-top:5px}
+.entrada-logo span{color:#E8C268}
+.entrada-frase{color:#ccc;font-size:14px;margin:8px 0 22px}
+.btn-entrar{width:100%;padding:15px;border:none;border-radius:14px;background:#fff;color:#000;font-size:17px;font-weight:bold;cursor:pointer}
+.entrada-links{display:flex;justify-content:center;gap:20px;margin-top:18px;color:#aaa;font-size:13px}
+.entrada-links span{cursor:pointer;text-decoration:underline}
+#janelaTexto{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+.janela-caixa{background:#16263f;color:#fff;padding:20px;border-radius:16px;max-height:80vh;overflow:auto;width:100%;max-width:400px}
+.janela-caixa h3{margin-top:0;color:#E8C268}
+.janela-caixa button{width:100%;padding:12px;border:none;border-radius:10px;background:#E8C268;font-weight:bold;margin-top:10px}
+</style>
+
+<!-- TELA DE ENTRADA -->
+<div id="telaEntrada">
+  <div class="entrada-topo">
+    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800" alt="Calma">
+    <div class="entrada-fade"></div>
+  </div>
+  <div class="entrada-baixo">
+    <div class="entrada-logo">💛 Desabafe<span>Aqui</span></div>
+    <p class="entrada-frase">Um espaço seguro para desabafares sem julgamento.</p>
+    <button class="btn-entrar" onclick="entrarSite()">Entrar</button>
+    <div class="entrada-links">
+      <span onclick="abrirTexto('privacidade')">Política de privacidade</span>
+      <span onclick="abrirTexto('termos')">Termos de uso</span>
+    </div>
+  </div>
+</div>
+
+<!-- JANELA DA POLÍTICA / TERMOS -->
+<div id="janelaTexto" style="display:none">
+  <div class="janela-caixa">
+    <h3 id="janelaTitulo"></h3>
+    <p id="janelaCorpo"></p>
+    <button onclick="fecharTexto()">Fechar</button>
+  </div>
+</div>
+
+<script>
+function entrarSite(){
+  document.getElementById('telaEntrada').style.display='none';
+  localStorage.setItem('desabafe_entrou','1');
+}
+if(localStorage.getItem('desabafe_entrou')==='1'){
+  document.getElementById('telaEntrada').style.display='none';
+}
+function abrirTexto(tipo){
+  document.getElementById('janelaTexto').style.display='flex';
+  if(tipo==='privacidade'){
+    document.getElementById('janelaTitulo').textContent='Política de privacidade';
+    document.getElementById('janelaCorpo').textContent='O DesabafeAqui não pede nome, e-mail ou conta. Os teus desabafos são anónimos. Não partilhamos os teus dados com terceiros.';
+  } else {
+    document.getElementById('janelaTitulo').textContent='Termos de uso';
+    document.getElementById('janelaCorpo').textContent='Ao entrares, concordas em respeitar os outros, não publicar ofensas, contactos pessoais ou conteúdo ilegal. Comentários que violem as regras podem ser apagados.';
+  }
+}
+function fecharTexto(){
+  document.getElementById('janelaTexto').style.display='none';
+}
 </script></body>
 </html>
