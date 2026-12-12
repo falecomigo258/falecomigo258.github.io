@@ -1873,43 +1873,109 @@ function fecharTexto(){
   document.getElementById('janelaTexto').style.display='none';
 }
 </script><script>
-// ===== VOLUNTÁRIOS: Voluntário 01 + NÚMERO ESCONDIDO =====
-function corrigirVoluntarios(){
-  var lista = document.getElementById('listaVoluntarios') || document.getElementById('voluntarios') || document.getElementById('listaVol') || document.body;
-  var cards = lista.querySelectorAll('div');
-  var contador = 0;
+// ===== CÓDIGO FINAL VOLUNTÁRIOS - NÃO APAGAR =====
+// Faz: Voluntário 01, 02, 03... + esconde número da tela
+// O número continua a funcionar nos botões Ligar / WhatsApp
+(function(){
+  function acharCartoes(){
+    var todos = Array.from(document.querySelectorAll('div'));
+    var cards = todos.filter(function(d){
+      if(!d.innerText) return false;
+      if(!d.innerText.includes('Disponível para ouvir-te')) return false;
+      if(!d.innerText.includes('WhatsApp') && !d.innerText.includes('Ligar')) return false;
+      // só o cartão mais pequeno, não o contentor grande
+      var temFilho = Array.from(d.querySelectorAll('div')).some(function(f){
+        return f !== d && f.innerText && f.innerText.includes('Disponível para ouvir-te');
+      });
+      return !temFilho;
+    });
+    return cards;
+  }
 
-  cards.forEach(function(card){
-    var texto = card.innerText || '';
-    var temNumero = texto.match(/(\+?258)?\s?8\d{8}/);
-    var jaCorrigido = card.dataset.corrigido === '1';
-    if(!temNumero || jaCorrigido) return;
-    if(card.children.length > 5) return;
-
-    contador++;
-    card.dataset.corrigido = '1';
-    var numeroLimpo = temNumero[0].replace(/\s/g,'').replace(/^\+/,'');
-    if(!numeroLimpo.startsWith('258')) numeroLimpo = '258' + numeroLimpo;
-
-    // 1. Nome -> Voluntário 01, 02...
-    var elNome = card.querySelector('b, strong, h3, h4');
-    if(elNome){
-      var num = String(contador).padStart(2,'0');
-      elNome.textContent = 'Voluntário ' + num;
+  function pegarNumero(card){
+    // 1. Tenta achar no link do botão
+    var html = card.innerHTML || '';
+    var m = html.match(/(?:tel:|wa\.me\/|whatsapp\.com\/|258)(\+?258)?\s?8\d{8}/);
+    if(m){
+      var n = m[0].replace(/[^0-9]/g,'');
+      if(!n.startsWith('258')) n = '258' + n;
+      return n;
     }
-
-    // 2. Apaga o número que aparece escrito
-    card.innerHTML = card.innerHTML.replace(/(\+?258)?\s?8\d{8}/g, '');
-
-    // 3. Cria os botões (número só no link)
-    if(!card.innerHTML.includes('btn-vol')){
-      var divBtn = document.createElement('div');
-      divBtn.innerHTML = '<button style="padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;margin:4px 4px 0 0;background:#25D366;color:#fff" onclick="window.location.href=\'tel:' + numeroLimpo + '\'">📞 Ligar</button>' +
-      '<button style="padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;margin:4px 4px 0 0;background:#fff;color:#000" onclick="window.open(\'https://wa.me/' + numeroLimpo + '\')">💬 WhatsApp</button>';
-      card.appendChild(divBtn);
+    // 2. Tenta achar no texto
+    var t = card.innerText || '';
+    var m2 = t.match(/(\+?258)?\s?8\d{8}/);
+    if(m2){
+      var n2 = m2[0].replace(/\s/g,'').replace(/^\+/,'');
+      if(!n2.startsWith('258')) n2 = '258' + n2;
+      return n2;
     }
-  });
-}
-setInterval(corrigirVoluntarios, 1000);
+    return '';
+  }
+
+  function corrigir(){
+    try{
+      var cards = acharCartoes();
+      cards.forEach(function(card, i){
+        var num = String(i+1).padStart(2,'0');
+        var nomeFinal = 'Voluntário ' + num;
+
+        // --- 1. TROCA O NOME ---
+        // Procura a linha com ❤️
+        var achouNome = false;
+        var els = card.querySelectorAll('div, span, b, strong, p, h3, h4');
+        for(var j=0; j<els.length; j++){
+          var el = els[j];
+          var txt = el.innerText || '';
+          // É a linha do nome se tem ❤️ e não tem Disponível / WhatsApp / Ligar
+          if(txt.includes('❤️') && !txt.includes('Disponível') && !txt.includes('WhatsApp') && !txt.includes('Ligar') && txt.length < 80){
+            if(el.textContent.trim() !== '❤️ ' + nomeFinal){
+              el.textContent = '❤️ ' + nomeFinal;
+            }
+            achouNome = true;
+            break;
+          }
+        }
+        // Se não achou com ❤️, procura o primeiro b / strong
+        if(!achouNome){
+          var b = card.querySelector('b, strong');
+          if(b && !b.textContent.includes('Voluntário')){
+            b.textContent = nomeFinal;
+          }
+        }
+
+        // --- 2. ESCONDE O NÚMERO ESCRITO ---
+        // Anda por todos os textos e apaga só o número, sem partir os botões
+        var walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null);
+        var nodes = [];
+        var node;
+        while(node = walker.nextNode()) nodes.push(node);
+        nodes.forEach(function(tn){
+          if(/(\+?258)?\s?8\d{8}/.test(tn.nodeValue)){
+            // Não mexe se for dentro de um botão (o botão já tem o número no link, não no texto)
+            var pai = tn.parentElement;
+            if(pai && (pai.tagName === 'BUTTON' || pai.tagName === 'A')) return;
+            tn.nodeValue = tn.nodeValue.replace(/(\+?258)?\s?8\d{8}/g, '');
+          }
+        });
+
+        // --- 3. GARANTE QUE OS BOTÕES EXISTEM ---
+        var numero = pegarNumero(card);
+        if(numero && !card.innerHTML.includes('btn-vol-final')){
+          var divBtn = document.createElement('div');
+          divBtn.innerHTML =
+            '<button class="btn-vol-final" style="padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0;background:#25D366;color:#fff" onclick="window.location.href=\'tel:' + numero + '\'">📞 Ligar</button>' +
+            '<button class="btn-vol-final" style="padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0;background:#fff;color:#000;border:1px solid #ddd" onclick="window.open(\'https://wa.me/' + numero + '\')">💬 WhatsApp</button>';
+          card.appendChild(divBtn);
+        }
+      });
+    }catch(e){}
+  }
+
+  // Corre sempre, para apanhar voluntários novos que entram depois
+  setInterval(corrigir, 800);
+  // Corre também quando a página muda
+  var obs = new MutationObserver(corrigir);
+  obs.observe(document.body, {childList:true, subtree:true});
+})();
 </script></body>
 </html>
