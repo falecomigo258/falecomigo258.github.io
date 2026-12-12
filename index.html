@@ -1872,5 +1872,44 @@ function abrirTexto(tipo){
 function fecharTexto(){
   document.getElementById('janelaTexto').style.display='none';
 }
+</script><script>
+// ===== VOLUNTÁRIOS: Voluntário 01 + NÚMERO ESCONDIDO =====
+function corrigirVoluntarios(){
+  var lista = document.getElementById('listaVoluntarios') || document.getElementById('voluntarios') || document.getElementById('listaVol') || document.body;
+  var cards = lista.querySelectorAll('div');
+  var contador = 0;
+
+  cards.forEach(function(card){
+    var texto = card.innerText || '';
+    var temNumero = texto.match(/(\+?258)?\s?8\d{8}/);
+    var jaCorrigido = card.dataset.corrigido === '1';
+    if(!temNumero || jaCorrigido) return;
+    if(card.children.length > 5) return;
+
+    contador++;
+    card.dataset.corrigido = '1';
+    var numeroLimpo = temNumero[0].replace(/\s/g,'').replace(/^\+/,'');
+    if(!numeroLimpo.startsWith('258')) numeroLimpo = '258' + numeroLimpo;
+
+    // 1. Nome -> Voluntário 01, 02...
+    var elNome = card.querySelector('b, strong, h3, h4');
+    if(elNome){
+      var num = String(contador).padStart(2,'0');
+      elNome.textContent = 'Voluntário ' + num;
+    }
+
+    // 2. Apaga o número que aparece escrito
+    card.innerHTML = card.innerHTML.replace(/(\+?258)?\s?8\d{8}/g, '');
+
+    // 3. Cria os botões (número só no link)
+    if(!card.innerHTML.includes('btn-vol')){
+      var divBtn = document.createElement('div');
+      divBtn.innerHTML = '<button style="padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;margin:4px 4px 0 0;background:#25D366;color:#fff" onclick="window.location.href=\'tel:' + numeroLimpo + '\'">📞 Ligar</button>' +
+      '<button style="padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;margin:4px 4px 0 0;background:#fff;color:#000" onclick="window.open(\'https://wa.me/' + numeroLimpo + '\')">💬 WhatsApp</button>';
+      card.appendChild(divBtn);
+    }
+  });
+}
+setInterval(corrigirVoluntarios, 1000);
 </script></body>
 </html>
